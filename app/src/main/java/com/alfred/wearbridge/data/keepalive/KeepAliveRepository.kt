@@ -297,12 +297,12 @@ class KeepAliveRepository(
         private const val ROOT_UNAVAILABLE_CODE = -1
 
         private fun pluginLabel(packageName: String): String = when (packageName) {
-            PackageNames.PLUGIN -> "Galaxy Watch 插件"
-            PackageNames.PLUGIN_WATCH7 -> "Galaxy Watch7 插件"
-            PackageNames.PLUGIN_WATCH6 -> "Galaxy Watch6 插件"
-            PackageNames.HEART_PLUGIN -> "Galaxy Watch5 插件"
-            PackageNames.WATER_PLUGIN -> "Galaxy Watch 插件 (Watch4/FE)"
-            else -> "Galaxy Watch 插件"
+            PackageNames.PLUGIN -> "Galaxy Watch plug-in"
+            PackageNames.PLUGIN_WATCH7 -> "Galaxy Watch7 plug-in"
+            PackageNames.PLUGIN_WATCH6 -> "Galaxy Watch6 plug-in"
+            PackageNames.HEART_PLUGIN -> "Galaxy Watch5 plug-in"
+            PackageNames.WATER_PLUGIN -> "Galaxy Watch plug-in (Watch4/FE)"
+            else -> "Galaxy Watch plug-in"
         }
 
         internal fun formatApplySummary(

@@ -307,7 +307,7 @@ fun SetupScreen(
 
             item(key = "scope_hint") {
                 InlineCallout(
-                    text = "LSPosed 作用域共支持 ${PackageNames.ALL_HOOK_SCOPES.size} 个包名：必需勾选当前手表插件 (${report.pluginPackage}，兼容 Watch8+/Watch7/Watch6/Watch5/Water 插件)；按需勾选系统蓝牙 (${PackageNames.BLUETOOTH})、系统时钟 (${PackageNames.DESKCLOCK})、三星健康、健康监测器、智能卡与小米运动健康，修改后请重启手机。",
+                    text = "The LSPosed scope supports ${PackageNames.ALL_HOOK_SCOPES.size} package names in total: you must check the current watch plug-in (${report.pluginPackage}, compatible with Watch8+/Watch7/Watch6/Watch5/Water plug-ins); check system Bluetooth (${PackageNames.BLUETOOTH}), system clock (${PackageNames.DESKCLOCK}), Samsung Health, Health Monitor, Smart Card and Xiaomi Sports Health as needed, then restart the phone after changing.",
                     tone = CalloutTone.INFO,
                     icon = MiuixIcons.Info,
                 )

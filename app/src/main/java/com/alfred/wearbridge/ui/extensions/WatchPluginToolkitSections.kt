@@ -410,53 +410,53 @@ fun WatchPluginToolkitSections(
         }
 
         // =====================================================================
-        // Group 3: 省电与后台压制 (#10 Power Optimize)
+        // Group 3: Power saving & background suppression (#10 Power Optimize)
         // =====================================================================
         Column {
-            SectionHeader(title = "省电与后台压制")
+            SectionHeader(title = "Power saving & background suppression")
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 ToolkitSubBlock(
-                    title = "耗电体检与一键省电",
-                    subtitle = "检测内存/唤醒大户，调优 Doze 与进程冻结器；所有健康与传感器监测组件自动豁免不处理",
+                    title = "Battery checkup & one-tap power saving",
+                    subtitle = "Detects memory/wake-lock hogs, tunes Doze and the process freezer; all health and sensor monitoring components are exempted automatically",
                 ) {
                     ActionChip(
-                        text = "耗电体检",
+                        text = "Battery checkup",
                         prominent = canSend,
                         enabled = canSend,
                         accentColor = colors.primary,
                         onClick = { dispatch(WatchPluginCommand.POWER_OPTIMIZE, argsObj("action" to "audit")) },
                     )
                     ActionChip(
-                        text = "一键无痛省电",
+                        text = "One-tap painless power saving",
                         enabled = canSend,
                         accentColor = colors.primary,
                         onClick = {
                             askConfirm(
-                                title = "执行一键无痛省电？",
-                                summary = "关闭 Wi-Fi/BLE 常驻扫描与位置自动时区，启用 15 秒缓存进程冻结器，冻结 L1 遥测/画像并温和压制冗余跨设备后台（重启保留，可随时还原）。",
-                                confirmText = "立即生效",
+                                title = "Run one-tap painless power saving?",
+                                summary = "Turns off Wi-Fi/BLE always-on scanning and location-based auto time zone, enables the 15-second cached process freezer, freezes L1 telemetry/profiling and gently suppresses redundant cross-device background apps (persists across reboots; restore anytime).",
+                                confirmText = "Apply now",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "apply_safe"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "深度省电 + Doze",
+                        text = "Deep power saving + Doze",
                         enabled = canSend,
                         accentColor = colors.primary,
                         onClick = {
                             askConfirm(
-                                title = "执行深度省电与 Doze 调优？",
-                                summary = "在无痛省电基础上：将夜间 Deep Doze 维护间隔从 28 分钟拉长至 1~3 小时（健康与传感器监测应用自动豁免），冻结 Bixby 语音套件并精简非核心系统白名单，可随时一键还原。",
-                                confirmText = "深度优化",
+                                title = "Run deep power saving and Doze tuning?",
+                                summary = "Builds on painless power saving: extends the overnight Deep Doze maintenance interval from 28 minutes to 1-3 hours (health and sensor monitoring apps are exempt), freezes the Bixby voice suite and trims the non-core system allowlist; restore in one tap anytime.",
+                                confirmText = "Deep optimize",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "apply_deep", "includeBixby" to true),
                             )
                         },
                     )
                     ActionChip(
-                        text = "仅调优 Doze/冻结器",
+                        text = "Tune Doze/freezer only",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
@@ -467,7 +467,7 @@ fun WatchPluginToolkitSections(
                         },
                     )
                     ActionChip(
-                        text = "还原 Doze/扫描",
+                        text = "Restore Doze/scanning",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
@@ -478,14 +478,14 @@ fun WatchPluginToolkitSections(
                         },
                     )
                     ActionChip(
-                        text = "一键全部还原",
+                        text = "Restore everything",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
                             askConfirm(
-                                title = "还原全部省电与后台改动？",
-                                summary = "将恢复所有分级精简包、解除预设与应用后台限制，并重置 Doze 参数、射频扫描与系统白名单。",
-                                confirmText = "全部还原",
+                                title = "Revert all power saving and background changes?",
+                                summary = "Restores all tiered debloat packages, lifts presets and app background restrictions, and resets Doze parameters, radio scanning and the system allowlist.",
+                                confirmText = "Restore all",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "restore_all"),
                             )
@@ -496,87 +496,87 @@ fun WatchPluginToolkitSections(
                 CardDivider()
 
                 ToolkitSubBlock(
-                    title = "后台压制与分级精简",
-                    subtitle = "通过 Standby Bucket + AppOps 限制后台与 WakeLock，含健康/体征传感器权限的应用自动跳过保护",
+                    title = "Background suppression & tiered debloat",
+                    subtitle = "Restricts background activity and WakeLocks via Standby Buckets + AppOps; apps holding health/vital-sensor permissions are skipped and protected automatically",
                 ) {
                     ActionChip(
-                        text = "压制第三方后台",
+                        text = "Suppress third-party background apps",
                         enabled = canSend,
                         accentColor = colors.primary,
                         onClick = {
                             askConfirm(
-                                title = "批量压制非核心应用后台？",
-                                summary = "将非核心第三方应用的待机分桶设为 restricted 并禁止后台唤醒与 WakeLock；自动跳过三星健康、SHM、Health Services、跌倒检测、所有声明体征/健康传感器权限的应用及闹钟/支付/WearBridge。",
-                                confirmText = "开始压制",
+                                title = "Suppress background activity of non-core apps in bulk?",
+                                summary = "Sets non-core third-party apps to the restricted standby bucket and blocks background wake-ups and WakeLocks; automatically skips Samsung Health, SHM, Health Services, fall detection, every app declaring vital/health sensor permissions, plus alarms/payment/WearBridge.",
+                                confirmText = "Start suppression",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "suppress_third_party"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "指定包压制 / 解除",
+                        text = "Suppress / release specific package",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = { showBgSuppressDialog = true },
                     )
                     ActionChip(
-                        text = "冻 L1 遥测广告",
+                        text = "Freeze L1 telemetry & ads",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
                             askConfirm(
-                                title = "冻结 L1 遥测与广告组件？",
-                                summary = "冻结 DiagMon、DQAgent、SelfDiagnostics、Runestone 行为画像及 Android 广告/联邦学习组件。",
-                                confirmText = "立即冻结",
+                                title = "Freeze L1 telemetry and ad components?",
+                                summary = "Freezes DiagMon, DQAgent, SelfDiagnostics, Runestone behavior profiling and the Android ads/federated learning components.",
+                                confirmText = "Freeze now",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "debloat_tier", "tier" to "l1", "mode" to "freeze"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "冻 Bixby 语音",
+                        text = "Freeze Bixby voice",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
                             askConfirm(
-                                title = "冻结 Bixby 语音套件？",
-                                summary = "冻结 Bixby 主体、语音唤醒与智能语音服务并清除抬腕助手绑定，释放约 110 MB 内存。",
-                                confirmText = "立即冻结",
+                                title = "Freeze the Bixby voice suite?",
+                                summary = "Freezes Bixby, voice wake-up and the voice service, and clears the raise-to-wake assistant binding; frees about 110 MB of RAM.",
+                                confirmText = "Freeze now",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "debloat_tier", "tier" to "bixby", "mode" to "freeze"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "冻 L2 跨设备协同",
+                        text = "Freeze L2 cross-device",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
                             askConfirm(
-                                title = "冻结 L2 跨设备协同组件？",
-                                summary = "冻结非三星手机基本无用的 MCFDS、MDEC、SCloud、SmartThings、Buds 控制器与眼镜扩展，可随时一键恢复。",
-                                confirmText = "立即冻结",
+                                title = "Freeze L2 cross-device collaboration components?",
+                                summary = "Freezes MCFDS, MDEC, SCloud, SmartThings, Buds controller and Glasses extensions that are mostly useless on non-Samsung phones; restore in one tap anytime.",
+                                confirmText = "Freeze now",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "debloat_tier", "tier" to "l2", "mode" to "freeze"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "冻 SMT 语音合成",
+                        text = "Freeze SMT speech synthesis",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
                             askConfirm(
-                                title = "冻结三星语音合成 (SMT)？",
-                                summary = "不使用手表朗读/语音播报时可冻结，可释放约 160 MB 常驻内存；需要时可一键恢复。",
-                                confirmText = "立即冻结",
+                                title = "Freeze Samsung TTS (SMT)?",
+                                summary = "Freeze it if you don't use watch read-aloud/speech playback; frees about 160 MB of resident memory and can be restored in one tap when needed.",
+                                confirmText = "Freeze now",
                                 command = WatchPluginCommand.POWER_OPTIMIZE,
                                 args = argsObj("action" to "debloat_tier", "tier" to "tts", "mode" to "freeze"),
                             )
                         },
                     )
                     ActionChip(
-                        text = "恢复精简包",
+                        text = "Restore debloat packages",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = {
@@ -591,7 +591,7 @@ fun WatchPluginToolkitSections(
         }
 
         // =====================================================================
-        // Group 3: 手表模式直控与参数调优 (#7 Mode Control + #6 System Tweaks)
+        // Group 3: Watch mode direct control & parameter tuning (#7 Mode Control + #6 System Tweaks)
         // =====================================================================
         Column {
             SectionHeader(title = "Mode direct control and system tuning")
@@ -714,13 +714,13 @@ fun WatchPluginToolkitSections(
                         onClick = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "anim", "scale" to "1.0")) },
                     )
                     ActionChip(
-                        text = "息屏 15 秒",
+                        text = "Screen off 15 s",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 15_000)) },
                     )
                     ActionChip(
-                        text = "息屏 2 分钟",
+                        text = "Screen off 2 min",
                         enabled = canSend,
                         accentColor = colors.inkSecondary,
                         onClick = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 120_000)) },
@@ -1258,36 +1258,36 @@ private fun CustomBgSuppressDialog(
     val valid = pkg.trim().contains('.')
     WindowDialog(
         show = show,
-        title = "手表应用后台压制 / 解除",
-        summary = "压制后台会将应用设为 restricted 分桶并禁止后台运行与 WakeLock（不影响前台手动打开，核心系统及健康传感器监测应用自动拦截）。",
+        title = "Watch app background suppression / release",
+        summary = "Suppressing sets the app to the restricted bucket and blocks background running and WakeLocks (opening it manually in the foreground is unaffected; core system and health sensor monitoring apps are blocked automatically).",
         onDismissRequest = onDismiss,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToolkitInputField(
                 value = pkg,
                 onValueChange = { pkg = it },
-                placeholder = "例如 com.tencent.watchwechat",
+                placeholder = "e.g. com.tencent.watchwechat",
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TextButton(
-                    text = "压制后台",
+                    text = "Suppress background",
                     enabled = valid,
                     onClick = { onExecute("suppress_bg", pkg.trim()) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
                 TextButton(
-                    text = "解除限制",
+                    text = "Remove restriction",
                     enabled = valid,
                     onClick = { onExecute("release_bg", pkg.trim()) },
                     modifier = Modifier.weight(1f),
                 )
             }
             TextButton(
-                text = "取消",
+                text = "Cancel",
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             )
