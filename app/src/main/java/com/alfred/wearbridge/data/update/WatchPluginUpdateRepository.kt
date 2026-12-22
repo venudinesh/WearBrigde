@@ -265,7 +265,7 @@ class WatchPluginUpdateRepository(
                 fallbackReleaseUrl = fallbackReleaseUrl,
             )
         } catch (t: Throwable) {
-            WatchPluginUpdateCheckResult.Failed("响应解析失败：${t.message ?: t.javaClass.simpleName}")
+            WatchPluginUpdateCheckResult.Failed("Response parsing failed: ${t.message ?: t.javaClass.simpleName}")
         }
 
         /** Pure JVM-testable evaluator for `releases.atom` fallback feed. */
@@ -277,7 +277,7 @@ class WatchPluginUpdateRepository(
         ): WatchPluginUpdateCheckResult {
             val entries = entryRegex.findAll(xml).toList()
             if (entries.isEmpty()) {
-                return WatchPluginUpdateCheckResult.Failed("响应缺少版本条目")
+                return WatchPluginUpdateCheckResult.Failed("Response to missing version entry")
             }
 
             val candidates = ArrayList<ReleaseCandidate>()
@@ -304,7 +304,7 @@ class WatchPluginUpdateRepository(
                 )
             }
             if (candidates.isEmpty()) {
-                return WatchPluginUpdateCheckResult.Failed("响应缺少版本链接")
+                return WatchPluginUpdateCheckResult.Failed("Response to missing version link")
             }
             return selectLatestRelease(
                 candidates = candidates,
@@ -396,23 +396,23 @@ class WatchPluginUpdateRepository(
             enforceCertMatch: Boolean = BuildConfig.WATCHLINK_IS_RELEASE_KEY,
         ): WatchPluginApkVerification {
             if (!apkFile.isFile || apkFile.length() <= 0L) {
-                return WatchPluginApkVerification.Invalid("手表插件安装包不存在，请重新下载")
+                return WatchPluginApkVerification.Invalid("The watch plug-in installation package does not exist, please download it again")
             }
             if (!UpdateDownloader.hasZipHeader(apkFile)) {
-                return WatchPluginApkVerification.Invalid("下载的手表插件不是有效的 APK 安装包")
+                return WatchPluginApkVerification.Invalid("The downloaded watch plug-in is not a valid APK installation package")
             }
 
             val expectedSize = info.apkSizeBytes
             if (expectedSize != null && expectedSize > 0L && apkFile.length() != expectedSize) {
-                return WatchPluginApkVerification.Invalid("手表插件安装包大小不匹配，请重新下载")
+                return WatchPluginApkVerification.Invalid("The size of the watch plug-in installation package does not match, please download again.")
             }
 
             val expectedSha256 = info.apkSha256?.trim()?.lowercase()?.takeIf { it.length == 64 }
             if (expectedSha256 != null) {
                 val actualSha256 = UpdateDownloader.computeSha256Hex(apkFile)
-                    ?: return WatchPluginApkVerification.Invalid("无法计算手表插件安装包校验和")
+                    ?: return WatchPluginApkVerification.Invalid("Unable to calculate watch plug-in installation package checksum")
                 if (!WatchLinkAuth.constantTimeEquals(actualSha256, expectedSha256)) {
-                    return WatchPluginApkVerification.Invalid("手表插件安装包 SHA-256 校验失败，请重新下载")
+                    return WatchPluginApkVerification.Invalid("SHA-256 verification of the watch plug-in installation package failed, please download again")
                 }
             }
 
@@ -421,7 +421,7 @@ class WatchPluginUpdateRepository(
                 val certResult = ApkSignatureVerifier.verifyApkFile(apkFile, normalizedCert)
                 if (certResult is ApkSignatureVerifier.VerificationResult.Failed) {
                     return WatchPluginApkVerification.Invalid(
-                        "手表插件签名与当前手机端不一致，无法建立安全连接（${certResult.reason}）",
+                        "The watch plug-in signature is inconsistent with the current mobile phone version, and a secure connection cannot be established (${certResult.reason})",
                     )
                 }
             }

@@ -95,7 +95,7 @@ internal object ReverseDndHook {
                     BridgeEmitter.sendStatus(
                         context,
                         StatusKind.PHONE_TO_WATCH,
-                        "手机勿扰变化，已推送到手表",
+                        "Phone DND changed, pushed to watch",
                     )
                 }
                 result

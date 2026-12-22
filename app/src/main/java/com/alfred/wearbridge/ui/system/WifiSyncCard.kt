@@ -39,7 +39,7 @@ import java.time.format.DateTimeFormatter
 private val wifiSyncTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
 
 /**
- * Root-backed Wi-Fi password sync card rendered in System Segment 0 ("系统环境").
+ * Root-backed Wi-Fi password sync card rendered in System Segment 0 ("System Environment").
  * Reads saved personal networks from `WifiConfigStore.xml` via Root without persisting credentials.
  */
 @Composable
@@ -56,10 +56,10 @@ fun WifiSyncCard(
     val canRoot = state.canRunRoot
 
     val badgeText = when {
-        wifi.isSyncing -> "同步中"
-        wifi.lastSuccess == true && wifi.lastSyncedCount > 0 -> "已同步 ${wifi.lastSyncedCount} 个"
-        wifi.lastSuccess == true -> "已同步"
-        wifi.lastSuccess == false -> "同步失败"
+        wifi.isSyncing -> "Synchronizing"
+        wifi.lastSuccess == true && wifi.lastSyncedCount > 0 -> "${wifi.lastSyncedCount} synced"
+        wifi.lastSuccess == true -> "Synced"
+        wifi.lastSuccess == false -> "Sync failed"
         else -> null
     }
     val badgeFg = when {
@@ -77,8 +77,8 @@ fun WifiSyncCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "Root Wi-Fi 密码一键同步",
-            subtitle = "读取本机已保存的个人 Wi-Fi 配置并推送到 Galaxy Watch",
+            title = "Root Wi-Fi password synchronization with one click",
+            subtitle = "Read the saved personal Wi-Fi configuration of this device and push it to Galaxy Watch",
             badgeText = badgeText,
             badgeContentColor = badgeFg,
             badgeContainerColor = badgeBg,
@@ -86,8 +86,8 @@ fun WifiSyncCard(
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             BridgeSwitchRow(
-                title = "启用 Wi-Fi 密码同步",
-                summary = "自动跳过企业网与临时热点，密码明文不落盘、不写入日志",
+                title = "Enable Wi-Fi password synchronization",
+                summary = "Automatically skip the corporate network and temporary hotspots, and the plain text of passwords will not be written to disk or logs.",
                 checked = config.wifiConfigSyncEnabled,
                 onCheckedChange = { enabled ->
                     onAction(AppUiAction.ToggleWifiConfigSync(enabled))
@@ -102,7 +102,7 @@ fun WifiSyncCard(
             ) {
                 if (!rootOk) {
                     InlineCallout(
-                        text = "读取系统 WifiConfigStore.xml 需要 Root 权限，请先在权限向导中授予 Root 后再执行同步。",
+                        text = "Reading the system WifiConfigStore.xml requires Root permission. Please grant Root in the permission wizard before performing synchronization.",
                         tone = CalloutTone.WARNING,
                         icon = MiuixIcons.Info,
                     )
@@ -144,9 +144,9 @@ fun WifiSyncCard(
                     } else {
                         Text(
                             text = if (config.wifiConfigSyncEnabled) {
-                                "尚未同步；点击下方按钮即可立即把手机已保存的个人 Wi-Fi 推送至手表。"
+                                "Not synced yet; click the button below to instantly push your phone's saved personal Wi-Fi to your watch."
                             } else {
-                                "请先开启上方开关以允许向手表推送 Wi-Fi 配置。"
+                                "Please turn on the upper switch first to allow pushing Wi-Fi configuration to the watch."
                             },
                             style = type.caption,
                             color = colors.inkTertiary,
@@ -160,7 +160,7 @@ fun WifiSyncCard(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     ActionChip(
-                        text = if (wifi.isSyncing) "正在同步…" else "立即同步 Wi-Fi 到手表",
+                        text = if (wifi.isSyncing) "Syncing..." else "Instantly sync Wi-Fi to your watch",
                         icon = MiuixIcons.Refresh,
                         prominent = rootOk && config.wifiConfigSyncEnabled,
                         enabled = canRoot && config.wifiConfigSyncEnabled && !wifi.isSyncing,

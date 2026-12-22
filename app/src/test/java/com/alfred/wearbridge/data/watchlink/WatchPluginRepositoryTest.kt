@@ -339,18 +339,18 @@ class WatchPluginRepositoryTest {
         val otherCreds = WatchLinkAuth.Credentials("f".repeat(64), testAuthKeyHex)
         repo.onMessage("evil", WatchLinkProtocol.PATH_HELLO, buildHello(creds = otherCreds, ts = clock.now))
         assertFalse(repo.state.value.connected)
-        assertTrue(repo.state.value.securityError!!.contains("签名指纹"))
+        assertTrue(repo.state.value.securityError!!.contains("signature fingerprint"))
 
         // 3. Same cert but wrong build-time authKey (repackaged/different private key)
         val wrongKeyCreds = WatchLinkAuth.Credentials(testCert, "f".repeat(64))
         repo.onMessage("evil", WatchLinkProtocol.PATH_HELLO, buildHello(creds = wrongKeyCreds, ts = clock.now))
         assertFalse(repo.state.value.connected)
-        assertTrue(repo.state.value.securityError!!.contains("身份签名校验失败"))
+        assertTrue(repo.state.value.securityError!!.contains("identity signature verification"))
 
         // 4. Stale timestamp (> 5 min old)
         repo.onMessage("evil", WatchLinkProtocol.PATH_HELLO, buildHello(ts = clock.now - WatchLinkAuth.MAX_CLOCK_SKEW_MS - 1_000L))
         assertFalse(repo.state.value.connected)
-        assertTrue(repo.state.value.securityError!!.contains("时间戳"))
+        assertTrue(repo.state.value.securityError!!.contains("timestamp"))
     }
 
     @Test

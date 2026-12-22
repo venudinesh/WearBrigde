@@ -69,10 +69,10 @@ private enum class MainTab(
     val title: String,
     val icon: ImageVector,
 ) {
-    DASHBOARD("概览", "WearBridge", MiuixIcons.GridView),
-    LINK("联动", "设备联动", MiuixIcons.Link),
-    ECOLOGY("生态", "生态与健康", MiuixIcons.Layers),
-    SYSTEM("系统", "系统与守护", MiuixIcons.Settings),
+    DASHBOARD("Overview", "WearBridge", MiuixIcons.GridView),
+    LINK("Linkage", "Device linkage", MiuixIcons.Link),
+    ECOLOGY("ecology", "Ecology and health", MiuixIcons.Layers),
+    SYSTEM("system", "System and Guardian", MiuixIcons.Settings),
 }
 
 /**
@@ -117,7 +117,7 @@ fun WearBridgeAppRoot(
                 is AppUiEffect.CopyToClipboard -> {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(ClipData.newPlainText(effect.label, effect.text))
-                    snackbarHostState.showSnackbar(message = "已复制：${effect.label}")
+                    snackbarHostState.showSnackbar(message = "Copied: ${effect.label}")
                 }
 
                 is AppUiEffect.ShareFile -> {
@@ -133,7 +133,7 @@ fun WearBridgeAppRoot(
                             },
                         )
                     } catch (_: Throwable) {
-                        snackbarHostState.showSnackbar(message = "未找到可分享诊断文件的应用")
+                        snackbarHostState.showSnackbar(message = "No app found to share diagnostic files")
                     }
                 }
             }
@@ -184,7 +184,7 @@ fun WearBridgeAppRoot(
 
     FailureDialog(
         failure = state.failureDialog,
-        onCopy = { output -> onAction(AppUiAction.CopyText("错误日志", output)) },
+        onCopy = { output -> onAction(AppUiAction.CopyText("error log", output)) },
         onDismiss = { onAction(AppUiAction.DismissFailureDialog) },
     )
 
@@ -275,7 +275,7 @@ private fun MainShell(
                         IconButton(onClick = popDetailPage) {
                             Icon(
                                 imageVector = MiuixIcons.Back,
-                                contentDescription = "返回",
+                                contentDescription = "Return",
                                 modifier = Modifier.size(22.dp),
                                 tint = colors.inkPrimary,
                             )
@@ -288,7 +288,7 @@ private fun MainShell(
                             Box {
                                 Icon(
                                     imageVector = MiuixIcons.Ok,
-                                    contentDescription = "权限检查",
+                                    contentDescription = "Permission check",
                                     modifier = Modifier.size(21.dp),
                                     tint = if (needsAttention) colors.warning else colors.primary,
                                 )

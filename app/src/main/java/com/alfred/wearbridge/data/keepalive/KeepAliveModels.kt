@@ -27,7 +27,7 @@ enum class StandbyBucket(val code: Int, val label: String) {
     FREQUENT(30, "frequent"),
     RARE(40, "rare"),
     RESTRICTED(45, "restricted"),
-    UNKNOWN(-1, "未知"),
+    UNKNOWN(-1, "unknown"),
     ;
 
     val isOptimal: Boolean
@@ -134,10 +134,10 @@ data class KeepAliveConfig(
         const val DEFAULT_GUARD_INTERVAL_MIN = 15
 
         val GUARD_INTERVAL_CHOICES: List<Pair<Int, String>> = listOf(
-            0 to "仅手动/开机",
-            15 to "15 分钟",
-            30 to "30 分钟",
-            60 to "1 小时",
+            0 to "Manual/power on only",
+            15 to "15 minutes",
+            30 to "30 minutes",
+            60 to "1 hour",
         )
 
         private val DEFAULT = KeepAliveConfig()

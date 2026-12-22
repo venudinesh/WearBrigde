@@ -38,18 +38,18 @@ import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.icon.extended.Update
 
-/** Secondary module pages under the System & Settings ("系统") tab. */
+/** Secondary module pages under the System & Settings ("System") tab. */
 enum class SystemModule(val title: String) {
-    ENVIRONMENT("运行环境与权限"),
-    KEEP_ALIVE("进程保活与防冻结"),
-    WATCH_TELEMETRY("手表电量与状态遥测"),
-    WIFI_SYNC("Wi-Fi 密码同步"),
-    APPEARANCE("外观与主题"),
-    ABOUT_UPDATE("关于与更新"),
+    ENVIRONMENT("Operating environment and permissions"),
+    KEEP_ALIVE("Process keep-alive and anti-freeze"),
+    WATCH_TELEMETRY("Watch power and status telemetry"),
+    WIFI_SYNC("Wi-Fi password synchronization"),
+    APPEARANCE("Appearance and themes"),
+    ABOUT_UPDATE("About and updates"),
 }
 
 /**
- * System & Guardian ("系统") two-level screen:
+ * System & Guardian ("System") two-level screen:
  * - Level 1 (`activeModule == null`): grouped module directory
  * - Level 2 (`activeModule != null`): focused module detail page
  */
@@ -137,73 +137,73 @@ private fun SystemModulesHub(
     val report = state.environment.report
     val compatDisabled = state.hookCompat.totalAutoDisabledUnits
     val envSummary = when {
-        compatDisabled > 0 -> "检测到 $compatDisabled 项 Hook 兼容异常"
-        !state.isChecked -> "正在检查系统权限、手表插件与模块状态"
-        report.allOk -> "全部 ${report.totalCount} 项检查通过"
-        report.requiredOk -> "核心就绪，还有 ${report.totalCount - report.readyCount} 项推荐优化"
-        else -> "必需权限或模块未就绪，点按排查"
+        compatDisabled > 0 -> "$compatDisabled Hook compatibility exceptions detected"
+        !state.isChecked -> "Checking system permissions, watch plug-in and module status"
+        report.allOk -> "All ${report.totalCount} checks passed"
+        report.requiredOk -> "Core ready, ${report.totalCount - report.readyCount} recommended optimizations left"
+        else -> "Required permissions or modules are not ready, click to troubleshoot"
     }
     val envStatus = when {
-        compatDisabled > 0 -> "$compatDisabled 项禁用"
+        compatDisabled > 0 -> "$compatDisabled disabled"
         state.isChecked -> "${report.readyCount}/${report.totalCount}"
-        else -> "检查中"
+        else -> "Under inspection"
     }
 
     val ka = state.keepAlive
     val kaActive = state.isRootGranted && ka.config.enabled
     val kaSummary = when {
-        !state.isRootGranted -> "需要 Root 权限开启防杀、防冻结与无头拉起"
-        ka.frozenCount > 0 -> "检测到 ${ka.frozenCount} 个目标被冻结"
-        kaActive && ka.totalCount > 0 -> "核心存活 ${ka.coreRunningCount}/${ka.coreTargets.size} / OOM 加固 ${ka.oomProtectedCount} 项"
-        kaActive -> "Doze 白名单 / 活跃分组 / OOM 加固"
-        else -> "进程防杀、定时巡检与省电策略"
+        !state.isRootGranted -> "Root permission is required to enable anti-kill, anti-freeze and headless startup"
+        ka.frozenCount > 0 -> "${ka.frozenCount} frozen targets detected"
+        kaActive && ka.totalCount > 0 -> "Core survival ${ka.coreRunningCount}/${ka.coreTargets.size} / OOM hardening ${ka.oomProtectedCount} items"
+        kaActive -> "Doze whitelist/active group/OOM hardening"
+        else -> "Process anti-killing, scheduled inspections and power saving strategies"
     }
     val kaStatus = when {
-        !state.isRootGranted -> "需 Root"
-        ka.frozenCount > 0 -> "存在冻结"
-        kaActive && ka.totalCount > 0 -> "守护 ${ka.runningCount}/${ka.totalCount}"
-        kaActive -> "守护中"
-        else -> "未开启"
+        !state.isRootGranted -> "Root required"
+        ka.frozenCount > 0 -> "There is a freeze"
+        kaActive && ka.totalCount > 0 -> "Guard ${ka.runningCount}/${ka.totalCount}"
+        kaActive -> "Guarding"
+        else -> "Not turned on"
     }
 
     val config = state.config
     val telemetry = state.watchTelemetry
     val telemetrySummary = when {
-        telemetry.isDisconnected -> "手表蓝牙已断开"
-        telemetry.hasBatteryLevel && telemetry.isCharging -> "充电中 ${telemetry.batteryLevel}% / 蓝牙公告与焦点通知"
-        telemetry.hasBatteryLevel -> "当前电量 ${telemetry.batteryLevel}% / 蓝牙公告与融合设备中心"
-        else -> "实时电量、蓝牙公告、融合设备中心与断连防丢"
+        telemetry.isDisconnected -> "Watch Bluetooth is disconnected"
+        telemetry.hasBatteryLevel && telemetry.isCharging -> "Charging ${telemetry.batteryLevel}% / Bluetooth announcements and focus notifications"
+        telemetry.hasBatteryLevel -> "Current battery level ${telemetry.batteryLevel}% / Bluetooth Announcement and Fusion Device Center"
+        else -> "Real-time battery power, Bluetooth announcement, integrated device center and anti-lost when disconnected"
     }
     val telemetryStatus = when {
-        telemetry.isDisconnected -> "已断开"
+        telemetry.isDisconnected -> "Disconnected"
         telemetry.hasBatteryLevel -> "${telemetry.batteryLevel}%"
-        config.watchBatteryTelemetry -> "已启用"
-        else -> "已关闭"
+        config.watchBatteryTelemetry -> "Enabled"
+        else -> "Closed"
     }
     val telemetryLowBattery = telemetry.hasBatteryLevel && telemetry.batteryLevel <= 15 && !telemetry.isCharging
 
     val wifi = state.wifiSync
     val wifiSummary = when {
-        !state.isRootGranted -> "需要 Root 读取本机已保存的个人 Wi-Fi 配置"
-        wifi.lastSuccess == true && wifi.lastSyncedCount > 0 -> "已同步 ${wifi.lastSyncedCount} 组 Wi-Fi 到手表"
-        wifi.lastSuccess == false -> "最近同步失败，点按重试"
-        else -> "读取本机个人 Wi-Fi 配置并推送到手表"
+        !state.isRootGranted -> "Root is required to read the saved personal Wi-Fi configuration of this machine"
+        wifi.lastSuccess == true && wifi.lastSyncedCount > 0 -> "${wifi.lastSyncedCount} group Wi-Fi synced to watch"
+        wifi.lastSuccess == false -> "Recent sync failed, click to try again"
+        else -> "Read the local personal Wi-Fi configuration and push it to the watch"
     }
     val wifiStatus = when {
-        wifi.isSyncing -> "同步中"
-        wifi.lastSuccess == false -> "同步失败"
-        config.wifiConfigSyncEnabled -> "已开启"
-        else -> "已关闭"
+        wifi.isSyncing -> "Synchronizing"
+        wifi.lastSuccess == false -> "Sync failed"
+        config.wifiConfigSyncEnabled -> "Already turned on"
+        else -> "Closed"
     }
 
     val availableUpdate = state.update.available
     val aboutSummary = if (availableUpdate != null) {
-        "发现新版本 ${availableUpdate.tag}，支持应用内直接下载"
+        "New version ${availableUpdate.tag} found, supports direct download within the app"
     } else {
-        "v${BuildConfig.VERSION_NAME} / 更新通道与 LSPosed 作用域"
+        "v${BuildConfig.VERSION_NAME} / Update channel and LSPosed scope"
     }
     val aboutStatus = if (availableUpdate != null) {
-        "有更新"
+        "There is an update"
     } else {
         "v${BuildConfig.VERSION_NAME}"
     }
@@ -216,7 +216,7 @@ private fun SystemModulesHub(
     ) {
         item(key = "group_env_guardian") {
             Column {
-                SectionHeader(title = "环境与守护")
+                SectionHeader(title = "environment and conservation")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
@@ -245,7 +245,7 @@ private fun SystemModulesHub(
 
         item(key = "group_watch_system") {
             Column {
-                SectionHeader(title = "手表状态与连接")
+                SectionHeader(title = "Watch status and connections")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
@@ -274,12 +274,12 @@ private fun SystemModulesHub(
 
         item(key = "group_app_settings") {
             Column {
-                SectionHeader(title = "应用设置")
+                SectionHeader(title = "Apply settings")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
                         title = SystemModule.APPEARANCE.title,
-                        summary = "浅色、深色、跟随系统与壁纸莫奈取色",
+                        summary = "Light color, dark color, following system and wallpaper Monet color selection",
                         icon = MiuixIcons.Layers,
                         statusText = state.themeMode.label,
                         active = true,

@@ -112,7 +112,7 @@ class SystemGateway(
     /** Force-stops a scoped target package via Root so hooks reload cleanly on next launch. */
     fun stopPackage(packageName: String): ShellResult {
         if (packageName !in PackageNames.ALL_HOOK_SCOPES) {
-            return ShellResult(1, "不支持重启非作用域应用：$packageName")
+            return ShellResult(1, "Restarting non-scoped applications is not supported: $packageName")
         }
         return shell.exec("am force-stop $packageName")
     }
@@ -145,7 +145,7 @@ class SystemGateway(
         val gearInfo = try {
             appContext.packageManager.getApplicationInfo(packageName, 0)
         } catch (_: Throwable) {
-            return ShellResult(1, "未安装三星智能卡（$packageName）")
+            return ShellResult(1, "Samsung smart card not installed ($packageName)")
         }
 
         val appUid = appContext.applicationInfo.uid
@@ -156,7 +156,7 @@ class SystemGateway(
             if (cacheFile.exists()) cacheFile.delete()
             cacheFile.createNewFile()
         } catch (t: Throwable) {
-            return ShellResult(1, "无法创建临时文件：${t.message}")
+            return ShellResult(1, "Unable to create temporary file: ${t.message}")
         }
 
         val copyIn = shell.exec(
@@ -167,7 +167,7 @@ class SystemGateway(
         )
         if (!copyIn.ok) {
             cacheFile.delete()
-            return ShellResult(copyIn.code, "复制数据库失败：${copyIn.text}")
+            return ShellResult(copyIn.code, "Failed to copy database: ${copyIn.text}")
         }
 
         try {
@@ -184,7 +184,7 @@ class SystemGateway(
             }
         } catch (t: Throwable) {
             cacheFile.delete()
-            return ShellResult(1, "初始化数据库失败：${t.message}")
+            return ShellResult(1, "Failed to initialize database: ${t.message}")
         }
 
         val copyBack = shell.exec(
@@ -196,9 +196,9 @@ class SystemGateway(
         )
         cacheFile.delete()
         return if (copyBack.ok) {
-            ShellResult(0, "已初始化三星智能卡数据库（inbox_message）")
+            ShellResult(0, "Initialized Samsung smart card database (inbox_message)")
         } else {
-            ShellResult(copyBack.code, "写回数据库失败：${copyBack.text}")
+            ShellResult(copyBack.code, "Failed to write back to database: ${copyBack.text}")
         }
     }
 

@@ -23,9 +23,9 @@ private val DndLevelOptions = DndLevel.entries.map { ChoiceOption(it, it.label) 
 
 private val OffDelayOptions = SyncConfig.OFF_DELAY_CHOICES.map { ms ->
     val label = when {
-        ms == 0L -> "立即"
-        ms % 1000L == 0L -> "${ms / 1000} 秒"
-        else -> "${ms / 1000.0} 秒"
+        ms == 0L -> "immediately"
+        ms % 1000L == 0L -> "${ms / 1000} seconds"
+        else -> "${ms / 1000.0} seconds"
     }
     ChoiceOption(ms, label)
 }
@@ -44,16 +44,16 @@ fun WatchToPhoneCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "手表到手机",
-            badgeText = if (active) "已启用" else "已关闭",
+            title = "watch to phone",
+            badgeText = if (active) "Enabled" else "Closed",
             badgeContentColor = if (active) colors.primary else colors.inkTertiary,
             badgeContainerColor = if (active) colors.primaryContainer else colors.well,
         )
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "睡眠模式同步勿扰",
-                summary = "手表进入睡眠模式时，手机自动开启勿扰",
+                title = "Sleep mode sync do not disturb",
+                summary = "When the watch enters sleep mode, the phone automatically turns on Do Not Disturb",
                 checked = config.sleepToDnd,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_SLEEP_TO_DND,
@@ -64,8 +64,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "手表勿扰同步到手机",
-                summary = "在手表上手动开关勿扰时，手机跟随切换",
+                title = "Synchronize Do Not Disturb watch to mobile phone",
+                summary = "When you manually turn Do Not Disturb on and off on your watch, your phone follows the switch.",
                 checked = config.watchDndToDnd,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_WATCH_DND_TO_DND,
@@ -76,8 +76,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "手机勿扰级别",
-                summary = "同步开启时手机进入的勿扰强度",
+                title = "Do not disturb level on mobile phone",
+                summary = "The Do Not Disturb intensity entered by the phone when synchronization is turned on",
                 options = DndLevelOptions,
                 selected = config.dndLevel,
                 enabled = active,
@@ -88,8 +88,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "退出防抖延迟",
-                summary = "手表退出睡眠后稍作等待再关闭勿扰，避免状态抖动闪断",
+                title = "Exit anti-shake delay",
+                summary = "After the watch exits sleep, wait for a while and then turn off Do Not Disturb to avoid status jitters and interruptions.",
                 options = OffDelayOptions,
                 selected = config.offDelayMs,
                 enabled = active,
@@ -100,11 +100,11 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             BridgeSwitchRow(
-                title = "只关闭本模块开启的勿扰",
+                title = "Only turn off the Do Not Disturb enabled by this module",
                 summary = if (config.onlyRestoreOwn) {
-                    "睡眠前已手动开启、或睡眠中被修改过的勿扰保持不变"
+                    "Do Not Disturb that has been manually turned on before going to sleep or has been modified during sleep remains unchanged."
                 } else {
-                    "手表醒来时总是关闭手机勿扰"
+                    "Always turn off Do Not Disturb when the watch wakes up"
                 },
                 checked = config.onlyRestoreOwn,
                 enabled = active,

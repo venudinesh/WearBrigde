@@ -6,9 +6,9 @@ import android.content.SharedPreferences
 
 /** DND level to use on the phone while the watch is asleep. */
 enum class DndLevel(val filter: Int, val label: String) {
-    PRIORITY(NotificationManager.INTERRUPTION_FILTER_PRIORITY, "仅限优先打扰"),
-    ALARMS(NotificationManager.INTERRUPTION_FILTER_ALARMS, "仅限闹钟"),
-    NONE(NotificationManager.INTERRUPTION_FILTER_NONE, "完全静音"),
+    PRIORITY(NotificationManager.INTERRUPTION_FILTER_PRIORITY, "Priority interruption only"),
+    ALARMS(NotificationManager.INTERRUPTION_FILTER_ALARMS, "Alarm clock only"),
+    NONE(NotificationManager.INTERRUPTION_FILTER_NONE, "completely silent"),
     ;
 
     companion object {
@@ -235,11 +235,11 @@ data class SyncConfig(
         val SUPPRESS_WINDOW_CHOICES = longArrayOf(0L, 3_000L, 5_000L, 10_000L, 30_000L)
         val WATCH_FULL_CHARGE_THRESHOLD_CHOICES = intArrayOf(85, 90, 95, 100)
         val HEALTH_SYNC_INTERVAL_CHOICES: List<Pair<Int, String>> = listOf(
-            0 to "仅事件触发",
-            30 to "30 分钟",
-            60 to "1 小时",
-            120 to "2 小时",
-            360 to "6 小时",
+            0 to "Only event trigger",
+            30 to "30 minutes",
+            60 to "1 hour",
+            120 to "2 hours",
+            360 to "6 hours",
         )
 
         private val DEFAULT = SyncConfig()

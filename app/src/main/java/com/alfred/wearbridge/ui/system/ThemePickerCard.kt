@@ -51,8 +51,8 @@ fun ThemePickerCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "外观与主题",
-            subtitle = "即刻预览银灰浅色、钛黑深色或壁纸莫奈取色",
+            title = "Appearance and themes",
+            subtitle = "Instantly preview silver gray light color, titanium black dark color or wallpaper Monet color selection",
             badgeText = selected.label,
             badgeContentColor = colors.primary,
             badgeContainerColor = colors.primaryContainer,
@@ -185,10 +185,10 @@ private fun ThemeSwatchTile(
 
         Text(
             text = when (mode) {
-                ThemeMode.SYSTEM -> "系统"
-                ThemeMode.LIGHT -> "浅色"
-                ThemeMode.DARK -> "深色"
-                ThemeMode.MONET -> "莫奈"
+                ThemeMode.SYSTEM -> "system"
+                ThemeMode.LIGHT -> "light color"
+                ThemeMode.DARK -> "Dark"
+                ThemeMode.MONET -> "Monet"
             },
             style = WearBridgeTheme.typography.chip.copy(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,

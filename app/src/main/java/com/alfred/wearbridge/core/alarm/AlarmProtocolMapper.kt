@@ -107,8 +107,8 @@ object AlarmProtocolMapper {
         }
         val displayLabel = alarm.label.ifBlank {
             when (alarm.daysOfWeek) {
-                XIAOMI_LEGAL_WORK_DAY -> "法定工作日"
-                XIAOMI_LEGAL_OFF_DAY -> "法定节假日"
+                XIAOMI_LEGAL_WORK_DAY -> "Legal working days"
+                XIAOMI_LEGAL_OFF_DAY -> "Statutory holidays"
                 else -> ""
             }
         }

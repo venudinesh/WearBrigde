@@ -137,10 +137,10 @@ class WatchTelemetryNotifier(context: Context) {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_CHARGING,
-                    "手表充电进度（焦点通知）",
+                    "Watch charging progress (focus notification)",
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "显示 Galaxy Watch 实时充电电量与预计剩余时间"
+                    description = "Displays Galaxy Watch real-time charging power and estimated remaining time"
                     setShowBadge(false)
                 },
             )
@@ -149,10 +149,10 @@ class WatchTelemetryNotifier(context: Context) {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ALERTS,
-                    "手表满电与断连提醒",
+                    "Watch full power and disconnection reminder",
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    description = "手表充满电、达到充电保护上限或蓝牙断开时提醒"
+                    description = "Alerts when the watch is fully charged, reaches the charging protection limit or Bluetooth is disconnected"
                 },
             )
         }

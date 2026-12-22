@@ -197,7 +197,7 @@ object TimerProtocolCodec {
         nowMs: Long = System.currentTimeMillis(),
     ): TimerLiveCardSpec? {
         val cleanLabel = state.label.trim()
-        val title = cleanLabel.ifEmpty { "倒计时" }
+        val title = cleanLabel.ifEmpty { "Countdown" }
         return when (state.state) {
             BridgeTimerState.STATE_RUNNING -> {
                 val effectiveEndMs = when {
@@ -220,7 +220,7 @@ object TimerProtocolCodec {
                 }
                 TimerLiveCardSpec(
                     title = title,
-                    text = "计时中 · 共 $totalLabel",
+                    text = "Running · $totalLabel total",
                     shortCriticalText = shortText,
                     showChronometer = true,
                     chronometerCountDown = true,
@@ -228,9 +228,9 @@ object TimerProtocolCodec {
                     isPaused = false,
                     needsShortCountdownTicker = !useNativeChronometer && remainingMs > 0L,
                     primaryActionCmd = ClockBridgeContract.CMD_TIMER_PAUSE,
-                    primaryActionTitle = "暂停",
+                    primaryActionTitle = "Pause",
                     secondaryActionCmd = ClockBridgeContract.CMD_TIMER_CANCEL,
-                    secondaryActionTitle = "取消",
+                    secondaryActionTitle = "Cancel",
                 )
             }
 
@@ -242,16 +242,16 @@ object TimerProtocolCodec {
                 }.orEmpty()
                 TimerLiveCardSpec(
                     title = title,
-                    text = "已暂停 · 剩余 $remainLabel$totalPart",
-                    shortCriticalText = "暂停 $remainLabel",
+                    text = "Paused · $remainLabel$totalPart remaining",
+                    shortCriticalText = "Pause $remainLabel",
                     showChronometer = false,
                     chronometerCountDown = false,
                     whenMs = 0L,
                     isPaused = true,
                     primaryActionCmd = ClockBridgeContract.CMD_TIMER_RESUME,
-                    primaryActionTitle = "继续",
+                    primaryActionTitle = "Continue",
                     secondaryActionCmd = ClockBridgeContract.CMD_TIMER_CANCEL,
-                    secondaryActionTitle = "取消",
+                    secondaryActionTitle = "Cancel",
                 )
             }
 

@@ -34,18 +34,18 @@ import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Unlock
 
-/** Secondary module pages under the Ecosystem & Health ("生态") tab. */
+/** Secondary module pages under the Ecosystem & Health ("Ecosystem") tab. */
 enum class EcologyModule(val title: String) {
-    WEARABLE_UNLOCK("Galaxy Wearable 与手表插件"),
-    HEALTH_UNLOCK("三星健康与健康监测器"),
-    SPAY_UNLOCK("三星智能卡"),
-    HEALTH_BRIDGE("健康数据桥接"),
-    COMPANION_TOOLS("手表生态工具"),
-    WATCH_PLUGIN("手表插件"),
+    WEARABLE_UNLOCK("Galaxy Wearable and watch plug-in"),
+    HEALTH_UNLOCK("Samsung Health and Wellness Monitor"),
+    SPAY_UNLOCK("Samsung smart card"),
+    HEALTH_BRIDGE("health data bridge"),
+    COMPANION_TOOLS("Watch Eco Tools"),
+    WATCH_PLUGIN("Watch plug-in"),
 }
 
 /**
- * Ecosystem & Health ("生态") two-level screen:
+ * Ecosystem & Health ("Ecosystem") two-level screen:
  * - Level 1 (`activeModule == null`): grouped module directory (Unlocks + Bridge & Watch Tools)
  * - Level 2 (`activeModule != null`): dedicated module detail page
  */
@@ -158,17 +158,17 @@ private fun EcologyModulesHub(
     val healthBridgeError = (config.miHealthSync &&
         (health.lastImportOk == false || health.lastAutoSyncOk == false)) || healthBridgeCompatWarning
     val healthBridgeStatus = when {
-        healthBridgeCompatWarning -> "兼容异常"
-        healthBridgeError -> "异常"
-        config.miHealthSync && config.healthAutoSync -> "自动静默"
-        config.miHealthSync -> "仅手动"
-        else -> "未开启"
+        healthBridgeCompatWarning -> "Compatibility exception"
+        healthBridgeError -> "Abnormal"
+        config.miHealthSync && config.healthAutoSync -> "automatic silence"
+        config.miHealthSync -> "manual only"
+        else -> "Not turned on"
     }
     val healthBridgeSummary = when {
-        !config.miHealthSync -> "支持 ${state.totalHealthCategoryCount} 类三星健康同步到小米健康"
-        healthBridgeError -> "最近同步异常，点按排查"
-        health.totalQueueRecords > 0 -> "待同步 ${health.totalQueueRecords} 条记录"
-        else -> "${state.totalHealthCategoryCount} 类健康数据桥接已就绪"
+        !config.miHealthSync -> "Support ${state.totalHealthCategoryCount}-like Samsung Health synchronization to Xiaomi Health"
+        healthBridgeError -> "Recent synchronization exceptions, click to troubleshoot"
+        health.totalQueueRecords > 0 -> "${health.totalQueueRecords} records to be synchronized"
+        else -> "${state.totalHealthCategoryCount} Health-like data bridge is ready"
     }
 
     val recorderEnabled = config.voiceRecorderEnhanceEnabled || config.voiceRecorderMiImport
@@ -185,18 +185,18 @@ private fun EcologyModulesHub(
         ),
     )
     val companionStatus = when {
-        state.watchApkInstall.isBusy -> "推送中"
-        companionCompatWarning -> "兼容异常"
+        state.watchApkInstall.isBusy -> "Pushing"
+        companionCompatWarning -> "Compatibility exception"
         companionActiveCount > 0 -> "$companionActiveCount/2"
-        else -> "未开启"
+        else -> "Not turned on"
     }
 
     val watchPluginStatus = when {
-        plugin.securityError != null -> "校验失败"
-        plugin.executing -> "执行中"
-        plugin.connected -> "已校验连接"
-        pluginUpdate.hasUpdate -> "有更新"
-        else -> "未连接"
+        plugin.securityError != null -> "Verification failed"
+        plugin.executing -> "Executing"
+        plugin.connected -> "Verified connection"
+        pluginUpdate.hasUpdate -> "There is an update"
+        else -> "Not connected"
     }
     val watchPluginSummary = when {
         plugin.securityError != null -> plugin.securityError
@@ -208,8 +208,8 @@ private fun EcologyModulesHub(
             }
         }
         pluginUpdate.hasUpdate && pluginUpdate.latestRelease != null ->
-            "发现新版本 ${pluginUpdate.latestRelease.tag}"
-        else -> "健康解锁、OTA 保护、静默装包与手表工具箱"
+            "New version ${pluginUpdate.latestRelease.tag} found"
+        else -> "Health unlocking, OTA protection, silent packaging and watch toolbox"
     }
 
     PageContainer(
@@ -219,8 +219,8 @@ private fun EcologyModulesHub(
         item(key = "group_unlocks") {
             Column {
                 SectionHeader(
-                    title = "三星生态解锁",
-                    badgeText = "$totalEnabledUnlocks/$totalUnlocks 已解锁",
+                    title = "Samsung Ecological Unlock",
+                    badgeText = "$totalEnabledUnlocks/$totalUnlocks unlocked",
                     badgeContentColor = if (totalEnabledUnlocks > 0) colors.primary else colors.inkTertiary,
                     badgeContainerColor = if (totalEnabledUnlocks > 0) colors.primaryContainer else colors.well,
                 )
@@ -228,9 +228,9 @@ private fun EcologyModulesHub(
                 SurfaceCard {
                     ModuleNavigationRow(
                         title = EcologyModule.WEARABLE_UNLOCK.title,
-                        summary = "手表端厂商伪装、设备与地区解锁",
+                        summary = "Watch manufacturer disguise, device and region unlocking",
                         icon = MiuixIcons.Unlock,
-                        statusText = if (pluginCompatAlert > 0) "$pluginCompatAlert 项禁用" else "$wearableCount/3",
+                        statusText = if (pluginCompatAlert > 0) "$pluginCompatAlert disabled" else "$wearableCount/3",
                         active = wearableCount > 0 && pluginCompatAlert == 0,
                         danger = pluginCompatAlert > 0,
                         onClick = { onOpenModule(EcologyModule.WEARABLE_UNLOCK) },
@@ -238,9 +238,9 @@ private fun EcologyModulesHub(
                     CardDivider()
                     ModuleNavigationRow(
                         title = EcologyModule.HEALTH_UNLOCK.title,
-                        summary = "ECG / 血压、年龄限制与三星健康进阶解锁",
+                        summary = "ECG/Blood Pressure, Age Restriction and Samsung Health Advanced Unlocking",
                         icon = MiuixIcons.Favorites,
-                        statusText = if (healthUnlockAlert > 0) "$healthUnlockAlert 项禁用" else "$healthUnlockCount/4",
+                        statusText = if (healthUnlockAlert > 0) "$healthUnlockAlert disabled" else "$healthUnlockCount/4",
                         active = healthUnlockCount > 0 && healthUnlockAlert == 0,
                         danger = healthUnlockAlert > 0,
                         onClick = { onOpenModule(EcologyModule.HEALTH_UNLOCK) },
@@ -248,9 +248,9 @@ private fun EcologyModulesHub(
                     CardDivider()
                     ModuleNavigationRow(
                         title = EcologyModule.SPAY_UNLOCK.title,
-                        summary = "去除更新检测、账号登录修复与数据库初始化",
+                        summary = "Remove update detection, account login repair and database initialization",
                         icon = MiuixIcons.Layers,
-                        statusText = if (spayCompatAlert > 0) "$spayCompatAlert 项禁用" else "$spayCount/2",
+                        statusText = if (spayCompatAlert > 0) "$spayCompatAlert disabled" else "$spayCount/2",
                         active = spayCount > 0 && spayCompatAlert == 0,
                         danger = spayCompatAlert > 0,
                         onClick = { onOpenModule(EcologyModule.SPAY_UNLOCK) },
@@ -261,7 +261,7 @@ private fun EcologyModulesHub(
 
         item(key = "group_bridge_tools") {
             Column {
-                SectionHeader(title = "健康桥接与手表工具")
+                SectionHeader(title = "Health Bridge and Watch Tools")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
@@ -276,7 +276,7 @@ private fun EcologyModulesHub(
                     CardDivider()
                     ModuleNavigationRow(
                         title = EcologyModule.COMPANION_TOOLS.title,
-                        summary = "免无线调试安装 APK、录音增强与遥控相机",
+                        summary = "Install APK, audio recording enhancement and remote camera without wireless debugging",
                         icon = MiuixIcons.GridView,
                         statusText = companionStatus,
                         active = (companionActiveCount > 0 || state.watchApkInstall.isBusy) && !companionCompatWarning,

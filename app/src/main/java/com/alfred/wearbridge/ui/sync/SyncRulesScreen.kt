@@ -42,16 +42,16 @@ import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.extended.VolumeOff
 
-/** Secondary module pages under the Device Linkage ("联动") tab. */
+/** Secondary module pages under the Device Linkage ("Linkage") tab. */
 enum class LinkModule(val title: String) {
-    DND_SLEEP("勿扰与睡眠同步"),
-    MODES_AUTO_MUTE("影院与戴表静音"),
-    ALARM_SYNC("闹钟双向同步"),
-    CLOCK_CALENDAR("倒计时、世界时钟与日历"),
+    DND_SLEEP("Do not disturb and sleep sync"),
+    MODES_AUTO_MUTE("Cinema and wearing a watch to mute sound"),
+    ALARM_SYNC("Alarm clock two-way synchronization"),
+    CLOCK_CALENDAR("Countdown, World Clock and Calendar"),
 }
 
 /**
- * Device Linkage ("联动") two-level screen:
+ * Device Linkage ("Linkage") two-level screen:
  * - Level 1 (`activeModule == null`): compact module directory grouped by domain
  * - Level 2 (`activeModule != null`): focused module detail page
  */
@@ -115,11 +115,11 @@ private fun SyncModulesHub(
 
     val dndActive = config.syncEnabled && (config.anyWatchToPhone || config.phoneDndToWatch)
     val dndSummary = when {
-        !config.syncEnabled -> "总开关已暂停"
-        config.anyWatchToPhone && config.phoneDndToWatch -> "双向联动 / ${config.dndLevel.label}"
-        config.anyWatchToPhone -> "手表到手机 / ${config.dndLevel.label}"
-        config.phoneDndToWatch -> "手机到手表"
-        else -> "未开启同步方向"
+        !config.syncEnabled -> "The main switch has been suspended"
+        config.anyWatchToPhone && config.phoneDndToWatch -> "Two-way linkage / ${config.dndLevel.label}"
+        config.anyWatchToPhone -> "Watch to phone / ${config.dndLevel.label}"
+        config.phoneDndToWatch -> "Phone to watch"
+        else -> "Synchronization direction is not enabled"
     }
     val dndCompatWarning = hasModuleCompatWarning(
         compat = state.hookCompat,
@@ -132,14 +132,14 @@ private fun SyncModulesHub(
 
     val modesCount = listOf(config.theaterModeSync, config.wearingAutoMutePhone).count { it }
     val modesSummary = buildList {
-        if (config.theaterModeSync) add("影院联动")
-        if (config.wearingAutoMutePhone) add("戴表熄屏静音")
+        if (config.theaterModeSync) add("Cinema linkage")
+        if (config.wearingAutoMutePhone) add("Wear a watch, turn off the screen and mute the sound")
         when (telemetry.isWearing) {
-            true -> add("已佩戴")
-            false -> add("未佩戴")
+            true -> add("Already worn")
+            false -> add("Not wearing")
             null -> Unit
         }
-    }.joinToString(" / ").ifEmpty { "影院模式同步与戴表自动静音" }
+    }.joinToString(" / ").ifEmpty { "Cinema mode synchronization and watch-wearing automatic mute" }
     val modesCompatWarning = hasModuleCompatWarning(
         compat = state.hookCompat,
         switchKeys = listOf(
@@ -154,11 +154,11 @@ private fun SyncModulesHub(
         config.alarmSync && config.alarmWatchControl,
     ).count { it }
     val alarmSummary = when {
-        !config.alarmSync -> "列表同步、响铃提醒与手表管理"
-        config.alarmAlertSync && config.alarmWatchControl -> "列表同步 / 响铃提醒 / 手表控制"
-        config.alarmAlertSync -> "列表同步 / 响铃提醒"
-        config.alarmWatchControl -> "列表同步 / 手表控制"
-        else -> "仅同步小米时钟闹钟列表"
+        !config.alarmSync -> "List synchronization, ring reminder and watch management"
+        config.alarmAlertSync && config.alarmWatchControl -> "List synchronization/ring reminder/watch control"
+        config.alarmAlertSync -> "List synchronization/ring reminder"
+        config.alarmWatchControl -> "List synchronization/watch control"
+        else -> "Only synchronize Xiaomi clock alarm list"
     }
     val alarmCompatWarning = hasModuleCompatWarning(
         compat = state.hookCompat,
@@ -170,15 +170,15 @@ private fun SyncModulesHub(
     )
 
     val clockEnabledItems = buildList {
-        if (config.timerSyncEnabled) add("倒计时")
-        if (config.worldClockSyncEnabled) add("世界时钟")
-        if (config.calendarEnhanceEnabled) add("日历增强")
+        if (config.timerSyncEnabled) add("Countdown")
+        if (config.worldClockSyncEnabled) add("world clock")
+        if (config.calendarEnhanceEnabled) add("Calendar enhancements")
     }
     val clockEnabledCount = clockEnabledItems.size
     val clockSummary = if (clockEnabledItems.isNotEmpty()) {
         clockEnabledItems.joinToString(" / ")
     } else {
-        "倒计时、世界时钟与日历节假日增强"
+        "Countdown, world clock and calendar holidays enhancements"
     }
     val clockCompatWarning = hasModuleCompatWarning(
         compat = state.hookCompat,
@@ -196,10 +196,10 @@ private fun SyncModulesHub(
         if (state.isChecked && !state.isModuleActive) {
             item(key = "inactive_warning") {
                 InlineCallout(
-                    text = "模块未激活：以下开关仍会保存，但在 LSPosed 启用并重启手机后才会生效。",
+                    text = "Module inactive: The following switches are still saved, but will not take effect until LSPosed is enabled and the phone is restarted.",
                     tone = CalloutTone.DANGER,
                     icon = MiuixIcons.Info,
-                    actionLabel = "去检查",
+                    actionLabel = "go check",
                     onAction = onOpenSetup,
                 )
             }
@@ -207,7 +207,7 @@ private fun SyncModulesHub(
 
         item(key = "group_dnd_modes") {
             Column {
-                SectionHeader(title = "勿扰与模式")
+                SectionHeader(title = "Do Not Disturb and Mode")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
@@ -215,9 +215,9 @@ private fun SyncModulesHub(
                         summary = dndSummary,
                         icon = MiuixIcons.VolumeOff,
                         statusText = when {
-                            dndCompatWarning -> "兼容异常"
-                            dndActive -> "运行中"
-                            else -> "已暂停"
+                            dndCompatWarning -> "Compatibility exception"
+                            dndActive -> "Running"
+                            else -> "Suspended"
                         },
                         active = dndActive && !dndCompatWarning,
                         warning = dndCompatWarning,
@@ -228,7 +228,7 @@ private fun SyncModulesHub(
                         title = LinkModule.MODES_AUTO_MUTE.title,
                         summary = modesSummary,
                         icon = MiuixIcons.Link,
-                        statusText = if (modesCompatWarning) "兼容异常" else "$modesCount/2",
+                        statusText = if (modesCompatWarning) "Compatibility exception" else "$modesCount/2",
                         active = modesCount > 0 && !modesCompatWarning,
                         warning = modesCompatWarning,
                         onClick = { onOpenModule(LinkModule.MODES_AUTO_MUTE) },
@@ -239,7 +239,7 @@ private fun SyncModulesHub(
 
         item(key = "group_clock_calendar") {
             Column {
-                SectionHeader(title = "时钟与日历")
+                SectionHeader(title = "Clocks and Calendars")
                 Spacer(Modifier.height(4.dp))
                 SurfaceCard {
                     ModuleNavigationRow(
@@ -247,9 +247,9 @@ private fun SyncModulesHub(
                         summary = alarmSummary,
                         icon = MiuixIcons.Alarm,
                         statusText = when {
-                            alarmCompatWarning -> "兼容异常"
+                            alarmCompatWarning -> "Compatibility exception"
                             config.alarmSync -> "$alarmActiveCount/3"
-                            else -> "已关闭"
+                            else -> "Closed"
                         },
                         active = config.alarmSync && !alarmCompatWarning,
                         warning = alarmCompatWarning,
@@ -261,9 +261,9 @@ private fun SyncModulesHub(
                         summary = clockSummary,
                         icon = MiuixIcons.GridView,
                         statusText = when {
-                            clockCompatWarning -> "兼容异常"
+                            clockCompatWarning -> "Compatibility exception"
                             clockEnabledCount > 0 -> "$clockEnabledCount/3"
-                            else -> "已关闭"
+                            else -> "Closed"
                         },
                         active = clockEnabledCount > 0 && !clockCompatWarning,
                         warning = clockCompatWarning,
@@ -324,12 +324,12 @@ private fun SyncModuleDetailPage(
                     val telemetry = state.watchTelemetry
                     val enabledCount = listOf(config.theaterModeSync, config.wearingAutoMutePhone).count { it }
                     PillarHeaderCard(
-                        title = "模式与佩戴联动",
+                        title = "Mode and wearing linkage",
                         subtitle = "",
                         icon = MiuixIcons.Link,
                         accentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
                         accentContainer = if (enabledCount > 0) colors.primaryContainer else colors.well,
-                        badgeText = if (enabledCount > 0) "$enabledCount/2 已启用" else "已关闭",
+                        badgeText = if (enabledCount > 0) "$enabledCount/2 enabled" else "Closed",
                         badgeContentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
                         badgeContainerColor = if (enabledCount > 0) colors.primaryContainer else colors.well,
                         badgeDotColor = if (enabledCount > 0) colors.primary else null,
@@ -341,18 +341,18 @@ private fun SyncModuleDetailPage(
                             ) {
                                 MicroBadge(
                                     text = when (telemetry.isWearing) {
-                                        true -> "手表已佩戴"
-                                        false -> "手表未佩戴"
-                                        null -> "佩戴状态未知"
+                                        true -> "The watch is worn"
+                                        false -> "Watch not worn"
+                                        null -> "Wearing status unknown"
                                     },
                                     contentColor = if (telemetry.isWearing == true) colors.primary else colors.inkSecondary,
                                     containerColor = if (telemetry.isWearing == true) colors.primaryContainer else colors.well,
                                 )
                                 MicroBadge(
                                     text = when (telemetry.theaterModeEnabled) {
-                                        true -> "影院模式 开启"
-                                        false -> "影院模式 关闭"
-                                        null -> "影院状态未知"
+                                        true -> "Cinema mode on"
+                                        false -> "Cinema mode off"
+                                        null -> "Theater status unknown"
                                     },
                                     contentColor = if (telemetry.theaterModeEnabled == true) colors.primary else colors.inkSecondary,
                                     containerColor = if (telemetry.theaterModeEnabled == true) colors.primaryContainer else colors.well,
@@ -380,12 +380,12 @@ private fun SyncModuleDetailPage(
                         config.alarmSync && config.alarmWatchControl,
                     ).count { it }
                     PillarHeaderCard(
-                        title = "闹钟双向同步",
+                        title = "Alarm clock two-way synchronization",
                         subtitle = "",
                         icon = MiuixIcons.Alarm,
                         accentColor = if (config.alarmSync) colors.primary else colors.inkTertiary,
                         accentContainer = if (config.alarmSync) colors.primaryContainer else colors.well,
-                        badgeText = if (config.alarmSync) "$activeCount/3 已启用" else "已关闭",
+                        badgeText = if (config.alarmSync) "$activeCount/3 enabled" else "Closed",
                         badgeContentColor = if (config.alarmSync) colors.primary else colors.inkTertiary,
                         badgeContainerColor = if (config.alarmSync) colors.primaryContainer else colors.well,
                         badgeDotColor = if (config.alarmSync) colors.primary else null,
@@ -396,7 +396,7 @@ private fun SyncModuleDetailPage(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 ActionChip(
-                                    text = "立即同步闹钟",
+                                    text = "Sync alarms now",
                                     icon = MiuixIcons.Refresh,
                                     prominent = config.alarmSync,
                                     enabled = config.alarmSync,
@@ -405,7 +405,7 @@ private fun SyncModuleDetailPage(
                                 )
                                 if (state.isRootGranted) {
                                     ActionChip(
-                                        text = "重启手表插件",
+                                        text = "Restart watch plug-in",
                                         icon = MiuixIcons.Refresh,
                                         enabled = state.canRunRoot,
                                         accentColor = colors.inkSecondary,
@@ -440,10 +440,10 @@ private fun SyncModuleDetailPage(
                 }
                 item(key = "clock_scope_callout") {
                     InlineCallout(
-                        text = "请在 LSPosed 作用域勾选「时钟」(${PackageNames.DESKCLOCK}) 与对应手表插件，首次开启后重启时钟与插件即可生效。",
+                        text = "Please check \"Clock\" (${PackageNames.DESKCLOCK}) and the corresponding watch plug-in in the LSPosed scope. After opening it for the first time, restart the clock and plug-in to take effect.",
                         tone = CalloutTone.INFO,
                         icon = MiuixIcons.Info,
-                        actionLabel = if (state.isRootGranted) "重启插件" else null,
+                        actionLabel = if (state.isRootGranted) "Restart plugin" else null,
                         actionEnabled = state.canRunRoot,
                         onAction = { onAction(AppUiAction.RestartPlugin) },
                     )
@@ -463,11 +463,11 @@ private fun DndPillarHeader(
     val p2wOn = config.syncEnabled && config.phoneDndToWatch
 
     PillarHeaderCard(
-        title = "双向勿扰与睡眠同步",
+        title = "Two-way do not disturb and sleep synchronization",
         subtitle = if (config.syncEnabled) {
-            "手表睡眠、手动勿扰与手机勿扰按下方规则自动双向联动"
+            "Watch sleep, manual do not disturb and mobile phone do not disturb are automatically two-way linked according to the rules below."
         } else {
-            "勿扰双向联动已暂停，不影响闹钟同步、健康桥接与生态解锁"
+            "Do Not Disturb two-way linkage has been suspended, which does not affect alarm clock synchronization, health bridging and ecological unlocking"
         },
         icon = MiuixIcons.VolumeOff,
         accentColor = if (config.syncEnabled) colors.primary else colors.inkTertiary,
@@ -489,17 +489,17 @@ private fun DndPillarHeader(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 MicroBadge(
-                    text = if (config.syncEnabled) "总开关 运行中" else "总开关 已暂停",
+                    text = if (config.syncEnabled) "Main switch in operation" else "Main switch has been suspended",
                     contentColor = if (config.syncEnabled) colors.primary else colors.inkTertiary,
                     containerColor = if (config.syncEnabled) colors.primaryContainer else colors.well,
                 )
                 MicroBadge(
-                    text = if (w2pOn) "表→机 开启" else "表→机 关闭",
+                    text = if (w2pOn) "Watch→machine open" else "Table→Machine Close",
                     contentColor = if (w2pOn) colors.primary else colors.inkTertiary,
                     containerColor = if (w2pOn) colors.primaryContainer else colors.well,
                 )
                 MicroBadge(
-                    text = if (p2wOn) "机→表 开启" else "机→表 关闭",
+                    text = if (p2wOn) "Machine → watch open" else "Machine→Table Close",
                     contentColor = if (p2wOn) colors.primary else colors.inkTertiary,
                     containerColor = if (p2wOn) colors.primaryContainer else colors.well,
                 )

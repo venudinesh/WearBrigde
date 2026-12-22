@@ -66,17 +66,17 @@ object ApkSignatureVerifier {
     fun verifySelf(context: Context, expectedCertSha256: String): VerificationResult {
         val expected = expectedCertSha256.trim().lowercase()
         if (expected.length != 64) {
-            return VerificationResult.Failed("未嵌入签名指纹（请使用同一签名密钥重新编译）")
+            return VerificationResult.Failed("Signing fingerprint is not embedded (please recompile with the same signing key)")
         }
         if (context.packageName != EXPECTED_PACKAGE) {
-            return VerificationResult.Failed("包名异常：${context.packageName}")
+            return VerificationResult.Failed("Package name exception: ${context.packageName}")
         }
 
         val pmResult = verifyPackageManagerCert(context, expected)
         if (pmResult is VerificationResult.Failed) return pmResult
 
         val apkPath = context.applicationInfo?.sourceDir
-            ?: return VerificationResult.Failed("无法定位已安装 APK 文件")
+            ?: return VerificationResult.Failed("Unable to locate installed APK file")
         return verifyApkFile(File(apkPath), expected)
     }
 
@@ -87,20 +87,20 @@ object ApkSignatureVerifier {
                 PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
             )
         }.getOrElse { error ->
-            return VerificationResult.Failed("读取应用签名失败：${error.message}")
+            return VerificationResult.Failed("Failed to read application signature: ${error.message}")
         }
         val signingInfo = pkgInfo.signingInfo
-            ?: return VerificationResult.Failed("应用签名信息缺失")
+            ?: return VerificationResult.Failed("Application signature information is missing")
         if (signingInfo.hasMultipleSigners()) {
-            return VerificationResult.Failed("检测到多签名证书，拒绝连接")
+            return VerificationResult.Failed("Multi-signature certificate detected, connection refused")
         }
         val signers = signingInfo.apkContentsSigners
         if (signers == null || signers.size != 1) {
-            return VerificationResult.Failed("签名证书数量异常")
+            return VerificationResult.Failed("Abnormal number of signature certificates")
         }
         val actual = sha256Hex(signers[0].toByteArray())
         if (!WatchLinkAuth.constantTimeEquals(actual, expectedCertSha256)) {
-            return VerificationResult.Failed("应用签名指纹不匹配（可能被重新签名）")
+            return VerificationResult.Failed("App signing fingerprint does not match (may be re-signed)")
         }
         return VerificationResult.Verified(actual)
     }
@@ -112,10 +112,10 @@ object ApkSignatureVerifier {
     fun verifyApkFile(apkFile: File, expectedCertSha256: String): VerificationResult {
         val expected = expectedCertSha256.trim().lowercase()
         if (expected.length != 64) {
-            return VerificationResult.Failed("预期签名指纹无效")
+            return VerificationResult.Failed("Expected signature fingerprint is invalid")
         }
         if (!apkFile.isFile || !apkFile.canRead()) {
-            return VerificationResult.Failed("无法读取 APK 文件")
+            return VerificationResult.Failed("Unable to read APK file")
         }
 
         return runCatching {
@@ -125,7 +125,7 @@ object ApkSignatureVerifier {
                 val v2 = pairs[V2_BLOCK_ID]
                 val v3 = pairs[V3_BLOCK_ID]
                 if (v2 == null && v3 == null) {
-                    return@use VerificationResult.Failed("APK 缺少 v2/v3 签名块")
+                    return@use VerificationResult.Failed("APK missing v2/v3 signature block")
                 }
 
                 // Verify every present v2 / v3 block so no block can harbor an alternate signer.
@@ -140,7 +140,7 @@ object ApkSignatureVerifier {
                 VerificationResult.Verified(expected)
             }
         }.getOrElse { error ->
-            VerificationResult.Failed("APK 完整性校验异常：${error.message ?: error.javaClass.simpleName}")
+            VerificationResult.Failed("APK integrity check exception: ${error.message ?: error.javaClass.simpleName}")
         }
     }
 
@@ -153,7 +153,7 @@ object ApkSignatureVerifier {
 
     private fun locateApkSigBlock(raf: RandomAccessFile): ApkLayout {
         val fileSize = raf.length()
-        require(fileSize >= EOCD_MIN_SIZE) { "APK 文件过小" }
+        require(fileSize >= EOCD_MIN_SIZE) { "APK file is too small" }
 
         val tailLen = minOf(fileSize, (EOCD_MIN_SIZE + MAX_COMMENT_SIZE).toLong()).toInt()
         val tailOffset = fileSize - tailLen
@@ -172,20 +172,20 @@ object ApkSignatureVerifier {
                 }
             }
         }
-        require(eocdPosInTail >= 0) { "未找到 ZIP EOCD" }
+        require(eocdPosInTail >= 0) { "ZIP EOCD not found" }
 
         val eocdOffset = tailOffset + eocdPosInTail
         val cdSize = buf.getInt(eocdPosInTail + 12).toLong() and 0xFFFFFFFFL
         val cdOffset = buf.getInt(eocdPosInTail + 16).toLong() and 0xFFFFFFFFL
-        require(cdOffset + cdSize == eocdOffset && cdOffset >= 32L) { "ZIP 中央目录偏移异常" }
+        require(cdOffset + cdSize == eocdOffset && cdOffset >= 32L) { "Invalid ZIP central directory offset" }
 
         val footer = ByteArray(24)
         raf.seek(cdOffset - 24L)
         raf.readFully(footer)
-        require(footer.copyOfRange(8, 24).contentEquals(APK_SIG_BLOCK_MAGIC)) { "缺少 APK Sig Block 42 魔数" }
+        require(footer.copyOfRange(8, 24).contentEquals(APK_SIG_BLOCK_MAGIC)) { "Missing APK Sig Block 42 magic" }
 
         val blockSizeFooter = ByteBuffer.wrap(footer, 0, 8).order(ByteOrder.LITTLE_ENDIAN).long
-        require(blockSizeFooter >= 24L && blockSizeFooter <= cdOffset - 8L) { "签名块大小无效" }
+        require(blockSizeFooter >= 24L && blockSizeFooter <= cdOffset - 8L) { "Invalid signature block size" }
         val totalSize = blockSizeFooter + 8L
         val apkSigBlockOffset = cdOffset - totalSize
 
@@ -193,7 +193,7 @@ object ApkSignatureVerifier {
         raf.seek(apkSigBlockOffset)
         raf.readFully(headerSizeBytes)
         val blockSizeHeader = ByteBuffer.wrap(headerSizeBytes).order(ByteOrder.LITTLE_ENDIAN).long
-        require(blockSizeHeader == blockSizeFooter) { "签名块头尾长度不一致" }
+        require(blockSizeHeader == blockSizeFooter) { "Signature block header and footer sizes do not match" }
 
         return ApkLayout(
             fileSize = fileSize,
@@ -209,7 +209,7 @@ object ApkSignatureVerifier {
         cdOffset: Long,
     ): Map<Int, ByteArray> {
         val pairsLen = (cdOffset - 24L - (apkSigBlockOffset + 8L)).toInt()
-        require(pairsLen > 0) { "签名块为空" }
+        require(pairsLen > 0) { "Signature block is empty" }
         val raw = ByteArray(pairsLen)
         raf.seek(apkSigBlockOffset + 8L)
         raf.readFully(raw)
@@ -217,9 +217,9 @@ object ApkSignatureVerifier {
         val buf = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
         val result = LinkedHashMap<Int, ByteArray>()
         while (buf.hasRemaining()) {
-            require(buf.remaining() >= 12) { "签名块条目截断" }
+            require(buf.remaining() >= 12) { "Signature block entry truncated" }
             val entryLen = buf.long
-            require(entryLen >= 4L && entryLen <= buf.remaining().toLong()) { "签名块条目长度越界" }
+            require(entryLen >= 4L && entryLen <= buf.remaining().toLong()) { "Signature block entry length out of bounds" }
             val id = buf.int
             val value = ByteArray((entryLen - 4L).toInt())
             buf.get(value)
@@ -242,14 +242,14 @@ object ApkSignatureVerifier {
             signers.add(readLengthPrefixedSlice(signersBuf))
         }
         if (signers.size != 1) {
-            return VerificationResult.Failed("APK 签名者数量异常（${signers.size}）")
+            return VerificationResult.Failed("Abnormal number of APK signers (${signers.size})")
         }
 
         val signer = signers[0]
         val signedDataBytes = readLengthPrefixedBytes(signer)
         if (isV3) {
             // Skip v3 signer minSdk / maxSdk
-            require(signer.remaining() >= 8) { "v3 signer 截断" }
+            require(signer.remaining() >= 8) { "v3 signer truncated" }
             signer.int
             signer.int
         }
@@ -268,7 +268,7 @@ object ApkSignatureVerifier {
             SUPPORTED_ALGS[algId]?.let { spec -> spec to sigBytes }
         }
         if (supportedSigs.isEmpty()) {
-            return VerificationResult.Failed("未找到受支持的 APK 签名算法")
+            return VerificationResult.Failed("No supported APK signature algorithm found")
         }
 
         // Verify every supported signature over signedData.
@@ -290,7 +290,7 @@ object ApkSignatureVerifier {
             verifier.initVerify(pubKey)
             verifier.update(signedDataBytes)
             if (!verifier.verify(sigBytes)) {
-                return VerificationResult.Failed("APK 数字签名校验失败（文件可能已被篡改）")
+                return VerificationResult.Failed("APK digital signature verification failed (the file may have been tampered with)")
             }
         }
 
@@ -307,18 +307,18 @@ object ApkSignatureVerifier {
 
         val certsBuf = readLengthPrefixedSlice(sd)
         if (!certsBuf.hasRemaining()) {
-            return VerificationResult.Failed("APK 签名块中缺少证书")
+            return VerificationResult.Failed("Certificate missing from APK signing block")
         }
         val leafCertBytes = readLengthPrefixedBytes(certsBuf)
         val x509 = CertificateFactory.getInstance("X.509")
             .generateCertificate(ByteArrayInputStream(leafCertBytes))
         if (!MessageDigest.isEqual(x509.publicKey.encoded, publicKeyBytes)) {
-            return VerificationResult.Failed("APK 证书公钥与签名公钥不匹配")
+            return VerificationResult.Failed("APK certificate public key does not match signing public key")
         }
 
         val actualCertSha256 = sha256Hex(leafCertBytes)
         if (!WatchLinkAuth.constantTimeEquals(actualCertSha256, expectedCertSha256)) {
-            return VerificationResult.Failed("APK 磁盘签名证书与预期指纹不一致")
+            return VerificationResult.Failed("APK disk signing certificate does not match expected fingerprint")
         }
 
         // Re-hash every byte of the APK file on disk and verify against the signed content digest.
@@ -326,17 +326,17 @@ object ApkSignatureVerifier {
         var verifiedDigestCount = 0
         for ((spec, _) in supportedSigs) {
             val expectedDigest = digestsByAlg[spec.id]
-                ?: return VerificationResult.Failed("APK 签名缺少算法 0x${spec.id.toString(16)} 的内容摘要")
+                ?: return VerificationResult.Failed("APK signature is missing content digest for algorithm 0x${spec.id.toString(16)}")
             val actualDigest = digestCache.getOrPut(spec.digestAlg) {
                 computeChunkedApkDigest(raf, layout, spec.digestAlg)
             }
             if (!MessageDigest.isEqual(actualDigest, expectedDigest)) {
-                return VerificationResult.Failed("APK 文件内容摘要校验失败（文件已被修改）")
+                return VerificationResult.Failed("APK file content digest verification failed (the file has been modified)")
             }
             verifiedDigestCount += 1
         }
         if (verifiedDigestCount == 0) {
-            return VerificationResult.Failed("未能校验 APK 内容摘要")
+            return VerificationResult.Failed("Failed to verify APK content summary")
         }
 
         return VerificationResult.Verified(actualCertSha256)
@@ -370,7 +370,7 @@ object ApkSignatureVerifier {
                     raf.seek(offset)
                     while (left > 0) {
                         val read = raf.read(ioBuf, 0, minOf(left, ioBuf.size))
-                        require(read > 0) { "读取 APK 数据意外结束" }
+                        require(read > 0) { "Unexpected end of APK data while reading" }
                         md.update(ioBuf, 0, read)
                         left -= read
                     }
@@ -405,9 +405,9 @@ object ApkSignatureVerifier {
     }
 
     private fun readLengthPrefixedSlice(buf: ByteBuffer): ByteBuffer {
-        require(buf.remaining() >= 4) { "长度前缀截断" }
+        require(buf.remaining() >= 4) { "Length prefix truncated" }
         val len = buf.int
-        require(len >= 0 && len <= buf.remaining()) { "长度前缀越界: $len" }
+        require(len >= 0 && len <= buf.remaining()) { "Length prefix out of bounds: $len" }
         val limit = buf.limit()
         val pos = buf.position()
         val slice = buf.duplicate().order(ByteOrder.LITTLE_ENDIAN)

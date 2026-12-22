@@ -68,26 +68,26 @@ fun SyncTrendCard(
         ) {
             Column {
                 Text(
-                    text = "近 7 天联动统计",
+                    text = "Linkage statistics in the past 7 days",
                     style = type.cardTitle,
                     color = colors.inkPrimary,
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    LegendMark(colors.primary, "手表到手机")
-                    LegendMark(colors.primarySoft, "手机到手表")
+                    LegendMark(colors.primary, "watch to phone")
+                    LegendMark(colors.primarySoft, "Phone to watch")
                 }
             }
 
             if (focused != null) {
                 StatusPill(
-                    text = "${focused.label} 表${focused.watchToPhone} / 机${focused.phoneToWatch}",
+                    text = "${focused.label} table${focused.watchToPhone}/machine${focused.phoneToWatch}",
                     contentColor = colors.primary,
                     containerColor = colors.primaryContainer,
                 )
             } else {
                 StatusPill(
-                    text = if (total > 0) "共 $total 次" else "暂无记录",
+                    text = if (total > 0) "Total $total times" else "No record yet",
                     contentColor = colors.inkSecondary,
                     containerColor = colors.well,
                 )
@@ -247,7 +247,7 @@ private fun TrendBarCanvas(
             textPaint.typeface = regularTypeface
             textPaint.color = labelColor.toArgb()
             nativeCanvas.drawText(
-                "最近 7 天暂无同步记录",
+                "There are no synchronization records in the last 7 days",
                 size.width / 2f,
                 topPad + plotH / 2f,
                 textPaint,

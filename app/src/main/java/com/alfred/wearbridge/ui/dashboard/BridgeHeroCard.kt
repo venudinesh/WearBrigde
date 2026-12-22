@@ -104,23 +104,23 @@ fun BridgeHeroCard(
     }
 
     val headline = when (visualState) {
-        BridgeVisualState.CHECKING -> "正在检测手表套件"
-        BridgeVisualState.INACTIVE -> if (!state.isModuleActive) "模块未激活" else "环境待完善"
-        BridgeVisualState.PAUSED -> "功能均已暂停"
-        BridgeVisualState.ACTIVE -> "全功能桥接就绪"
+        BridgeVisualState.CHECKING -> "Testing watch kit"
+        BridgeVisualState.INACTIVE -> if (!state.isModuleActive) "Module is not activated" else "The environment needs to be improved"
+        BridgeVisualState.PAUSED -> "Features have been suspended"
+        BridgeVisualState.ACTIVE -> "Fully functional bridge ready"
     }
 
     val metaText = when (visualState) {
-        BridgeVisualState.CHECKING -> "读取框架与权限状态…"
+        BridgeVisualState.CHECKING -> "Read frame and permission status..."
         BridgeVisualState.INACTIVE -> if (!state.isModuleActive) {
-            "请在 LSPosed 启用并重启手机"
+            "Please enable LSPosed and restart your phone"
         } else {
-            "必需权限或手表插件未就绪"
+            "Required permissions or the watch plugin is not ready"
         }
-        BridgeVisualState.PAUSED -> "核心框架正常"
+        BridgeVisualState.PAUSED -> "The core framework is normal"
         BridgeVisualState.ACTIVE -> {
-            val ver = report.pluginVersion ?: status.pluginVersion ?: "未知"
-            "API ${report.moduleApi} / 插件 $ver"
+            val ver = report.pluginVersion ?: status.pluginVersion ?: "unknown"
+            "API ${report.moduleApi}/Plug-in $ver"
         }
     }
 
@@ -130,18 +130,18 @@ fun BridgeHeroCard(
         report.dndFilter != 0
 
     val watchModeValue = when {
-        telemetry.theaterModeEnabled == true -> "影院模式"
-        watchSleeping -> "睡眠中"
-        watchDndOn -> "勿扰开启"
-        status.watchBedtimeState == false || status.watchDndState == false -> "清醒"
-        else -> "待机"
+        telemetry.theaterModeEnabled == true -> "Cinema mode"
+        watchSleeping -> "sleeping"
+        watchDndOn -> "Do not disturb enabled"
+        status.watchBedtimeState == false || status.watchDndState == false -> "wake up"
+        else -> "standby"
     }
     val phoneDndValue = dndFilterShortLabel(report.dndFilter)
     val linkValue = when (telemetry.connectionType) {
-        WatchConnectionType.BLUETOOTH -> "蓝牙直连"
-        WatchConnectionType.CLOUD -> "云端通道"
-        WatchConnectionType.DISCONNECTED -> "蓝牙断连"
-        WatchConnectionType.UNKNOWN -> if (state.isModuleActive) "等待遥测" else "未就绪"
+        WatchConnectionType.BLUETOOTH -> "Bluetooth direct connection"
+        WatchConnectionType.CLOUD -> "Cloud channel"
+        WatchConnectionType.DISCONNECTED -> "Bluetooth disconnection"
+        WatchConnectionType.UNKNOWN -> if (state.isModuleActive) "Waiting for telemetry" else "Not ready"
     }
     val linkColor = when (telemetry.connectionType) {
         WatchConnectionType.BLUETOOTH, WatchConnectionType.CLOUD -> colors.primary
@@ -149,19 +149,19 @@ fun BridgeHeroCard(
         WatchConnectionType.UNKNOWN -> colors.inkSecondary
     }
     val wearingValue = when (telemetry.isWearing) {
-        true -> "已佩戴"
-        false -> "未佩戴"
-        null -> "未上报"
+        true -> "Already worn"
+        false -> "Not wearing"
+        null -> "Not reported"
     }
 
     val batteryLevel: Int? = if (telemetry.hasBatteryLevel) telemetry.batteryLevel.coerceIn(0, 100) else null
     val batterySubLabel = when {
-        batteryLevel == null -> "等待电量"
-        telemetry.isEffectivelyFull -> "已满电"
-        telemetry.isCharging -> "充电中"
-        telemetry.isPsm -> "省电中"
-        batteryLevel <= 15 -> "低电量"
-        else -> "手表电量"
+        batteryLevel == null -> "Waiting for battery"
+        telemetry.isEffectivelyFull -> "Fully charged"
+        telemetry.isCharging -> "Charging"
+        telemetry.isPsm -> "Saving power"
+        batteryLevel <= 15 -> "low battery"
+        else -> "Watch battery"
     }
     val batteryAccent = when {
         batteryLevel == null -> colors.inkTertiary
@@ -172,11 +172,11 @@ fun BridgeHeroCard(
     }
 
     val guardValue = when {
-        !state.isRootGranted -> "无 Root"
-        ka.frozenCount > 0 -> "${ka.frozenCount} 冻结"
+        !state.isRootGranted -> "No Root"
+        ka.frozenCount > 0 -> "${ka.frozenCount} Freeze"
         ka.config.enabled && ka.totalCount > 0 -> "${ka.runningCount}/${ka.totalCount}"
-        ka.config.enabled -> "已开启"
-        else -> "Root 就绪"
+        ka.config.enabled -> "Already turned on"
+        else -> "Root ready"
     }
     val guardColor = when {
         !state.isRootGranted -> colors.inkSecondary
@@ -196,10 +196,10 @@ fun BridgeHeroCard(
         enabled && feat.summary.state == HookAvailabilityState.RUNTIME_FAILED
     }
     val compatAlertLabel = when {
-        enabledRuntimeFailedCount > 0 -> "$enabledRuntimeFailedCount 项 Hook 运行异常熔断，点按排查"
-        enabledAutoDisabledCount > 0 -> "$enabledAutoDisabledCount 项已启用功能因版本变更自动禁用"
-        state.hookCompat.totalRuntimeFailedUnits > 0 -> "${state.hookCompat.totalRuntimeFailedUnits} 项 Hook 异常熔断，点按查看"
-        state.hookCompat.totalAutoDisabledUnits > 0 -> "${state.hookCompat.totalAutoDisabledUnits} 项 Hook 已自动禁用，点按查看"
+        enabledRuntimeFailedCount > 0 -> "$enabledRuntimeFailedCount hooks failed at runtime and were bypassed. Click to troubleshoot."
+        enabledAutoDisabledCount > 0 -> "$enabledAutoDisabledCount enabled features are automatically disabled due to version changes"
+        state.hookCompat.totalRuntimeFailedUnits > 0 -> "${state.hookCompat.totalRuntimeFailedUnits} hooks failed at runtime, click to view"
+        state.hookCompat.totalAutoDisabledUnits > 0 -> "${state.hookCompat.totalAutoDisabledUnits} hooks were automatically disabled, click to view"
         else -> null
     }
 
@@ -280,7 +280,7 @@ fun BridgeHeroCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             TelemetryDatum(
-                                label = "手表",
+                                label = "watch",
                                 value = watchModeValue,
                                 valueColor = if (watchSleeping || telemetry.theaterModeEnabled == true) {
                                     colors.primary
@@ -290,7 +290,7 @@ fun BridgeHeroCard(
                                 modifier = Modifier.weight(1f),
                             )
                             TelemetryDatum(
-                                label = "手机",
+                                label = "mobile phone",
                                 value = phoneDndValue,
                                 valueColor = if (phoneDndOn) colors.primary else colors.inkPrimary,
                                 modifier = Modifier.weight(1f),
@@ -301,13 +301,13 @@ fun BridgeHeroCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             TelemetryDatum(
-                                label = "连接",
+                                label = "connect",
                                 value = linkValue,
                                 valueColor = linkColor,
                                 modifier = Modifier.weight(1f),
                             )
                             TelemetryDatum(
-                                label = "佩戴",
+                                label = "wear",
                                 value = wearingValue,
                                 valueColor = if (telemetry.isWearing == true) {
                                     colors.primary
@@ -369,18 +369,18 @@ fun BridgeHeroCard(
             ) {
                 Column(modifier = Modifier.weight(1.1f)) {
                     Text(
-                        text = "今日联动",
+                        text = "Today's linkage",
                         style = type.microBadge,
                         color = colors.inkTertiary,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "${status.todayTotalCount} 次",
+                        text = "${status.todayTotalCount} times",
                         style = type.metricCompact,
                         color = colors.inkPrimary,
                     )
                     Text(
-                        text = "表→机 ${status.w2pCount} / 机→表 ${status.p2wCount}",
+                        text = "Table → Machine ${status.w2pCount} / Machine → Table ${status.p2wCount}",
                         style = type.microBadge,
                         color = colors.inkSecondary,
                         maxLines = 1,
@@ -398,7 +398,7 @@ fun BridgeHeroCard(
 
                 Column(modifier = Modifier.weight(0.85f)) {
                     Text(
-                        text = "进程守护",
+                        text = "process daemon",
                         style = type.microBadge,
                         color = colors.inkTertiary,
                     )
@@ -411,7 +411,7 @@ fun BridgeHeroCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = if (state.isChecked) "环境 ${report.readyCount}/${report.totalCount}" else "检测中",
+                        text = if (state.isChecked) "Environment ${report.readyCount}/${report.totalCount}" else "Under detection",
                         style = type.microBadge,
                         color = colors.inkSecondary,
                         maxLines = 1,
@@ -421,7 +421,7 @@ fun BridgeHeroCard(
                 Spacer(Modifier.width(8.dp))
 
                 ActionChip(
-                    text = if (needsFix) "去修复" else "环境检查",
+                    text = if (needsFix) "to repair" else "environmental inspection",
                     icon = MiuixIcons.Ok,
                     prominent = needsFix,
                     accentColor = if (needsFix) colors.warning else colors.primary,
@@ -590,9 +590,9 @@ private enum class BridgeVisualState {
 }
 
 fun dndFilterShortLabel(filter: Int): String = when (filter) {
-    NotificationManager.INTERRUPTION_FILTER_ALL -> "勿扰已关"
-    NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "仅限优先"
-    NotificationManager.INTERRUPTION_FILTER_ALARMS -> "仅限闹钟"
-    NotificationManager.INTERRUPTION_FILTER_NONE -> "完全静音"
-    else -> "状态未知"
+    NotificationManager.INTERRUPTION_FILTER_ALL -> "Do not disturb is off"
+    NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "priority only"
+    NotificationManager.INTERRUPTION_FILTER_ALARMS -> "Alarm clock only"
+    NotificationManager.INTERRUPTION_FILTER_NONE -> "completely silent"
+    else -> "Status unknown"
 }

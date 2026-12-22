@@ -62,7 +62,7 @@ class AlarmProtocolMapperTest {
         val payload = AlarmProtocolMapper.toSamsung(alarm, nowMs = 1_797_300_000_000L)
 
         assertEquals(2, payload.alarmId)
-        assertEquals("法定工作日", payload.alarmName)
+        assertEquals("Legal working days", payload.alarmName)
         assertEquals(820, payload.alarmTime)
         assertEquals(-1, payload.bedtimeAlarmTime)
         assertEquals(1, payload.enable)

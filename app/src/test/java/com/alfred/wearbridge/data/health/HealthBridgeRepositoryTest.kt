@@ -208,6 +208,6 @@ class HealthBridgeRepositoryTest {
 
         assertFalse(result.ok)
         assertTrue(result.permanentFailure)
-        assertTrue(result.summary.contains("小米运动健康尚未登录或未初始化"))
+        assertTrue(result.summary.contains("Xiaomi Sports Health has not been logged in or has not been initialized"))
     }
 }

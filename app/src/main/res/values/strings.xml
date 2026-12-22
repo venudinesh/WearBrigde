@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WearBridge</string>
-    <string name="xposed_description">为非三星安卓手机补全 Galaxy Watch 全套能力：双向勿扰与睡眠联动、闹钟同步与响铃控制、三星健康静默桥接、区域与生态解锁及 Root 进程保活</string>
+    <string name="xposed_description">Complements the full set of Galaxy Watch capabilities for non-Samsung Android phones: two-way Do Not Disturb and sleep linkage, alarm synchronization and ring control, Samsung Health silent bridge, region and ecosystem unlocking, and root process keep-alive</string>
 </resources>

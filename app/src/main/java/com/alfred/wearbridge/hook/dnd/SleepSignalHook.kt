@@ -203,18 +203,18 @@ internal object SleepSignalHook {
 
         val message = when (result) {
             DndApplyResult.TURNED_ON ->
-                "手表进入睡眠，已开启手机勿扰（${config.dndLevel.label}）"
+                "Watch entered sleep; phone DND enabled (${config.dndLevel.label})"
             DndApplyResult.TURNED_OFF ->
-                "手表退出睡眠，已关闭手机勿扰"
+                "Watch exited sleep; phone DND disabled"
             DndApplyResult.UNCHANGED ->
                 if (directive.sleeping) {
-                    "手表进入睡眠，手机勿扰已处于开启状态"
+                    "Watch entered sleep; phone DND is already enabled"
                 } else {
-                    "手表退出睡眠，勿扰非本模块开启，保持不变"
+                    "Watch exited sleep; DND was not enabled by this module, leaving unchanged"
                 }
             DndApplyResult.NO_ACCESS -> {
                 BridgeEmitter.sendSleepState(context, directive.sleeping)
-                "手表${if (directive.sleeping) "进入" else "退出"}睡眠，插件无勿扰权限，已转交模块 App"
+                "Watch ${if (directive.sleeping) "entered" else "exited"} sleep; plugin lacks DND permission, handed off to module app"
             }
         }
 

@@ -58,7 +58,7 @@ private val ExtendedFullChargeThresholdOptions = listOf(
 
 /**
  * Watch battery, charging, wearing, and Bluetooth disconnection telemetry studio card
- * rendered in System Segment 0 ("系统环境").
+ * rendered in System Segment 0 ("System Environment").
  */
 @Composable
 fun WatchTelemetryCard(
@@ -87,9 +87,9 @@ fun WatchTelemetryCard(
         else -> colors.well
     }
     val headerBadge = when {
-        telemetry.hasBatteryLevel && telemetry.isEffectivelyFull -> "满电 ${telemetry.batteryLevel}%"
-        telemetry.hasBatteryLevel && telemetry.isCharging -> "充电 ${telemetry.batteryLevel}%"
-        telemetry.hasBatteryLevel -> "电量 ${telemetry.batteryLevel}%"
+        telemetry.hasBatteryLevel && telemetry.isEffectivelyFull -> "Fully charged ${telemetry.batteryLevel}%"
+        telemetry.hasBatteryLevel && telemetry.isCharging -> "Charge ${telemetry.batteryLevel}%"
+        telemetry.hasBatteryLevel -> "Battery ${telemetry.batteryLevel}%"
         telemetry.connectionType != WatchConnectionType.UNKNOWN -> telemetry.connectionType.label
         else -> null
     }
@@ -103,8 +103,8 @@ fun WatchTelemetryCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "手表电量与状态遥测",
-            subtitle = "实时电量、系统蓝牙公告、融合设备中心、焦点通知与断连防丢",
+            title = "Watch power and status telemetry",
+            subtitle = "Real-time battery power, system Bluetooth announcement, integrated device center, focus notification and disconnection prevention",
             badgeText = headerBadge,
             badgeContentColor = batteryAccent,
             badgeContainerColor = batteryContainer,
@@ -152,10 +152,10 @@ fun WatchTelemetryCard(
                             ) {
                                 Text(
                                     text = when {
-                                        telemetry.isDisconnected -> "手表已断开连接"
+                                        telemetry.isDisconnected -> "Watch is disconnected"
                                         telemetry.isEffectivelyFull -> telemetry.chargingState.label
                                         telemetry.chargingState != WatchChargingState.UNKNOWN -> telemetry.chargingState.label
-                                        else -> "Galaxy Watch 遥测在线"
+                                        else -> "Galaxy Watch Telemetry Online"
                                     },
                                     modifier = Modifier.weight(1f, fill = false),
                                     style = type.cardTitle,
@@ -186,9 +186,9 @@ fun WatchTelemetryCard(
                             }
                             val metaLine = buildList {
                                 WatchTelemetryPolicy.formatRemainingDuration(telemetry.effectiveRemainingTimeMs)
-                                    ?.let { remaining -> add("预计剩余 $remaining") }
+                                    ?.let { remaining -> add("Estimated remaining $remaining") }
                                 if (telemetry.updatedAtMs > 0L) {
-                                    add("更新于 ${formatTelemetryTime(telemetry.updatedAtMs)}")
+                                    add("Updated on ${formatTelemetryTime(telemetry.updatedAtMs)}")
                                 }
                             }.joinToString(" / ")
                             if (metaLine.isNotEmpty()) {
@@ -228,28 +228,28 @@ fun WatchTelemetryCard(
                     ) {
                         telemetry.isWearing?.let { wearing ->
                             MicroBadge(
-                                text = if (wearing) "已佩戴" else "未佩戴",
+                                text = if (wearing) "Already worn" else "Not wearing",
                                 contentColor = if (wearing) colors.primary else colors.inkSecondary,
                                 containerColor = if (wearing) colors.primaryContainer else colors.well,
                             )
                         }
                         if (telemetry.isPsm) {
                             MicroBadge(
-                                text = "省电模式",
+                                text = "power saving mode",
                                 contentColor = colors.warning,
                                 containerColor = colors.warningContainer,
                             )
                         }
                         if (telemetry.theaterModeEnabled == true) {
                             MicroBadge(
-                                text = "影院模式",
+                                text = "Cinema mode",
                                 contentColor = colors.primary,
                                 containerColor = colors.primaryContainer,
                             )
                         }
                         if (telemetry.isProtectedFully) {
                             MicroBadge(
-                                text = "充电保护已满",
+                                text = "Charging protection limit reached",
                                 contentColor = colors.primary,
                                 containerColor = colors.primaryContainer,
                             )
@@ -267,7 +267,7 @@ fun WatchTelemetryCard(
                                 .background(colors.inkTertiary, CircleShape),
                         )
                         Text(
-                            text = "尚未收到手表电量遥测；手表连接或开始充电后将自动展示实时电量、充电与佩戴状态。",
+                            text = "The watch power telemetry has not been received yet; the watch will automatically display real-time power, charging and wearing status after it is connected or starts charging.",
                             modifier = Modifier.weight(1f),
                             style = type.caption,
                             color = colors.inkSecondary,
@@ -279,8 +279,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             BridgeSwitchRow(
-                title = "手表电量与 HyperOS 焦点通知",
-                summary = "采集手表电量、充电与佩戴状态，充电时推送澎湃 OS 实时焦点通知与超级岛",
+                title = "Watch battery and HyperOS focus notifications",
+                summary = "Collect the power, charging and wearing status of the watch, and push ThePaper OS real-time focus notification and Super Island when charging",
                 checked = config.watchBatteryTelemetry,
                 onCheckedChange = { enabled ->
                     onAction(AppUiAction.ToggleWatchBatteryTelemetry(enabled))
@@ -290,8 +290,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             BridgeSwitchRow(
-                title = "满电提醒",
-                summary = "手表电量达到下方阈值或充电保护上限时推送高优提醒",
+                title = "Full battery reminder",
+                summary = "A high-quality reminder will be pushed when the watch’s battery reaches the lower threshold or the charging protection upper limit.",
                 checked = config.watchFullChargeAlert,
                 enabled = config.watchBatteryTelemetry,
                 onCheckedChange = { enabled ->
@@ -302,8 +302,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             ChoiceChipsRow(
-                title = "满电阈值",
-                summary = "手表充电达到该百分比即触发满电提醒（单次充电周期仅提醒一次）",
+                title = "Full charge threshold",
+                summary = "When the watch is charged to this percentage, it will trigger a full charge reminder (only one reminder in a single charging cycle)",
                 options = thresholdOptions,
                 selected = config.watchFullChargeThreshold,
                 enabled = config.watchBatteryTelemetry && config.watchFullChargeAlert,
@@ -316,8 +316,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             BridgeSwitchRow(
-                title = "蓝牙断连提醒",
-                summary = "手表与手机蓝牙连接断开时立即发出防丢通知提醒",
+                title = "Bluetooth disconnection reminder",
+                summary = "When the Bluetooth connection between the watch and the mobile phone is disconnected, an anti-lost notification will be sent immediately.",
                 checked = config.watchDisconnectAlert,
                 onCheckedChange = { enabled ->
                     onAction(AppUiAction.ToggleWatchDisconnectAlert(enabled))
@@ -327,8 +327,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             BridgeSwitchRow(
-                title = "系统蓝牙电量公告",
-                summary = "向系统蓝牙上报手表电量与充电状态，供蓝牙设置、状态栏与电量小部件显示（需勾选 com.android.bluetooth）",
+                title = "System Bluetooth Battery Announcement",
+                summary = "Report the watch power and charging status to the system Bluetooth for display in Bluetooth settings, status bar and power widget (com.android.bluetooth needs to be checked)",
                 checked = config.watchBluetoothBatteryBroadcast,
                 enabled = config.watchBatteryTelemetry,
                 onCheckedChange = { enabled ->
@@ -339,8 +339,8 @@ fun WatchTelemetryCard(
             CardDivider()
 
             BridgeSwitchRow(
-                title = "接入 HyperOS 融合设备控制中心",
-                summary = "将手表卡片与实时电量写入澎湃 OS 融合设备中心，点击卡片查看电量并跳转穿戴设置（需勾选 com.mi.health）",
+                title = "Access the HyperOS Converged Device Control Center",
+                summary = "Write the watch card and real-time power into ThePaper OS Fusion Device Center, click on the card to view the power and jump to wear settings (com.mi.health needs to be checked)",
                 checked = config.watchDeviceCenterBridge,
                 enabled = config.watchBatteryTelemetry,
                 onCheckedChange = { enabled ->

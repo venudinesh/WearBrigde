@@ -199,7 +199,7 @@ class UpdateRepository(
         ): UpdateCheckResult = try {
             val candidate = parseSingleReleaseJson(json)
             if (candidate.tag.isBlank()) {
-                UpdateCheckResult.Failed("响应缺少版本号")
+                UpdateCheckResult.Failed("Response is missing version number")
             } else {
                 selectBestUpdate(
                     candidates = listOf(candidate),
@@ -209,7 +209,7 @@ class UpdateRepository(
                 )
             }
         } catch (t: Throwable) {
-            UpdateCheckResult.Failed("响应解析失败：${t.message ?: t.javaClass.simpleName}")
+            UpdateCheckResult.Failed("Response parsing failed: ${t.message ?: t.javaClass.simpleName}")
         }
 
         /**
@@ -230,7 +230,7 @@ class UpdateRepository(
                 fallbackReleaseUrl = fallbackReleaseUrl,
             )
         } catch (t: Throwable) {
-            UpdateCheckResult.Failed("响应解析失败：${t.message ?: t.javaClass.simpleName}")
+            UpdateCheckResult.Failed("Response parsing failed: ${t.message ?: t.javaClass.simpleName}")
         }
 
         fun parseSingleReleaseJson(json: String): ReleaseCandidate {

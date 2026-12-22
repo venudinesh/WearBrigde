@@ -97,7 +97,7 @@ class HealthBridgeRepository(
         )
         if (!out.ok) {
             return HealthBridgeState(
-                rawSummary = "读取导出状态失败：${out.text.ifBlank { "exit=${out.code}" }}",
+                rawSummary = "Failed to read export status: ${out.text.ifBlank { "exit=${out.code}" }}",
                 lastAutoSyncAt = persisted.at,
                 lastAutoSyncSummary = persisted.summary,
                 lastAutoSyncOk = persisted.ok,
@@ -168,8 +168,8 @@ class HealthBridgeRepository(
         if (callOut.code == ROOT_UNAVAILABLE_CODE) {
             return HealthActionResult(
                 ok = false,
-                summary = "无法获取 Root 权限",
-                detail = callOut.text.ifBlank { "无法获取 Root 权限" },
+                summary = "Unable to obtain Root permissions",
+                detail = callOut.text.ifBlank { "Unable to obtain Root permissions" },
                 permanentFailure = true,
             )
         }
@@ -182,7 +182,7 @@ class HealthBridgeRepository(
         val error = bundle[HealthBridgeContract.BUNDLE_ERROR]?.cleanBundleValue()
 
         if (status == HealthBridgeContract.STATUS_KEY_LOCKED) {
-            val msg = "三星健康已开启应用锁，请先打开三星健康解锁一次后再试"
+            val msg = "Samsung Health has turned on the app lock. Please turn on Samsung Health to unlock it and try again."
             val detail = listOfNotNull(msg, error, callOut.text.takeIf { it.isNotBlank() })
                 .joinToString("\n")
             return HealthActionResult(
@@ -194,8 +194,8 @@ class HealthBridgeRepository(
         }
 
         if (ok && status == HealthBridgeContract.STATUS_OK) {
-            val countText = recordCount?.let { "（共 $it 条）" }.orEmpty()
-            val summary = if (fullDump) "已完成完整数据导出$countText" else "已无头导出健康队列$countText"
+            val countText = recordCount?.let { count -> "($count ${if (count == 1) "item" else "items"} in total)" }.orEmpty()
+            val summary = if (fullDump) "Completed data export$countText" else "Health queue $countText exported headless"
             return HealthActionResult(
                 ok = true,
                 summary = summary,
@@ -205,7 +205,7 @@ class HealthBridgeRepository(
         }
 
         if (status == HealthBridgeContract.STATUS_ERROR) {
-            val msg = error?.let { "三星健康导出失败：$it" } ?: "三星健康导出失败"
+            val msg = error?.let { "Samsung Health export failed: $it" } ?: "Samsung Health export failed"
             return HealthActionResult(
                 ok = false,
                 summary = msg,
@@ -224,10 +224,10 @@ class HealthBridgeRepository(
                     "--es ${HealthBridgeContract.EXTRA_DUMP_MODE} $mode",
             )
             if (!broadcast.ok) {
-                val detail = "发送导出广播失败：${broadcast.text.ifBlank { "exit=${broadcast.code}" }}"
+                val detail = "Failed to send export broadcast: ${broadcast.text.ifBlank { "exit=${broadcast.code}" }}"
                 return HealthActionResult(
                     ok = false,
-                    summary = "发送导出广播失败",
+                    summary = "Failed to send export broadcast",
                     detail = detail,
                     permanentFailure = broadcast.code == ROOT_UNAVAILABLE_CODE,
                 )
@@ -237,7 +237,7 @@ class HealthBridgeRepository(
 
         val freshDoneAt = pollDoneTimestamp(previous = prevDoneAt)
         return if (freshDoneAt != null) {
-            val summary = if (fullDump) "已完成完整数据导出" else "已无头导出健康队列"
+            val summary = if (fullDump) "Completed data export" else "Health queue exported headless"
             HealthActionResult(
                 ok = true,
                 summary = summary,
@@ -248,8 +248,8 @@ class HealthBridgeRepository(
             )
         } else {
             val detail = buildString {
-                append("等待三星健康后台导出超时（${DUMP_POLL_TIMEOUT_MS / 1000}s）。")
-                append("请确认 LSPosed 作用域已勾选 ${PackageNames.SHEALTH}，且设备已完成解锁。")
+                append("Timeout waiting for Samsung Health background export (${DUMP_POLL_TIMEOUT_MS / 1000}s).")
+                append("Please confirm that the LSPosed scope has ${PackageNames.SHEALTH} checked and the device has been unlocked.")
                 if (callOut.text.isNotBlank()) {
                     append("\n\ncontent call:\n").append(callOut.text)
                 }
@@ -259,7 +259,7 @@ class HealthBridgeRepository(
             }
             HealthActionResult(
                 ok = false,
-                summary = "等待三星健康后台导出超时",
+                summary = "Waiting for Samsung Health background export timeout",
                 detail = detail,
             )
         }
@@ -280,13 +280,13 @@ class HealthBridgeRepository(
         if (checkStats.code == ROOT_UNAVAILABLE_CODE) {
             return HealthActionResult(
                 ok = false,
-                summary = "无法获取 Root 权限",
-                detail = checkStats.text.ifBlank { "无法获取 Root 权限" },
+                summary = "Unable to obtain Root permissions",
+                detail = checkStats.text.ifBlank { "Unable to obtain Root permissions" },
                 permanentFailure = true,
             )
         }
         if (!checkStats.ok) {
-            val msg = "还没有可写入的队列，请先执行导出"
+            val msg = "There is no writable queue yet, please perform export first"
             return HealthActionResult(
                 ok = false,
                 summary = msg,
@@ -309,14 +309,14 @@ class HealthBridgeRepository(
         if (prep.code == ROOT_UNAVAILABLE_CODE) {
             return HealthActionResult(
                 ok = false,
-                summary = "无法获取 Root 权限",
-                detail = prep.text.ifBlank { "无法获取 Root 权限" },
+                summary = "Unable to obtain Root permissions",
+                detail = prep.text.ifBlank { "Unable to obtain Root permissions" },
                 permanentFailure = true,
             )
         }
         if (!prep.ok || prep.text.lines().none { it.trimStart().startsWith("-") && it.contains("queue.json") }) {
-            val detail = "准备队列失败：${prep.text.ifBlank { "exit=${prep.code}" }}"
-            return HealthActionResult(ok = false, summary = "准备导入队列失败", detail = detail)
+            val detail = "Failed to prepare queue: ${prep.text.ifBlank { "exit=${prep.code}" }}"
+            return HealthActionResult(ok = false, summary = "Preparing to import queue failed", detail = detail)
         }
 
         val callOut = shell.exec(
@@ -327,8 +327,8 @@ class HealthBridgeRepository(
         if (callOut.code == ROOT_UNAVAILABLE_CODE) {
             return HealthActionResult(
                 ok = false,
-                summary = "无法获取 Root 权限",
-                detail = callOut.text.ifBlank { "无法获取 Root 权限" },
+                summary = "Unable to obtain Root permissions",
+                detail = callOut.text.ifBlank { "Unable to obtain Root permissions" },
                 permanentFailure = true,
             )
         }
@@ -343,10 +343,10 @@ class HealthBridgeRepository(
                 "am broadcast -a ${HealthBridgeContract.ACTION_IMPORT} -p $miPkg --receiver-foreground",
             )
             if (!broadcast.ok) {
-                val detail = "发送导入广播失败：${broadcast.text.ifBlank { "exit=${broadcast.code}" }}"
+                val detail = "Failed to send import broadcast: ${broadcast.text.ifBlank { "exit=${broadcast.code}" }}"
                 return HealthActionResult(
                     ok = false,
-                    summary = "发送导入广播失败",
+                    summary = "Failed to send import broadcast",
                     detail = detail,
                     permanentFailure = broadcast.code == ROOT_UNAVAILABLE_CODE,
                 )
@@ -359,15 +359,15 @@ class HealthBridgeRepository(
                 return HealthActionResult(
                     ok = parsed.ok,
                     summary = parsed.summary,
-                    detail = "导入结果：\n$immediateResult",
+                    detail = "Import results:\n$immediateResult",
                     permanentFailure = parsed.permanentFailure,
                 )
             }
             val permanent = bundleError != null && isMiHealthUninitializedError(bundleError)
             val msg = when {
                 permanent -> MI_HEALTH_NOT_READY_SUMMARY
-                bundleError != null -> "小米运动健康写入失败：$bundleError"
-                else -> "小米运动健康写入失败"
+                bundleError != null -> "Xiaomi Sports Health writing failed: $bundleError"
+                else -> "Xiaomi Sports Health writing failed"
             }
             return HealthActionResult(
                 ok = false,
@@ -379,7 +379,7 @@ class HealthBridgeRepository(
 
         val resultText = pollMiResult()
         if (Thread.currentThread().isInterrupted) {
-            return HealthActionResult(ok = false, summary = "等待导入结果已中断")
+            return HealthActionResult(ok = false, summary = "Waiting for import results has been interrupted")
         }
 
         return if (resultText != null) {
@@ -387,13 +387,13 @@ class HealthBridgeRepository(
             HealthActionResult(
                 ok = parsed.ok,
                 summary = parsed.summary,
-                detail = "导入结果：\n$resultText",
+                detail = "Import results:\n$resultText",
                 permanentFailure = parsed.permanentFailure,
             )
         } else {
             val detail = buildString {
-                append("等待小米运动健康写入超时（${IMPORT_POLL_TIMEOUT_MS / 1000}s）。")
-                append("请确认 LSPosed 作用域已勾选 $miPkg。")
+                append("Waiting for Xiaomi Sports Health to write timeout (${IMPORT_POLL_TIMEOUT_MS / 1000}s).")
+                append("Please confirm that the LSPosed scope has $miPkg checked.")
                 append("\n\n").append(prep.text)
                 if (callOut.text.isNotBlank()) {
                     append("\n\ncontent call:\n").append(callOut.text)
@@ -402,7 +402,7 @@ class HealthBridgeRepository(
                     append("\n\nbroadcast:\n").append(broadcastDetail)
                 }
             }
-            HealthActionResult(ok = false, summary = "等待小米运动健康写入超时", detail = detail)
+            HealthActionResult(ok = false, summary = "Waiting for Xiaomi Sports Health write timeout", detail = detail)
         }
     }
 
@@ -416,7 +416,7 @@ class HealthBridgeRepository(
         skipDump: Boolean = false,
     ): HealthActionResult {
         if (!silentSyncRunning.compareAndSet(false, true)) {
-            return HealthActionResult(ok = true, summary = "已有后台健康同步正在执行")
+            return HealthActionResult(ok = true, summary = "There is already a background health sync being executed")
         }
         try {
             if (skipDump && !expectedDumpedAt.isNullOrBlank()) {
@@ -424,7 +424,7 @@ class HealthBridgeRepository(
                 if (expectedDumpedAt == lastSynced) {
                     return HealthActionResult(
                         ok = true,
-                        summary = "该次导出已同步，跳过重复写入",
+                        summary = "This export has been synchronized and repeated writing is skipped.",
                         dumpedAt = expectedDumpedAt,
                     )
                 }
@@ -481,14 +481,14 @@ class HealthBridgeRepository(
         val reportEvents = configRepository?.currentSyncConfig()?.reportEvents ?: false
         if (reportEvents) {
             val triggerLabel = when (trigger) {
-                "auto_event" -> "事件触发"
-                "periodic" -> "定时兜底"
-                "manual_silent" -> "手动静默"
+                "auto_event" -> "event trigger"
+                "periodic" -> "Regularly cover everything"
+                "manual_silent" -> "Manual silence"
                 else -> trigger
             }
-            val prefix = if (ok) "健康同步[$triggerLabel]" else "健康同步失败[$triggerLabel]"
+            val prefix = if (ok) "Health Sync[$triggerLabel]" else "Health sync failed [$triggerLabel]"
             eventLogStore?.add(
-                message = "$prefix：$summary",
+                message = "$prefix: $summary",
                 direction = SyncDirection.SYSTEM,
                 time = now,
             )
@@ -595,7 +595,7 @@ class HealthBridgeRepository(
         private val NON_CATEGORY_STEPS = setOf("purgeStages", "stageDays")
 
         private const val MI_HEALTH_NOT_READY_SUMMARY =
-            "小米运动健康尚未登录或未初始化，请先打开小米运动健康完成登录"
+            "Xiaomi Sports Health has not been logged in or has not been initialized. Please open Xiaomi Sports Health first to complete the login."
 
         private data class ImportSummary(
             val ok: Boolean,
@@ -676,7 +676,7 @@ class HealthBridgeRepository(
             val root = JSONObject(resultJson)
             val uninitialized = isMiHealthUninitializedError(resultJson)
             if (root.has("error")) {
-                val err = root.optString("error").trim().ifBlank { "小米运动健康写入失败" }
+                val err = root.optString("error").trim().ifBlank { "Xiaomi Sports Health writing failed" }
                 if (uninitialized) {
                     ImportSummary(
                         ok = false,
@@ -686,12 +686,12 @@ class HealthBridgeRepository(
                 } else {
                     ImportSummary(
                         ok = false,
-                        summary = "写入失败：$err",
+                        summary = "Write failed: $err",
                         permanentFailure = err.contains("queue file not found", ignoreCase = true),
                     )
                 }
             } else if (root.has("ok") && !root.optBoolean("ok", true)) {
-                val msg = root.optString("msg").trim().ifBlank { "小米运动健康写入存在错误" }
+                val msg = root.optString("msg").trim().ifBlank { "There is an error in writing Xiaomi Sports Health" }
                 ImportSummary(
                     ok = false,
                     summary = if (uninitialized) MI_HEALTH_NOT_READY_SUMMARY else msg,
@@ -716,22 +716,22 @@ class HealthBridgeRepository(
                         summary = if (uninitialized) {
                             MI_HEALTH_NOT_READY_SUMMARY
                         } else {
-                            "部分写入失败（${failedSteps.joinToString("/")}）"
+                            "Partial write failed (${failedSteps.joinToString("/")})"
                         },
                         permanentFailure = uninitialized,
                     )
                 } else {
                     val explicitMsg = root.optString("msg").trim().takeIf { it.isNotEmpty() }
                     val summary = explicitMsg ?: if (importedCount > 0) {
-                        "已写入小米运动健康（新增 $importedCount 条）"
+                        "Written in Xiaomi Sports Health ($importedCount new items)"
                     } else {
-                        "小米运动健康已是最新（无新增）"
+                        "Xiaomi Sports Health is the latest (no new additions)"
                     }
                     ImportSummary(ok = true, summary = summary)
                 }
             }
         } catch (_: Throwable) {
-            ImportSummary(ok = false, summary = "解析小米运动健康导入结果失败")
+            ImportSummary(ok = false, summary = "Failed to parse Xiaomi Sports Health import results")
         }
 
         private fun buildRawSummary(
@@ -744,15 +744,15 @@ class HealthBridgeRepository(
             miResultRaw: String?,
         ): String {
             if (meta == null && doneAt == null && queueStatsRaw == null && miResultRaw == null) {
-                return "尚未发现导出记录。请先点击「立即静默同步」或「完整导出诊断数据」。"
+                return "No export records found yet. Please click \"Silent Sync Now\" or \"Complete Export Diagnostic Data\" first."
             }
             return buildString {
-                appendLine("导出时间：${doneAt ?: "未完成"}")
+                appendLine("Export time: ${doneAt ?: "Not completed"}")
                 if (tableCount > 0) {
-                    appendLine("数据表：$tableCount 张 · 总行数：$totalRows")
+                    appendLine("Data table: $tableCount sheets · Total number of rows: $totalRows")
                 }
                 if (!dumpSize.isNullOrBlank()) {
-                    appendLine("导出占用：$dumpSize")
+                    appendLine("Export usage: $dumpSize")
                 }
                 if (!meta.isNullOrBlank()) {
                     appendLine()

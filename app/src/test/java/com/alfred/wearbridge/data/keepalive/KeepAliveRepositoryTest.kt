@@ -104,9 +104,9 @@ class KeepAliveRepositoryTest {
 
         assertTrue(result.ok)
         assertTrue(executedScript.contains("content://com.samsung.wearable.watchuniteplugin.provider"))
-        assertTrue(result.summary.contains("已加固 3 个目标"))
-        assertTrue(result.summary.contains("拉起 1 个插件"))
-        assertTrue(result.summary.contains("OOM -700：2 进程"))
+        assertTrue(result.summary.contains("3 targets hardened"))
+        assertTrue(result.summary.contains("1 plugin revived"))
+        assertTrue(result.summary.contains("OOM -700: 2 processes protected"))
 
         val cached = repo.cachedState()
         assertEquals(1_700_000_000_000L, cached.lastRunAt)

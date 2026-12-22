@@ -93,7 +93,7 @@ class WatchPluginRepository(
     private val selfIntegrityVerifier: () -> ApkSignatureVerifier.VerificationResult = {
         val ctx = context?.applicationContext
         if (ctx == null) {
-            ApkSignatureVerifier.VerificationResult.Failed("缺少应用上下文，无法校验 APK 签名")
+            ApkSignatureVerifier.VerificationResult.Failed("Missing app context, unable to verify APK signature")
         } else {
             ApkSignatureVerifier.verifySelf(ctx, credentials.normalizedCert)
         }
@@ -147,13 +147,13 @@ class WatchPluginRepository(
             return current.securityError
         }
         if (current.executing || current.silentApkUploading) {
-            return "手表端正在执行「${current.activeCommand?.title ?: "任务"}」，请等待完成"
+            return "The watch is executing \"${current.activeCommand?.title ?: "Task"}\", please wait for completion"
         }
         val activeSessionKey = sessionKey
         val activeWatchNonce = sessionWatchNonce
         val knownNode = lastNodeId
         if (!current.connected || activeSessionKey == null || activeWatchNonce.isBlank() || knownNode.isNullOrBlank()) {
-            return "尚未与已校验的手表端插件完成安全握手，请先在手表上打开手表插件"
+            return "The secure handshake has not been completed with the verified watch plug-in. Please open the watch plug-in on the watch first."
         }
 
         val id = commandIdGenerator()
@@ -178,7 +178,7 @@ class WatchPluginRepository(
                 activeCommandId = id,
                 progressLines = emptyList(),
                 lastResult = null,
-                statusText = "正在向手表下发「${command.title}」…",
+                statusText = "Sending \"${command.title}\" to watch...",
             )
         }
         ensureWatchdog()
@@ -199,15 +199,15 @@ class WatchPluginRepository(
         downgrade: Boolean = true,
         grantAll: Boolean = false,
     ): String? {
-        val ctx = appContext ?: return "缺少应用上下文，无法读取安装包"
+        val ctx = appContext ?: return "Missing application context, unable to read installation package"
         val current = _state.value
         if (current.securityError != null) return current.securityError
         if (current.executing || current.silentApkUploading) {
-            return "手表端正在执行其他任务，请稍后再试"
+            return "The watch is performing other tasks, please try again later."
         }
         val knownNode = lastNodeId
         if (!current.connected || sessionKey == null || sessionWatchNonce.isBlank() || knownNode.isNullOrBlank()) {
-            return "请先在手表上打开手表插件并完成连接"
+            return "Please open the watch plug-in on the watch first and complete the connection"
         }
 
         val (fileName, fileSize) = queryUriMeta(ctx, uri)
@@ -219,9 +219,9 @@ class WatchPluginRepository(
                 silentApkUploading = true,
                 silentApkUploadProgress = 0f,
                 silentApkFileName = fileName,
-                progressLines = listOf("正在通过 Data Layer 传输 $fileName 到手表…"),
+                progressLines = listOf("Transferring $fileName to watch via Data Layer..."),
                 lastResult = null,
-                statusText = "正在传输 APK 到手表：$fileName",
+                statusText = "Transferring APK to watch: $fileName",
             )
         }
 
@@ -230,7 +230,7 @@ class WatchPluginRepository(
             path = channelPath,
             openInputStream = {
                 ctx.contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("无法读取所选 APK 文件")
+                    ?: throw IllegalStateException("The selected APK file cannot be read")
             },
             totalBytes = fileSize,
             onProgress = { progress ->
@@ -270,7 +270,7 @@ class WatchPluginRepository(
                                 lastResult = WatchPluginResult(
                                     command = WatchPluginCommand.SILENT_INSTALL_APK,
                                     ok = false,
-                                    title = "静默安装启动失败",
+                                    title = "Silent installation failed to start",
                                     summary = err,
                                     text = err,
                                     receivedAtMs = nowMs(),
@@ -287,11 +287,11 @@ class WatchPluginRepository(
                         it.copy(
                             silentApkUploading = false,
                             silentApkUploadProgress = null,
-                            statusText = "APK 传输失败：$msg",
+                            statusText = "APK transfer failed: $msg",
                             lastResult = WatchPluginResult(
                                 command = WatchPluginCommand.SILENT_INSTALL_APK,
                                 ok = false,
-                                title = "APK 传输失败",
+                                title = "APK transfer failed",
                                 summary = msg,
                                 text = msg,
                                 receivedAtMs = nowMs(),
@@ -383,7 +383,7 @@ class WatchPluginRepository(
 
             integrityRunner {
                 val result = if (!credentials.isConfigured) {
-                    ApkSignatureVerifier.VerificationResult.Failed("未嵌入签名密钥凭据（请使用同一签名密钥重新编译）")
+                    ApkSignatureVerifier.VerificationResult.Failed("Signing key credentials not embedded (please recompile with the same signing key)")
                 } else {
                     selfIntegrityVerifier()
                 }
@@ -424,8 +424,8 @@ class WatchPluginRepository(
                 isRefreshing = false,
                 activeCommand = null,
                 activeCommandId = null,
-                securityError = "本机 APK 校验未通过：$reason",
-                statusText = "安全校验未通过，已禁止连接",
+                securityError = "Native APK verification failed: $reason",
+                statusText = "The security check failed and the connection is prohibited.",
             )
         }
     }
@@ -439,7 +439,7 @@ class WatchPluginRepository(
                         state.copy(
                             isRefreshing = false,
                             statusText = if (!state.connected) {
-                                "未发现已连接的手表，请先在手表上打开 DirtyFrag 插件"
+                                "No connected watch found, please open the DirtyFrag plug-in on the watch first"
                             } else {
                                 state.statusText
                             },
@@ -455,7 +455,7 @@ class WatchPluginRepository(
                                 state.copy(
                                     isRefreshing = false,
                                     statusText = if (!state.connected) {
-                                        "探测手表连接失败，请确认手表已配对并打开 DirtyFrag 插件"
+                                        "Detection of watch connection failed, please confirm that the watch is paired and open the DirtyFrag plug-in"
                                     } else {
                                         state.statusText
                                     },
@@ -472,19 +472,19 @@ class WatchPluginRepository(
         val hello = WatchLinkProtocol.parseHello(raw) ?: return
         val now = nowMs()
         if (hello.version != WatchLinkAuth.PROTOCOL_VERSION) {
-            rejectUnverifiedPeer("手表端插件协议版本不匹配（需重新编译最新版本）")
+            rejectUnverifiedPeer("The watch plug-in protocol version does not match (need to recompile the latest version)")
             return
         }
         if (!WatchLinkAuth.isTimestampFresh(hello.ts, now)) {
-            rejectUnverifiedPeer("手表端握手时间戳异常（请检查手机与手表时间）")
+            rejectUnverifiedPeer("The handshake timestamp on the watch side is abnormal (please check the time on the phone and watch)")
             return
         }
         if (!WatchLinkAuth.constantTimeEquals(hello.cert, credentials.normalizedCert)) {
-            rejectUnverifiedPeer("手表端 APK 签名指纹与本机不一致，已拒绝连接")
+            rejectUnverifiedPeer("The APK signature fingerprint on the watch is inconsistent with the local device, and the connection has been refused.")
             return
         }
         if (hello.watchNonce.length < 16) {
-            rejectUnverifiedPeer("手表端握手随机数无效，已拒绝连接")
+            rejectUnverifiedPeer("The handshake random number on the watch side is invalid and the connection has been refused.")
             return
         }
         val expectedSig = WatchLinkAuth.signHello(
@@ -500,7 +500,7 @@ class WatchPluginRepository(
             ts = hello.ts,
         )
         if (!WatchLinkAuth.constantTimeEquals(hello.sig, expectedSig)) {
-            rejectUnverifiedPeer("手表端身份签名校验失败（APK 非本人编译或已被修改）")
+            rejectUnverifiedPeer("The identity signature verification on the watch side failed (the APK was not compiled by me or has been modified)")
             return
         }
 
@@ -521,7 +521,7 @@ class WatchPluginRepository(
             _state.update { state ->
                 state.copy(
                     securityError = null,
-                    statusText = if (!state.connected) "正在与手表端进行双向签名校验…" else state.statusText,
+                    statusText = if (!state.connected) "Bidirectional signature verification is in progress with the watch side..." else state.statusText,
                 )
             }
             return
@@ -564,9 +564,9 @@ class WatchPluginRepository(
                 appVersion = hello.appVersion.trim().ifBlank { state.appVersion },
                 appVersionCode = if (hello.appVersionCode > 0) hello.appVersionCode else state.appVersionCode,
                 statusText = if (state.executing) {
-                    "正在执行「${state.activeCommand?.title ?: "任务"}」…"
+                    "Executing \"${state.activeCommand?.title ?: "Task"}\"..."
                 } else {
-                    "已通过签名校验 · 等待下发指令"
+                    "Passed signature verification · Waiting for instructions to be issued"
                 },
             )
 
@@ -580,7 +580,7 @@ class WatchPluginRepository(
                     executing = true,
                     activeCommand = runningCmd,
                     activeCommandId = hello.id.takeIf { it.isNotBlank() },
-                    statusText = "手表端正在执行「${runningCmd?.title ?: "任务"}」…",
+                    statusText = "The watch is executing \"${runningCmd?.title ?: "Task"}\"...",
                 )
             }
 
@@ -595,7 +595,7 @@ class WatchPluginRepository(
                     executing = false,
                     activeCommand = null,
                     activeCommandId = null,
-                    statusText = "手表端已空闲（上一次任务可能已中断）",
+                    statusText = "The watch end is idle (the last task may have been interrupted)",
                 )
             }
             next
@@ -638,9 +638,9 @@ class WatchPluginRepository(
                 activeCommand = null,
                 activeCommandId = null,
                 statusText = if (state.executing) {
-                    "手表端插件已关闭，任务可能已中断"
+                    "The watch plug-in has been closed and the task may have been interrupted."
                 } else {
-                    "等待手表端打开 DirtyFrag 插件…"
+                    "Waiting for the DirtyFrag plug-in to be opened on the watch side..."
                 },
             )
         }
@@ -696,7 +696,7 @@ class WatchPluginRepository(
                 activeCommand = command,
                 activeCommandId = progress.id.takeIf { it.isNotBlank() } ?: state.activeCommandId,
                 progressLines = (state.progressLines + line).takeLast(MAX_PROGRESS_LINES),
-                statusText = "正在执行「${command.title}」…",
+                statusText = "Executing \"${command.title}\"...",
             )
         }
         ensureWatchdog()
@@ -764,9 +764,9 @@ class WatchPluginRepository(
                 activeCommand = null,
                 activeCommandId = null,
                 statusText = if (result.ok) {
-                    "已完成：${result.title.ifBlank { command?.title ?: "任务" }}"
+                    "Completed: ${result.title.ifBlank { command?.title ?: "Task" }}"
                 } else {
-                    "执行失败：${result.summary.ifBlank { result.title.ifBlank { "未知错误" } }}"
+                    "Execution failed: ${result.summary.ifBlank { result.title.ifBlank { "unknown error" } }}"
                 },
                 lastResult = stored,
             )
@@ -774,7 +774,7 @@ class WatchPluginRepository(
         ensureWatchdog()
 
         eventLogStore?.add(
-            message = "手表插件「${command?.title ?: "任务"}」已返回结果",
+            message = "The watch plug-in \"${command?.title ?: "Task"}\" has returned results",
             direction = SyncDirection.WATCH_TO_PHONE,
             time = now,
         )
@@ -795,7 +795,7 @@ class WatchPluginRepository(
                 activeCommand = null,
                 activeCommandId = null,
                 securityError = reason,
-                statusText = "对端校验未通过，已拒绝连接",
+                statusText = "The peer verification failed and the connection has been refused.",
             )
         }
     }
@@ -817,7 +817,7 @@ class WatchPluginRepository(
                 dispatcher.post {
                     _state.update { state ->
                         if (state.activeCommandId == id) {
-                            state.copy(statusText = "已下发「${command.title}」，等待手表执行…")
+                            state.copy(statusText = "\"${command.title}\" has been issued, waiting for watch execution...")
                         } else {
                             state
                         }
@@ -837,7 +837,7 @@ class WatchPluginRepository(
                                 executing = false,
                                 activeCommand = null,
                                 activeCommandId = null,
-                                statusText = "下发指令失败：${error.message ?: error.javaClass.simpleName}",
+                                statusText = "Failed to issue command: ${error.message ?: error.javaClass.simpleName}",
                             )
                         } else {
                             state
@@ -932,7 +932,7 @@ class WatchPluginRepository(
                     state.copy(
                         isRefreshing = false,
                         statusText = if (!state.connected) {
-                            "未收到手表端回应，请先在手表上打开 DirtyFrag 插件"
+                            "No response received from the watch, please open the DirtyFrag plug-in on the watch first"
                         } else {
                             state.statusText
                         },
@@ -965,9 +965,9 @@ class WatchPluginRepository(
                 activeCommand = null,
                 activeCommandId = null,
                 statusText = if (state.executing) {
-                    "与手表端插件的连接已断开，任务可能已中断"
+                    "The connection to the watch side plug-in has been lost, the task may have been interrupted"
                 } else {
-                    "等待手表端打开 DirtyFrag 插件…"
+                    "Waiting for the DirtyFrag plug-in to be opened on the watch side..."
                 },
             )
         }

@@ -96,12 +96,12 @@ fun WatchPluginCard(
     }
 
     val badgeText = when {
-        plugin.securityError != null -> "校验失败"
-        plugin.silentApkUploading -> "传输中"
-        plugin.executing -> "执行中"
-        plugin.connected -> "已校验连接"
-        plugin.isRefreshing -> "探测中"
-        else -> "未连接"
+        plugin.securityError != null -> "Verification failed"
+        plugin.silentApkUploading -> "Transmitting"
+        plugin.executing -> "Executing"
+        plugin.connected -> "Verified connection"
+        plugin.isRefreshing -> "Detecting"
+        else -> "Not connected"
     }
     val badgeFg = when {
         plugin.securityError != null -> colors.danger
@@ -121,7 +121,7 @@ fun WatchPluginCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "手表插件",
+            title = "Watch plug-in",
             badgeText = badgeText,
             badgeContentColor = badgeFg,
             badgeContainerColor = badgeBg,
@@ -152,7 +152,7 @@ fun WatchPluginCard(
                         )
                         if (plugin.connected && plugin.model.isNotBlank()) {
                             val deviceMeta = buildString {
-                                append("手表：")
+                                append("Watch:")
                                 append(plugin.model)
                                 if (plugin.sdk > 0) {
                                     append(" / API ")
@@ -199,7 +199,7 @@ fun WatchPluginCard(
                         ) {
                             Text(
                                 text = (if (result.ok) "✓ " else "✗ ") + result.title.ifBlank {
-                                    result.command?.title ?: "执行结果"
+                                    result.command?.title ?: "Execution result"
                                 },
                                 modifier = Modifier.weight(1f),
                                 style = type.tileTitle,
@@ -233,13 +233,13 @@ fun WatchPluginCard(
                         ) {
                             if (result.text.isNotBlank()) {
                                 ActionChip(
-                                    text = "复制完整结果",
+                                    text = "Copy full results",
                                     icon = MiuixIcons.Copy,
                                     accentColor = colors.inkSecondary,
                                     onClick = {
                                         onAction(
                                             AppUiAction.CopyText(
-                                                label = "手表插件结果",
+                                                label = "Watch plugin results",
                                                 text = buildString {
                                                     appendLine(result.title)
                                                     if (result.summary.isNotBlank()) appendLine(result.summary)
@@ -252,7 +252,7 @@ fun WatchPluginCard(
                             }
                             if (!plugin.executing) {
                                 ActionChip(
-                                    text = "清除",
+                                    text = "Clear",
                                     icon = MiuixIcons.Close,
                                     accentColor = colors.inkSecondary,
                                     onClick = { onAction(AppUiAction.ClearWatchPluginResult) },
@@ -268,7 +268,7 @@ fun WatchPluginCard(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     ActionChip(
-                        text = if (plugin.isRefreshing) "探测中…" else "刷新连接",
+                        text = if (plugin.isRefreshing) "Detecting…" else "Refresh connection",
                         icon = MiuixIcons.Refresh,
                         enabled = !plugin.isRefreshing && !plugin.executing && !plugin.silentApkUploading,
                         accentColor = colors.inkSecondary,
@@ -318,31 +318,31 @@ private fun WatchPluginUpdateSubSection(
     val installedVer = pluginUpdate.installedVersion
 
     val statusPill = when {
-        pluginUpdate.isChecking -> Triple("检测中", colors.primary, colors.primaryContainer)
+        pluginUpdate.isChecking -> Triple("Under detection", colors.primary, colors.primaryContainer)
         phase is WatchPluginInstallPhase.Downloading -> Triple(
-            phase.percent?.let { "$it%" } ?: "下载中",
+            phase.percent?.let { "$it%" } ?: "Downloading",
             if (latest?.isPrerelease == true) colors.warning else colors.primary,
             if (latest?.isPrerelease == true) colors.warningContainer else colors.primaryContainer,
         )
-        phase is WatchPluginInstallPhase.Verifying -> Triple("校验中", colors.primary, colors.primaryContainer)
+        phase is WatchPluginInstallPhase.Verifying -> Triple("Checking", colors.primary, colors.primaryContainer)
         phase is WatchPluginInstallPhase.Pushing -> Triple(
-            if (phase.transport.label.isNotEmpty()) "${phase.transport.label}推送中" else "推送中",
+            if (phase.transport.label.isNotEmpty()) "${phase.transport.label} is being pushed" else "Pushing",
             colors.primary,
             colors.primaryContainer,
         )
-        phase is WatchPluginInstallPhase.Pushed -> Triple("已推送", colors.primary, colors.primaryContainer)
-        phase is WatchPluginInstallPhase.Failed -> Triple("操作失败", colors.danger, colors.dangerContainer)
+        phase is WatchPluginInstallPhase.Pushed -> Triple("Pushed", colors.primary, colors.primaryContainer)
+        phase is WatchPluginInstallPhase.Failed -> Triple("Operation failed", colors.danger, colors.dangerContainer)
         latest != null && installedVer != null && pluginUpdate.hasUpdate -> Triple(
-            "有更新 ${latest.tag}",
+            "There is an update ${latest.tag}",
             if (latest.isPrerelease) colors.warning else colors.primary,
             if (latest.isPrerelease) colors.warningContainer else colors.primaryContainer,
         )
         latest != null && installedVer == null -> Triple(
-            "可安装 ${latest.tag}",
+            "Installable ${latest.tag}",
             if (latest.isPrerelease) colors.warning else colors.primary,
             if (latest.isPrerelease) colors.warningContainer else colors.primaryContainer,
         )
-        latest != null && !pluginUpdate.hasUpdate -> Triple("已是最新", colors.primary, colors.primaryContainer)
+        latest != null && !pluginUpdate.hasUpdate -> Triple("Already the latest", colors.primary, colors.primaryContainer)
         else -> null
     }
 
@@ -363,7 +363,7 @@ private fun WatchPluginUpdateSubSection(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = "手表端插件安装与更新",
+                    text = "Watch plug-in installation and update",
                     modifier = Modifier.weight(1f, fill = false),
                     style = type.tileTitle,
                     color = colors.inkPrimary,
@@ -372,7 +372,7 @@ private fun WatchPluginUpdateSubSection(
                 )
                 if (latest?.isPrerelease == true) {
                     MicroBadge(
-                        text = "测试版",
+                        text = "beta version",
                         contentColor = colors.warning,
                         containerColor = colors.warningContainer,
                     )
@@ -414,9 +414,9 @@ private fun WatchPluginUpdateSubSection(
                     ) {
                         Text(
                             text = if (phase.downloadedBytes > 0L) {
-                                "正在下载手表插件 ${phase.tag}…"
+                                "Downloading watch plug-in ${phase.tag}…"
                             } else {
-                                "正在连接 GitHub 下载服务器…"
+                                "Connecting to GitHub download server..."
                             },
                             style = type.caption,
                             color = colors.inkPrimary,
@@ -454,7 +454,7 @@ private fun WatchPluginUpdateSubSection(
                         val sizeText = if (phase.totalBytes > 0L) {
                             "$downloadedText / ${UpdateDownloader.formatByteSize(phase.totalBytes)}"
                         } else {
-                            "已下载 $downloadedText"
+                            "Downloaded $downloadedText"
                         }
                         Text(
                             text = sizeText,
@@ -474,7 +474,7 @@ private fun WatchPluginUpdateSubSection(
 
             is WatchPluginInstallPhase.Verifying -> {
                 InlineCallout(
-                    text = "正在校验 ${phase.tag} 的 SHA-256 摘要与 APK 签名完整性…",
+                    text = "Verifying SHA-256 digest and APK signature integrity for ${phase.tag}...",
                     tone = CalloutTone.INFO,
                     icon = MiuixIcons.Info,
                 )
@@ -490,7 +490,7 @@ private fun WatchPluginUpdateSubSection(
 
             is WatchPluginInstallPhase.Pushed -> {
                 InlineCallout(
-                    text = "${phase.detail}（${formatWatchPluginTime(phase.pushedAtMs)}）",
+                    text = "${phase.detail} (${formatWatchPluginTime(phase.pushedAtMs)})",
                     tone = CalloutTone.SUCCESS,
                     icon = MiuixIcons.Info,
                 )
@@ -506,7 +506,7 @@ private fun WatchPluginUpdateSubSection(
 
             is WatchPluginInstallPhase.ReadyToPush -> {
                 InlineCallout(
-                    text = "${phase.tag} 安装包已缓存就绪（${UpdateDownloader.formatByteSize(phase.fileSizeBytes)}），点击下方按钮免无线调试推送至手表安装。",
+                    text = "${phase.tag} The installation package has been cached and ready (${UpdateDownloader.formatByteSize(phase.fileSizeBytes)}). Click the button below to push it to the watch for installation without wireless debugging.",
                     tone = CalloutTone.INFO,
                     icon = MiuixIcons.Info,
                 )
@@ -522,22 +522,22 @@ private fun WatchPluginUpdateSubSection(
         ) {
             if (phase is WatchPluginInstallPhase.Downloading) {
                 ActionChip(
-                    text = "取消下载",
+                    text = "Cancel download",
                     icon = MiuixIcons.Close,
                     accentColor = colors.inkSecondary,
                     onClick = { onAction(AppUiAction.CancelWatchPluginDownload) },
                 )
             } else {
                 val installLabel = when {
-                    phase is WatchPluginInstallPhase.Verifying -> "校验中…"
-                    phase is WatchPluginInstallPhase.Pushing -> "正在推送…"
-                    phase is WatchPluginInstallPhase.Failed && phase.canRetryPushOnly -> "重试推送到手表"
-                    phase is WatchPluginInstallPhase.Failed -> "重试下载并安装"
-                    phase is WatchPluginInstallPhase.ReadyToPush -> "推送安装 (${phase.tag})"
-                    latest != null && installedVer != null && pluginUpdate.hasUpdate -> "更新手表插件 (${latest.tag})"
-                    latest != null && installedVer == null -> "安装手表插件 (${latest.tag})"
-                    latest != null -> "重装手表插件"
-                    else -> "获取并安装手表插件"
+                    phase is WatchPluginInstallPhase.Verifying -> "Verifying…"
+                    phase is WatchPluginInstallPhase.Pushing -> "Pushing..."
+                    phase is WatchPluginInstallPhase.Failed && phase.canRetryPushOnly -> "Retry push to watch"
+                    phase is WatchPluginInstallPhase.Failed -> "Try downloading and installing again"
+                    phase is WatchPluginInstallPhase.ReadyToPush -> "Push installation (${phase.tag})"
+                    latest != null && installedVer != null && pluginUpdate.hasUpdate -> "Update watch plugin (${latest.tag})"
+                    latest != null && installedVer == null -> "Install watch plugin (${latest.tag})"
+                    latest != null -> "Reinstall watch plug-in"
+                    else -> "Get and install the watch plugin"
                 }
                 val highlightInstall = !pluginUpdate.isBusy && (
                     (latest != null && pluginUpdate.hasUpdate) ||
@@ -561,7 +561,7 @@ private fun WatchPluginUpdateSubSection(
             }
 
             ActionChip(
-                text = if (pluginUpdate.isChecking) "检测中…" else "检测更新",
+                text = if (pluginUpdate.isChecking) "Under detection…" else "Check for updates",
                 icon = MiuixIcons.Refresh,
                 enabled = !pluginUpdate.isBusy,
                 accentColor = colors.inkSecondary,
@@ -570,14 +570,14 @@ private fun WatchPluginUpdateSubSection(
 
             if (latest != null) {
                 ActionChip(
-                    text = "版本详情",
+                    text = "Version details",
                     icon = MiuixIcons.Info,
                     accentColor = colors.inkSecondary,
                     onClick = onOpenDetails,
                 )
             } else {
                 ActionChip(
-                    text = "发布仓库",
+                    text = "Release repository",
                     icon = MiuixIcons.Info,
                     accentColor = colors.inkSecondary,
                     onClick = { onAction(AppUiAction.OpenUrl(PackageNames.WATCH_PLUGIN_REPO_URL)) },
@@ -605,7 +605,7 @@ private fun WatchPluginReleaseSheet(
 
     WindowBottomSheet(
         show = show && latest != null,
-        title = latest?.let { "手表插件 ${it.tag}" },
+        title = latest?.let { "Watch plugin ${it.tag}" },
         onDismissRequest = onDismiss,
     ) {
         if (latest != null) {
@@ -622,18 +622,18 @@ private fun WatchPluginReleaseSheet(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     StatusPill(
-                        text = if (latest.isPrerelease) "测试版" else "正式版",
+                        text = if (latest.isPrerelease) "beta version" else "Official version",
                         contentColor = accentColor,
                         containerColor = if (latest.isPrerelease) colors.warningContainer else colors.primaryContainer,
                     )
                     StatusPill(
                         text = pluginUpdate.installedVersion?.let { ver ->
                             when (pluginUpdate.versionSource) {
-                                WatchPluginVersionSource.LIVE_WATCH -> "手表当前 v$ver"
-                                WatchPluginVersionSource.LAST_PUSHED -> "上次推送 v$ver"
-                                WatchPluginVersionSource.UNKNOWN -> "当前 v$ver"
+                                WatchPluginVersionSource.LIVE_WATCH -> "Watch current v$ver"
+                                WatchPluginVersionSource.LAST_PUSHED -> "Last push v$ver"
+                                WatchPluginVersionSource.UNKNOWN -> "Current v$ver"
                             }
-                        } ?: "手表版本未知",
+                        } ?: "Watch version unknown",
                         contentColor = colors.inkSecondary,
                         containerColor = colors.well,
                     )
@@ -664,7 +664,7 @@ private fun WatchPluginReleaseSheet(
                 ) {
                     Text(
                         text = latest.notes.ifBlank {
-                            "此手表插件通过 GitHub Releases 发布，下载校验完成后可直接推送至手表安装。"
+                            "This watch plug-in is released through GitHub Releases. After the download and verification is completed, it can be directly pushed to the watch for installation."
                         },
                         style = type.cardSummary,
                         color = colors.inkPrimary,
@@ -673,8 +673,8 @@ private fun WatchPluginReleaseSheet(
 
                 SurfaceCard {
                     ChoiceChipsRow(
-                        title = "推送传输通道",
-                        summary = "优先 Wi-Fi Direct 传输更快，失败自动回退蓝牙",
+                        title = "push transport channel",
+                        summary = "Prioritize Wi-Fi Direct transmission for faster transmission, and automatically fall back to Bluetooth if failed",
                         options = transferOptions,
                         selected = state.watchApkInstall.transferMode,
                         enabled = !pluginUpdate.isBusy,
@@ -684,13 +684,13 @@ private fun WatchPluginReleaseSheet(
 
                 when (phase) {
                     is WatchPluginInstallPhase.Downloading -> {
-                        val percentText = phase.percent?.let { "（$it%）" }.orEmpty()
+                        val percentText = phase.percent?.let { " ($it%)" }.orEmpty()
                         InlineCallout(
-                            text = "正在下载 ${latest.tag}$percentText · ${UpdateDownloader.formatByteSize(phase.downloadedBytes)}",
+                            text = "Downloading ${latest.tag}$percentText · ${UpdateDownloader.formatByteSize(phase.downloadedBytes)}",
                             tone = CalloutTone.INFO,
                         )
                         TextButton(
-                            text = "取消下载",
+                            text = "Cancel download",
                             onClick = { onAction(AppUiAction.CancelWatchPluginDownload) },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -698,7 +698,7 @@ private fun WatchPluginReleaseSheet(
 
                     is WatchPluginInstallPhase.Verifying -> {
                         InlineCallout(
-                            text = "正在校验安装包 SHA-256 与签名…",
+                            text = "Verifying installation package SHA-256 and signature...",
                             tone = CalloutTone.INFO,
                         )
                     }
@@ -720,12 +720,12 @@ private fun WatchPluginReleaseSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             TextButton(
-                                text = "重新下载",
+                                text = "Download again",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = true)) },
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(
-                                text = "再次推送",
+                                text = "push again",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = false)) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -743,12 +743,12 @@ private fun WatchPluginReleaseSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             TextButton(
-                                text = "重新下载",
+                                text = "Download again",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = true)) },
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(
-                                text = if (phase.canRetryPushOnly) "重试推送" else "重试下载安装",
+                                text = if (phase.canRetryPushOnly) "Retry push" else "Retry download and installation",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = false)) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -758,7 +758,7 @@ private fun WatchPluginReleaseSheet(
 
                     is WatchPluginInstallPhase.ReadyToPush -> {
                         InlineCallout(
-                            text = "安装包已就绪（${UpdateDownloader.formatByteSize(phase.fileSizeBytes)}），点击即可推送至手表安装。",
+                            text = "The installation package is ready (${UpdateDownloader.formatByteSize(phase.fileSizeBytes)}), click to push it to the watch for installation.",
                             tone = CalloutTone.SUCCESS,
                         )
                         Row(
@@ -766,12 +766,12 @@ private fun WatchPluginReleaseSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             TextButton(
-                                text = "重新下载",
+                                text = "Download again",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = true)) },
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(
-                                text = "推送到手表安装",
+                                text = "Push to watch installation",
                                 onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = false)) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -782,10 +782,10 @@ private fun WatchPluginReleaseSheet(
                     WatchPluginInstallPhase.Idle -> {
                         val sizeSuffix = latest.apkSizeBytes
                             ?.takeIf { it > 0L }
-                            ?.let { "（${UpdateDownloader.formatByteSize(it)}）" }
+                            ?.let { "(${UpdateDownloader.formatByteSize(it)})" }
                             .orEmpty()
                         TextButton(
-                            text = "下载并推送到手表安装$sizeSuffix",
+                            text = "Download and push to watch to install $sizeSuffix",
                             onClick = { onAction(AppUiAction.InstallWatchPluginUpdate(forceRedownload = false)) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -794,7 +794,7 @@ private fun WatchPluginReleaseSheet(
                 }
 
                 TextButton(
-                    text = "打开 GitHub 发布页（支持手动 / ADB 安装）",
+                    text = "Open the GitHub release page (manual/ADB installation supported)",
                     onClick = { onAction(AppUiAction.OpenUrl(latest.releaseUrl)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -835,9 +835,8 @@ private fun LogPreviewBox(
 }
 
 private fun sanitizeWatchPluginText(raw: String): String =
-    raw.replace("DirtyFrag 插件", "手表插件")
-        .replace("DirtyFrag", "手表")
-        .replace("手表手表", "手表")
+    raw.replace("DirtyFrag plugin", "Watch plugin")
+        .replace("DirtyFrag", "Watch")
 
 private fun formatWatchPluginTime(epochMs: Long): String =
     watchPluginTimeFormatter.format(

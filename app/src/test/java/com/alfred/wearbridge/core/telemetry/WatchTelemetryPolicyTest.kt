@@ -104,7 +104,7 @@ class WatchTelemetryPolicyTest {
         assertTrue(t.nextState.isProtectedFully)
         val (title, _) = WatchTelemetryPolicy.buildFullChargeCopy(t.nextState)
         assertTrue(title.contains("85%"))
-        assertTrue(title.contains("保护"))
+        assertTrue(title.contains("protection"))
     }
 
     @Test
@@ -152,9 +152,9 @@ class WatchTelemetryPolicyTest {
             remainingTimeMs = 85 * 60_000,
             connectionType = WatchConnectionType.BLUETOOTH,
         )
-        assertEquals("1 小时 25 分", WatchTelemetryPolicy.formatRemainingDuration(85 * 60_000))
-        assertEquals("45 分钟", WatchTelemetryPolicy.formatRemainingDuration(45 * 60_000))
-        assertEquals("2 小时", WatchTelemetryPolicy.formatRemainingDuration(120 * 60_000))
+        assertEquals("1 hour 25 minutes", WatchTelemetryPolicy.formatRemainingDuration(85 * 60_000))
+        assertEquals("45 minutes", WatchTelemetryPolicy.formatRemainingDuration(45 * 60_000))
+        assertEquals("2 hours", WatchTelemetryPolicy.formatRemainingDuration(120 * 60_000))
         assertNull(WatchTelemetryPolicy.formatRemainingDuration(0))
 
         val payload = WatchTelemetryPolicy.buildHyperOsFocusPayload(state)

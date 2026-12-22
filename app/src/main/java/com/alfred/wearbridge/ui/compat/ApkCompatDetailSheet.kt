@@ -58,8 +58,8 @@ private val compatTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
  * Per-APK compatibility diagnostic & recovery sheet displaying:
  * - Target APK metadata (`packageName`, `versionName (longVersionCode)`, split count, scan mode,
  *   LSPosed scope state, last scan time)
- * - Quick actions (`重新扫描`, `请求作用域`, `重启应用`, `导出诊断`, `复制摘要`)
- * - Expandable `HookUnit` -> per-`HookPoint` resolution table + collapsible `高级控制`
+ * - Quick actions (Rescan, Request scope, Restart app, Export diagnostics, Copy summary)
+ * - Expandable `HookUnit` -> per-`HookPoint` resolution table + collapsible Advanced controls
  * - Recent `RUNTIME_FAULT` stack tops
  */
 @Composable
@@ -120,13 +120,13 @@ fun ApkCompatDetailSheet(
                         )
                     }
                     when (pkg.inLspScope) {
-                        true -> StatusPill("作用域已勾选", colors.primary, colors.primaryContainer)
-                        false -> StatusPill("未勾选作用域", colors.warning, colors.warningContainer)
+                        true -> StatusPill("Scope is checked", colors.primary, colors.primaryContainer)
+                        false -> StatusPill("Scope is not checked", colors.warning, colors.warningContainer)
                         null -> Unit
                     }
                     if (pkg.scannedAtMs > 0L) {
                         StatusPill(
-                            text = "扫描 ${formatCompatTime(pkg.scannedAtMs)}",
+                            text = "Scan ${formatCompatTime(pkg.scannedAtMs)}",
                             contentColor = colors.inkTertiary,
                             containerColor = colors.well,
                         )
@@ -135,17 +135,17 @@ fun ApkCompatDetailSheet(
 
                 when (pkg.scanFallbackReason) {
                     ScanFallbackReason.DEX_STRIPPED_APK -> InlineCallout(
-                        text = "运行期反射验证（系统预编译 APK 无内嵌 DEX）：支持运行时反射的 Hook 正常生效，无需静态 DEX 扫描。",
+                        text = "Runtime reflection verification (system precompiled APK without embedded DEX): Hooks that support runtime reflection take effect normally without static DEX scanning.",
                         tone = CalloutTone.INFO,
                         icon = MiuixIcons.Info,
                     )
                     ScanFallbackReason.APK_UNREADABLE -> InlineCallout(
-                        text = "目标 APK 文件受限无法直读，已退回运行期反射验证；授予 Root 权限后可启用静态扫描。",
+                        text = "The target APK file is restricted and cannot be read directly, and has returned to runtime reflection verification; static scanning can be enabled after root permission is granted.",
                         tone = CalloutTone.WARNING,
                         icon = MiuixIcons.Info,
                     )
                     ScanFallbackReason.DEXKIT_INIT_ERROR -> InlineCallout(
-                        text = "静态扫描引擎初始化异常，已自动退回运行期反射验证。",
+                        text = "The static scan engine initialized abnormally and has automatically returned to runtime reflection verification.",
                         tone = CalloutTone.WARNING,
                         icon = MiuixIcons.Info,
                     )
@@ -157,7 +157,7 @@ fun ApkCompatDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ActionChip(
-                        text = if (pkg.isScanning) "扫描中…" else "重新扫描",
+                        text = if (pkg.isScanning) "Scanning…" else "Rescan",
                         icon = MiuixIcons.Refresh,
                         prominent = true,
                         enabled = !pkg.isScanning,
@@ -166,26 +166,26 @@ fun ApkCompatDetailSheet(
                     )
                     if (pkg.inLspScope == false && isModuleActive) {
                         ActionChip(
-                            text = "请求作用域",
+                            text = "request scope",
                             accentColor = colors.warning,
                             onClick = { onAction(AppUiAction.RequestLspScope(pkg.packageName)) },
                         )
                     }
                     if (canRunRoot) {
                         ActionChip(
-                            text = "重启应用",
+                            text = "Restart application",
                             accentColor = colors.inkSecondary,
                             onClick = { onAction(AppUiAction.RestartTargetPackage(pkg.packageName)) },
                         )
                     }
                     ActionChip(
-                        text = "导出诊断",
+                        text = "Export diagnostics",
                         icon = MiuixIcons.Share,
                         accentColor = colors.inkSecondary,
                         onClick = { onAction(AppUiAction.ExportCompatDiagnostics(pkg.packageName)) },
                     )
                     ActionChip(
-                        text = "复制摘要",
+                        text = "Copy summary",
                         icon = MiuixIcons.Copy,
                         accentColor = colors.inkSecondary,
                         onClick = { onAction(AppUiAction.CopyCompatDiagnosticsSummary(pkg.packageName)) },
@@ -195,13 +195,13 @@ fun ApkCompatDetailSheet(
                 HorizontalDivider(thickness = 0.6.dp, color = colors.divider)
 
                 Text(
-                    text = "Hook 单元详情（${pkg.units.size}）",
+                    text = "Hook unit details (${pkg.units.size})",
                     style = type.label,
                     color = colors.inkPrimary,
                 )
                 if (pkg.units.isEmpty()) {
                     Text(
-                        text = "当前阶段该应用尚未注册声明式扫描单元（仍由现有 Hook 正常运行，将在后续迁移阶段逐步接入自动扫描）。",
+                        text = "At this stage, the application has not yet registered a declarative scanning unit (it is still run normally by the existing Hook, and automatic scanning will be gradually integrated in the subsequent migration stage).",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                     )
@@ -228,7 +228,7 @@ fun ApkCompatDetailSheet(
                 if (pkg.recentFaults.isNotEmpty()) {
                     HorizontalDivider(thickness = 0.6.dp, color = colors.divider)
                     Text(
-                        text = "最近运行期异常（${pkg.recentFaults.size}）",
+                        text = "Recent runtime exception (${pkg.recentFaults.size})",
                         style = type.label,
                         color = colors.danger,
                     )
@@ -257,7 +257,7 @@ fun ApkCompatDetailSheet(
                                         modifier = Modifier.weight(1f),
                                     )
                                     if (fault.payload.tripped) {
-                                        MicroBadge("已熔断", colors.danger, colors.dangerContainer)
+                                        MicroBadge("Has blown", colors.danger, colors.dangerContainer)
                                     }
                                 }
                                 Text(
@@ -287,9 +287,9 @@ fun ApkCompatDetailSheet(
 
     ConfirmDialog(
         show = pendingForceEnableUnit != null && pkg != null,
-        title = "开启安全探测覆盖 (FORCE_ENABLE)？",
-        summary = "仅用于开发与新版本适配测试：将绕过熔断状态与降级拦截；若静态符号缺失仅尝试安全运行时探测，绝不会盲目 Hook 空目标。重启目标应用后生效。",
-        confirmText = "确认开启",
+        title = "Enable security detection override (FORCE_ENABLE)?",
+        summary = "Only used for development and new version adaptation testing: circuit breaker status and downgrade interception will be bypassed; if static symbols are missing, only safe runtime detection will be attempted, and empty targets will never be blindly hooked. It will take effect after restarting the target application.",
+        confirmText = "Confirm to open",
         onConfirm = {
             val targetUnit = pendingForceEnableUnit
             val targetPkg = pkg?.packageName
@@ -374,14 +374,14 @@ private fun UnitCompatExpandableCard(
             ) {
                 unit.override?.let { ov ->
                     MicroBadge(
-                        text = "覆盖：${ov.name}",
+                        text = "Coverage: ${ov.name}",
                         contentColor = colors.warning,
                         containerColor = colors.warningContainer,
                     )
                 }
                 unit.runtimeObservation?.let { obs ->
                     MicroBadge(
-                        text = "运行态：${obs.installedHooks} hooks (${obs.elapsedMs}ms)",
+                        text = "Running state: ${obs.installedHooks} hooks (${obs.elapsedMs}ms)",
                         contentColor = colors.inkSecondary,
                         containerColor = colors.card,
                     )
@@ -453,7 +453,7 @@ private fun UnitCompatExpandableCard(
                 }
 
                 ActionChip(
-                    text = if (showAdvanced) "收起高级控制" else "高级控制",
+                    text = if (showAdvanced) "Collapse advanced controls" else "Advanced control",
                     icon = if (showAdvanced) MiuixIcons.ExpandLess else MiuixIcons.ExpandMore,
                     accentColor = colors.inkSecondary,
                     onClick = { showAdvanced = !showAdvanced },
@@ -466,7 +466,7 @@ private fun UnitCompatExpandableCard(
                     ) {
                         if (unit.trippedRecord != null || unit.effectiveState == HookAvailabilityState.RUNTIME_FAILED) {
                             ActionChip(
-                                text = "重置熔断",
+                                text = "reset fuse",
                                 prominent = true,
                                 accentColor = colors.warning,
                                 onClick = onResetBreaker,
@@ -474,21 +474,21 @@ private fun UnitCompatExpandableCard(
                         }
                         if (unit.override != UnitOverride.FORCE_DISABLE) {
                             ActionChip(
-                                text = "强制禁用",
+                                text = "Force disable",
                                 accentColor = colors.danger,
                                 onClick = { onSetOverride(UnitOverride.FORCE_DISABLE) },
                             )
                         }
                         if (unit.override != UnitOverride.FORCE_ENABLE) {
                             ActionChip(
-                                text = "强制探测覆盖",
+                                text = "Force detection coverage",
                                 accentColor = colors.warning,
                                 onClick = { onSetOverride(UnitOverride.FORCE_ENABLE) },
                             )
                         }
                         if (unit.override != null) {
                             ActionChip(
-                                text = "恢复自动策略",
+                                text = "Restore automatic policy",
                                 accentColor = colors.primary,
                                 onClick = { onSetOverride(null) },
                             )

@@ -75,19 +75,19 @@ fun CompatAwareSwitchPreference(
     }
     val targetPkg = failingSlice?.packageName
     val pkgSummary = targetPkg?.let { hookCompat.packageSummary(it) }
-    val pkgLabel = targetPkg?.let { TargetPackageLabels.displayName(it) } ?: "目标应用"
+    val pkgLabel = targetPkg?.let { TargetPackageLabels.displayName(it) } ?: "target application"
     val versionStr = pkgSummary?.versionName?.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
     val unitItem = failingSlice?.let { s ->
         pkgSummary?.units?.firstOrNull { it.unitId == s.unitId }
     }
     val rawReason = unitItem?.summaryReason
         ?: feature.summary.reasonDetails.firstOrNull()
-        ?: "关键符号"
+        ?: "key symbols"
 
     val effectiveSummary = when {
-        isRuntimeFailed -> "运行异常已熔断：$rawReason"
-        isIncompatible -> "已自动禁用：$pkgLabel$versionStr 缺少 $rawReason"
-        else -> "部分降级：$rawReason"
+        isRuntimeFailed -> "Operation exception has been blown: $rawReason"
+        isIncompatible -> "Automatically disabled: $pkgLabel$versionStr missing $rawReason"
+        else -> "Partial downgrade: $rawReason"
     }
     val switchEnabled = enabled && !isIncompatible && !isRuntimeFailed
 
@@ -120,17 +120,17 @@ fun CompatAwareSwitchPreference(
             ) {
                 when {
                     isRuntimeFailed -> MicroBadge(
-                        text = "异常熔断",
+                        text = "Abnormal fuse",
                         contentColor = colors.danger,
                         containerColor = colors.dangerContainer,
                     )
                     isIncompatible -> MicroBadge(
-                        text = "已自动禁用",
+                        text = "Automatically disabled",
                         contentColor = colors.danger,
                         containerColor = colors.dangerContainer,
                     )
                     isDegraded -> MicroBadge(
-                        text = "部分降级",
+                        text = "partial downgrade",
                         contentColor = colors.warning,
                         containerColor = colors.warningContainer,
                     )
@@ -145,7 +145,7 @@ fun CompatAwareSwitchPreference(
             }
             if (targetPkg != null && onInspectPackage != null) {
                 Text(
-                    text = if (isRuntimeFailed) "查看详情 / 重置" else "查看详情",
+                    text = if (isRuntimeFailed) "View details / reset" else "View details",
                     style = type.chip,
                     color = if (isRuntimeFailed || isIncompatible) colors.danger else colors.primary,
                 )

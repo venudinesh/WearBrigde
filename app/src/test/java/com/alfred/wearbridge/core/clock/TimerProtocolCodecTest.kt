@@ -132,7 +132,7 @@ class TimerProtocolCodecTest {
         )
         assertNotNull(running)
         assertEquals("煮面", running!!.title)
-        assertEquals("计时中 · 共 05:00", running.text)
+        assertEquals("Running · 05:00 total", running.text)
         // >= 65s leaves shortCriticalText blank so Watch Now Bar activates its live ticking chronometer.
         assertEquals("", running.shortCriticalText)
         assertEquals(true, running.showChronometer)
@@ -141,9 +141,9 @@ class TimerProtocolCodecTest {
         assertEquals(false, running.isPaused)
         assertEquals(false, running.needsShortCountdownTicker)
         assertEquals(ClockBridgeContract.CMD_TIMER_PAUSE, running.primaryActionCmd)
-        assertEquals("暂停", running.primaryActionTitle)
+        assertEquals("Pause", running.primaryActionTitle)
         assertEquals(ClockBridgeContract.CMD_TIMER_CANCEL, running.secondaryActionCmd)
-        assertEquals("取消", running.secondaryActionTitle)
+        assertEquals("Cancel", running.secondaryActionTitle)
 
         // Running <= 60s (e.g. a 1-minute timer after BLE transit latency) enables the live short-text ticker.
         val runningOneMin = TimerProtocolCodec.buildLiveCardSpec(
@@ -157,7 +157,7 @@ class TimerProtocolCodecTest {
             nowMs = nowMs,
         )
         assertNotNull(runningOneMin)
-        assertEquals("倒计时", runningOneMin!!.title)
+        assertEquals("Countdown", runningOneMin!!.title)
         assertEquals("01:00", runningOneMin.shortCriticalText)
         assertEquals(true, runningOneMin.needsShortCountdownTicker)
         assertEquals(nowMs + 59_800L, runningOneMin.whenMs)
@@ -175,14 +175,14 @@ class TimerProtocolCodecTest {
         )
         assertNotNull(paused)
         assertEquals("煮面", paused!!.title)
-        assertEquals("已暂停 · 剩余 02:05 / 05:00", paused.text)
-        assertEquals("暂停 02:05", paused.shortCriticalText)
+        assertEquals("Paused · 02:05 / 05:00 remaining", paused.text)
+        assertEquals("Pause 02:05", paused.shortCriticalText)
         assertEquals(false, paused.showChronometer)
         assertEquals(false, paused.chronometerCountDown)
         assertEquals(0L, paused.whenMs)
         assertEquals(true, paused.isPaused)
         assertEquals(ClockBridgeContract.CMD_TIMER_RESUME, paused.primaryActionCmd)
-        assertEquals("继续", paused.primaryActionTitle)
+        assertEquals("Continue", paused.primaryActionTitle)
 
         // Stopped and expired states clear the live card.
         assertNull(

@@ -48,12 +48,12 @@ object RootShell : ShellExecutor {
 
         if (!process.waitFor(timeoutSec, TimeUnit.SECONDS)) {
             process.destroyForcibly()
-            ShellResult(-2, "执行超时（${timeoutSec}s），请确认已授予 Root 权限")
+            ShellResult(-2, "Execution timeout (${timeoutSec}s), please confirm that Root permission has been granted")
         } else {
             pump.join(1_000L)
             ShellResult(process.exitValue(), output.toString().trim())
         }
     } catch (t: Throwable) {
-        ShellResult(-1, "无法获取 Root：${t.message ?: t.javaClass.simpleName}")
+        ShellResult(-1, "Unable to get Root: ${t.message ?: t.javaClass.simpleName}")
     }
 }

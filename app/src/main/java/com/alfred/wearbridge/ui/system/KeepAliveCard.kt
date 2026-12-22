@@ -68,7 +68,7 @@ private val GuardIntervalOptions = KeepAliveConfig.GUARD_INTERVAL_CHOICES.map { 
 private val keepAliveTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
 
 /**
- * Root Process Keep-Alive Guardian segment ("进程保活"):
+ * Root Process Keep-Alive Guardian segment ("Process Keep-Alive"):
  * - Left-accent Guardian Header with live running/OOM/frozen mini-stats and quick actions
  * - Process monitor card with scannable flags per target process
  * - Guard policy configuration switches & cadence
@@ -87,22 +87,22 @@ fun KeepAliveCard(
     val config = ka.config
     val rootOk = state.isRootGranted
     val canRoot = state.canRunRoot
-    val rootHint = if (rootOk) null else "需要 Root 权限"
+    val rootHint = if (rootOk) null else "Root access required"
     val batteryOkCount = listOf(CheckItem.BATTERY_APP, CheckItem.BATTERY_PLUGIN)
         .count { report[it] == true }
     var showRestoreConfirm by remember { mutableStateOf(false) }
 
     val (badgeText, badgeFg, badgeBg, badgeDot) = when {
-        !rootOk -> Quad("需要 Root", colors.warning, colors.warningContainer, colors.warning)
-        config.enabled && ka.frozenCount > 0 -> Quad("存在冻结", colors.warning, colors.warningContainer, colors.warning)
+        !rootOk -> Quad("Root required", colors.warning, colors.warningContainer, colors.warning)
+        config.enabled && ka.frozenCount > 0 -> Quad("There is a freeze", colors.warning, colors.warningContainer, colors.warning)
         config.enabled && ka.totalCount > 0 -> Quad(
-            "守护 ${ka.runningCount}/${ka.totalCount}",
+            "Guard ${ka.runningCount}/${ka.totalCount}",
             colors.primary,
             colors.primaryContainer,
             colors.primary,
         )
-        config.enabled -> Quad("已开启", colors.primary, colors.primaryContainer, colors.primary)
-        else -> Quad("未开启", colors.inkTertiary, colors.well, null)
+        config.enabled -> Quad("Already turned on", colors.primary, colors.primaryContainer, colors.primary)
+        else -> Quad("Not turned on", colors.inkTertiary, colors.well, null)
     }
 
     val headerAccent = when {
@@ -121,8 +121,8 @@ fun KeepAliveCard(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PillarHeaderCard(
-            title = "Root 进程保活",
-            subtitle = "Doze 白名单 / 活跃分组 / AppOps / OOM ${KeepAliveConfig.TARGET_OOM_ADJ} 防杀",
+            title = "Root process keep alive",
+            subtitle = "Doze whitelist / active group / AppOps / OOM ${KeepAliveConfig.TARGET_OOM_ADJ} anti-virus",
             icon = MiuixIcons.Background,
             accentColor = headerAccent,
             accentContainer = headerContainer,
@@ -144,7 +144,7 @@ fun KeepAliveCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         GuardianMiniStat(
-                            label = "运行中",
+                            label = "Running",
                             value = "${ka.runningCount}/${ka.totalCount}",
                             valueColor = if (ka.allCoreRunning) colors.primary else colors.inkPrimary,
                             modifier = Modifier.weight(1f),
@@ -156,7 +156,7 @@ fun KeepAliveCard(
                                 .background(colors.divider),
                         )
                         GuardianMiniStat(
-                            label = "OOM 防杀",
+                            label = "OOM anti-killing",
                             value = "${ka.oomProtectedCount}/${ka.totalCount}",
                             valueColor = if (ka.oomProtectedCount > 0) colors.primary else colors.inkSecondary,
                             modifier = Modifier.weight(1f),
@@ -168,7 +168,7 @@ fun KeepAliveCard(
                                 .background(colors.divider),
                         )
                         GuardianMiniStat(
-                            label = "已冻结",
+                            label = "frozen",
                             value = "${ka.frozenCount}",
                             valueColor = if (ka.frozenCount > 0) colors.warning else colors.primary,
                             modifier = Modifier.weight(1f),
@@ -182,21 +182,21 @@ fun KeepAliveCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ActionChip(
-                        text = "立即执行保活",
+                        text = "Execute keep alive immediately",
                         prominent = rootOk,
                         enabled = canRoot,
                         accentColor = colors.primary,
                         onClick = { onAction(AppUiAction.ApplyKeepAliveNow) },
                     )
                     ActionChip(
-                        text = if (ka.isLoading) "刷新中…" else "刷新",
+                        text = if (ka.isLoading) "Refreshing…" else "Refresh",
                         icon = MiuixIcons.Refresh,
                         enabled = rootOk && !ka.isLoading,
                         accentColor = colors.inkSecondary,
                         onClick = { onAction(AppUiAction.RefreshKeepAliveStatus) },
                     )
                     ActionChip(
-                        text = "恢复默认",
+                        text = "Restore default",
                         enabled = canRoot,
                         accentColor = colors.danger,
                         onClick = { showRestoreConfirm = true },
@@ -208,8 +208,8 @@ fun KeepAliveCard(
         // Live Process Monitor Card
         Column {
             SectionHeader(
-                title = "受管进程实时状态",
-                subtitle = if (ka.totalCount > 0) "共监测 ${ka.totalCount} 个目标应用" else null,
+                title = "Managed process real-time status",
+                subtitle = if (ka.totalCount > 0) "Monitored ${ka.totalCount} target apps in total" else null,
                 trailing = {
                     if (ka.isLoading) {
                         InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
@@ -227,7 +227,7 @@ fun KeepAliveCard(
             ) {
                 if (!rootOk) {
                     Text(
-                        text = "授予 Root 权限后，可实时查看核心进程存活、OOM 优先级与冻结状态，并自动执行保活加固。",
+                        text = "After granting Root permission, you can check the core process survival, OOM priority and freezing status in real time, and automatically perform keep-alive reinforcement.",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                     )
@@ -238,14 +238,14 @@ fun KeepAliveCard(
                     ) {
                         InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
                         Text(
-                            text = "正在检测核心进程与保活策略状态…",
+                            text = "Detecting core process and keepalive policy status...",
                             style = type.cardSummary,
                             color = colors.inkSecondary,
                         )
                     }
                 } else if (ka.targets.isEmpty()) {
                     Text(
-                        text = "尚未获取进程状态，点按上方「刷新」或「立即执行保活」开始检测。",
+                        text = "The process status has not been obtained yet. Click \"Refresh\" or \"Keep Alive Now\" above to start detection.",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                     )
@@ -287,7 +287,7 @@ fun KeepAliveCard(
                         )
                         Text(
                             text = ka.lastRunSummary?.takeIf { it.isNotBlank() }
-                                ?: if (ka.lastRunOk == false) "保活执行异常" else "已完成保活加固",
+                                ?: if (ka.lastRunOk == false) "Keep alive execution exception" else "Keepalive reinforcement completed",
                             modifier = Modifier.weight(1f),
                             style = type.caption,
                             color = statusTint,
@@ -301,12 +301,12 @@ fun KeepAliveCard(
 
         // Keep-alive configuration controls
         Column {
-            SectionHeader(title = "守护策略配置")
+            SectionHeader(title = "Guard strategy configuration")
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 BridgeSwitchRow(
-                    title = "启用 Root 进程保活",
-                    summary = "自动配置 Doze 白名单、活跃分组、后台权限、MIUI 自启动并定时巡检加固",
+                    title = "Enable Root process keepalive",
+                    summary = "Automatically configure Doze whitelist, active groups, background permissions, MIUI auto-start and regular inspection and reinforcement",
                     checked = config.enabled,
                     onCheckedChange = { checked ->
                         onAction(AppUiAction.UpdateKeepAliveConfig { it.copy(enabled = checked) })
@@ -314,8 +314,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "进程 OOM 防杀加固 (${KeepAliveConfig.TARGET_OOM_ADJ})",
-                    summary = "将受保活进程 oom_score_adj 设为 ${KeepAliveConfig.TARGET_OOM_ADJ}，降低被 LMKD 回收概率",
+                    title = "Process OOM anti-killing hardening (${KeepAliveConfig.TARGET_OOM_ADJ})",
+                    summary = "Set the keep-alive process oom_score_adj to ${KeepAliveConfig.TARGET_OOM_ADJ} to reduce the probability of being recycled by LMKD",
                     checked = config.protectOom,
                     enabled = config.enabled,
                     onCheckedChange = { checked ->
@@ -324,8 +324,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "手表插件掉线无头拉起",
-                    summary = "巡检发现手表插件进程退出时，通过后台 Provider 静默唤醒，保障勿扰与闹钟响铃提醒",
+                    title = "Watch plug-in disconnected and pulled up without head",
+                    summary = "When the inspection finds that the watch plug-in process exits, it wakes up silently through the background provider to ensure do not disturb and alarm clock ringing reminders",
                     checked = config.autoRevivePlugin,
                     enabled = config.enabled,
                     onCheckedChange = { checked ->
@@ -334,8 +334,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "开机自动应用保活",
-                    summary = "手机重启完成后自动恢复保活策略并重新注册守护任务",
+                    title = "Automatic application keep-alive at boot",
+                    summary = "After the phone restarts, it automatically restores the keep-alive policy and re-registers the guardian task.",
                     checked = config.applyOnBoot,
                     enabled = config.enabled,
                     onCheckedChange = { checked ->
@@ -344,8 +344,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "同时保活扩展关联应用",
-                    summary = "额外覆盖已安装的三星健康、小米运动健康与系统时钟",
+                    title = "Keep alive extended associated applications at the same time",
+                    summary = "Additional coverage for installed Samsung Health, Xiaomi Sports Health and system clock",
                     checked = config.includeExtendedApps,
                     enabled = config.enabled,
                     onCheckedChange = { checked ->
@@ -354,8 +354,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 ChoiceChipsRow(
-                    title = "定时巡检加固周期",
-                    summary = "通过系统 JobScheduler 低耗巡检（无常驻通知栏），定期解冻并复写 OOM 优先级",
+                    title = "Regular inspection and reinforcement cycle",
+                    summary = "Regularly unfreeze and overwrite OOM priorities through system JobScheduler low-cost inspection (no permanent notification bar)",
                     options = GuardIntervalOptions,
                     selected = config.guardIntervalMin,
                     enabled = config.enabled,
@@ -368,56 +368,56 @@ fun KeepAliveCard(
         }
 
         InlineCallout(
-            text = "手表插件常驻是勿扰联动与闹钟响铃推送到手表的前提。在 HyperOS / MIUI 上建议配合下方「省电策略 -> 无限制」与「自启动管理」使用。",
+            text = "The permanent presence of the watch plug-in is the prerequisite for Do Not Disturb linkage and alarm clock ringing to be pushed to the watch. On HyperOS / MIUI, it is recommended to use it in conjunction with \"Power Saving Policy -> Unrestricted\" and \"Auto-Start Management\" below.",
             tone = CalloutTone.INFO,
             icon = MiuixIcons.Info,
         )
 
         Column {
             SectionHeader(
-                title = "系统省电与自启动",
-                subtitle = "HyperOS / MIUI 系统级后台策略入口",
-                badgeText = if (batteryOkCount == 2) "已优化" else null,
+                title = "System power saving and self-starting",
+                subtitle = "HyperOS / MIUI system-level background policy entrance",
+                badgeText = if (batteryOkCount == 2) "Optimized" else null,
                 badgeContentColor = colors.primary,
                 badgeContainerColor = colors.primaryContainer,
             )
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "一键加入电池白名单",
+                    title = "Add to battery whitelist with one click",
                     summary = rootHint ?: if (batteryOkCount == 2) {
-                        "本应用与插件已在 Doze 白名单（可再次应用活跃分组）"
+                        "This application and plug-in are already in the Doze whitelist (active groups can be applied again)"
                     } else {
-                        "Doze 白名单 + 活跃待机分组 + 允许后台运行（Root）"
+                        "Doze whitelist + active standby group + allow background running (Root)"
                     },
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.ApplyBatteryWhitelist) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "本应用省电策略",
-                    summary = "在 HyperOS / MIUI 中选择「无限制」",
+                    title = "This application’s power saving strategy",
+                    summary = "Select \"Unlimited\" in HyperOS / MIUI",
                     onClick = {
                         onAction(AppUiAction.OpenBatteryConfig(PackageNames.MODULE, "WearBridge"))
                     },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "手表插件省电策略",
-                    summary = "插件无桌面图标，从此入口直接进入设置",
+                    title = "Watch plug-in power saving strategy",
+                    summary = "The plug-in has no desktop icon. You can directly enter the settings from this entrance.",
                     onClick = {
                         onAction(
                             AppUiAction.OpenBatteryConfig(
                                 report.pluginPackage,
-                                "Galaxy Wearable 插件",
+                                "Galaxy Wearable plugin",
                             ),
                         )
                     },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "自启动管理",
-                    summary = "允许后台自启动以降低 HyperOS / MIUI 冻结延迟",
+                    title = "Self-startup management",
+                    summary = "Allow background auto-launch to reduce HyperOS/MIUI freeze latency",
                     onClick = { onAction(AppUiAction.OpenAutostart) },
                 )
             }
@@ -426,9 +426,9 @@ fun KeepAliveCard(
 
     ConfirmDialog(
         show = showRestoreConfirm,
-        title = "恢复系统默认策略？",
-        summary = "将关闭 Root 进程保活定时守护，并把受管应用的 Doze 白名单、待机分组与后台运行 AppOps 恢复为系统默认（不会强杀运行中的进程）。",
-        confirmText = "确认恢复",
+        title = "Restore system default policy?",
+        summary = "The Root process keep-alive timing guard will be turned off, and the Doze whitelist, standby group, and background running AppOps of managed applications will be restored to system defaults (running processes will not be forcibly killed).",
+        confirmText = "Confirm recovery",
         onConfirm = {
             showRestoreConfirm = false
             onAction(AppUiAction.RestoreKeepAliveDefaults)
@@ -475,25 +475,25 @@ private fun TargetStatusRow(
 
     val (pillText, pillFg, pillBg, dotColor) = when {
         status.isFrozen -> Quad(
-            "已冻结",
+            "frozen",
             colors.warning,
             colors.warningContainer,
             colors.warning,
         )
         status.isRunning && status.isOomProtected -> Quad(
-            "运行 adj ${status.bestOomAdj}",
+            "Run adj ${status.bestOomAdj}",
             colors.primary,
             colors.primaryContainer,
             colors.primary,
         )
         status.isRunning -> Quad(
-            "运行 adj ${status.bestOomAdj ?: "?"}",
+            "Run adj ${status.bestOomAdj ?: "?"}",
             colors.primary,
             colors.primaryContainer,
             colors.primary,
         )
         else -> Quad(
-            "未运行",
+            "Not running",
             colors.inkTertiary,
             colors.well,
             null,
@@ -521,7 +521,7 @@ private fun TargetStatusRow(
                     )
                     if (status.target.tier == KeepAliveTargetTier.EXTENDED) {
                         MicroBadge(
-                            text = "扩展",
+                            text = "Expand",
                             contentColor = colors.inkSecondary,
                             containerColor = colors.well,
                         )
@@ -557,18 +557,18 @@ private fun TargetStatusRow(
                 containerColor = if (status.inDozeWhitelist) colors.primaryContainer else colors.warningContainer,
             )
             MicroBadge(
-                text = "分组 ${status.standbyBucket.label}",
+                text = "Group ${status.standbyBucket.label}",
                 contentColor = if (status.standbyBucket.isOptimal) colors.primary else colors.warning,
                 containerColor = if (status.standbyBucket.isOptimal) colors.primaryContainer else colors.warningContainer,
             )
             MicroBadge(
-                text = if (status.backgroundAllowed) "后台 ✓" else "后台 ✗",
+                text = if (status.backgroundAllowed) "Backend ✓" else "Backstage ✗",
                 contentColor = if (status.backgroundAllowed) colors.primary else colors.warning,
                 containerColor = if (status.backgroundAllowed) colors.primaryContainer else colors.warningContainer,
             )
             if (status.processes.size > 1) {
                 MicroBadge(
-                    text = "${status.processes.size} 进程",
+                    text = "${status.processes.size} process",
                     contentColor = colors.inkSecondary,
                     containerColor = colors.well,
                 )

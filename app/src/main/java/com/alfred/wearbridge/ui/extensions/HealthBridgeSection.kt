@@ -63,9 +63,9 @@ import java.time.format.DateTimeFormatter
 
 private val QueueCategoryLabels: Map<String, String> =
     BridgedHealthCategoryCatalog.associate { it.key to it.label } + mapOf(
-        "active_stages" to "活动阶段",
-        "mh_intensity" to "中高强度",
-        "valid_stand" to "站立",
+        "active_stages" to "activity stage",
+        "mh_intensity" to "medium to high intensity",
+        "valid_stand" to "stand",
     )
 
 private val HealthSyncIntervalOptions = SyncConfig.HEALTH_SYNC_INTERVAL_CHOICES.map { (minutes, label) ->
@@ -102,24 +102,24 @@ fun HealthBridgeSection(
     val health = state.healthBridge
     val rootOk = state.isRootGranted
     val canRoot = state.canRunRoot
-    val rootHint = if (rootOk) null else "需要 Root 权限"
+    val rootHint = if (rootOk) null else "Root access required"
     var showRawConsole by remember { mutableStateOf(false) }
 
     val modeBadge = when {
         config.miHealthSync && config.healthAutoSync -> PipelineModeBadge(
-            label = "自动静默同步",
+            label = "Automatic silent sync",
             contentColor = colors.primary,
             containerColor = colors.primaryContainer,
             dotColor = colors.primary,
         )
         config.miHealthSync -> PipelineModeBadge(
-            label = "仅手动模式",
+            label = "Manual mode only",
             contentColor = colors.primary,
             containerColor = colors.primaryContainer,
             dotColor = colors.primary,
         )
         else -> PipelineModeBadge(
-            label = "未开启",
+            label = "Not turned on",
             contentColor = colors.inkTertiary,
             containerColor = colors.well,
             dotColor = null,
@@ -132,8 +132,8 @@ fun HealthBridgeSection(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PillarHeaderCard(
-            title = "健康数据桥接",
-            subtitle = "三星健康采集 ${state.totalHealthCategoryCount} 类手表数据，后台静默写入小米运动健康",
+            title = "health data bridge",
+            subtitle = "Samsung Health collects ${state.totalHealthCategoryCount} watch data and silently writes it to Xiaomi Sports Health in the background.",
             icon = MiuixIcons.Favorites,
             accentColor = if (config.miHealthSync) colors.primary else colors.inkTertiary,
             accentContainer = if (config.miHealthSync) colors.primaryContainer else colors.well,
@@ -153,12 +153,12 @@ fun HealthBridgeSection(
                     val miHealthCompat = state.hookCompat.packageSummary(PackageNames.MI_HEALTH)
                     val miHealthCompatError = (miHealthCompat?.autoDisabledCount ?: 0) > 0
                     PipelineNode(
-                        title = "三星健康",
+                        title = "Samsung Health",
                         detail = when {
-                            shealthCompatError -> "兼容异常"
-                            health.hasDump -> "${health.tableCount} 表"
+                            shealthCompatError -> "Compatibility exception"
+                            health.hasDump -> "${health.tableCount} table"
                             shealthCompat?.versionName != null -> "v${shealthCompat.versionName}"
-                            else -> "待导出"
+                            else -> "To be exported"
                         },
                         active = config.miHealthSync && health.hasDump && !shealthCompatError,
                         accentColor = if (shealthCompatError) colors.danger else colors.primary,
@@ -173,8 +173,8 @@ fun HealthBridgeSection(
                         tint = colors.inkTertiary,
                     )
                     PipelineNode(
-                        title = "同步队列",
-                        detail = if (health.totalQueueRecords > 0) "${health.totalQueueRecords} 条" else "空队列",
+                        title = "sync queue",
+                        detail = if (health.totalQueueRecords > 0) "${health.totalQueueRecords} items" else "empty queue",
                         active = health.totalQueueRecords > 0,
                         accentColor = colors.primary,
                         accentContainer = colors.primaryContainer,
@@ -187,13 +187,13 @@ fun HealthBridgeSection(
                         tint = colors.inkTertiary,
                     )
                     PipelineNode(
-                        title = "小米健康",
+                        title = "Xiaomi Health",
                         detail = when {
-                            miHealthCompatError -> "兼容异常"
-                            importStatus == true -> "已写入"
-                            importStatus == false -> "写入异常"
+                            miHealthCompatError -> "Compatibility exception"
+                            importStatus == true -> "has been written"
+                            importStatus == false -> "write exception"
                             miHealthCompat?.versionName != null -> "v${miHealthCompat.versionName}"
-                            else -> "待导入"
+                            else -> "To be imported"
                         },
                         active = importStatus == true && !miHealthCompatError,
                         accentColor = if (importStatus == false || miHealthCompatError) colors.danger else colors.primary,
@@ -230,7 +230,7 @@ fun HealthBridgeSection(
                         )
                         Text(
                             text = health.lastAutoSyncSummary?.takeIf { it.isNotBlank() }
-                                ?: if (health.lastAutoSyncOk == false) "后台静默同步异常" else "已完成后台静默同步",
+                                ?: if (health.lastAutoSyncOk == false) "Background silent synchronization exception" else "Background silent sync completed",
                             modifier = Modifier.weight(1f),
                             style = type.caption,
                             color = statusTint,
@@ -246,7 +246,7 @@ fun HealthBridgeSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ActionChip(
-                        text = "立即静默同步",
+                        text = "Sync now silently",
                         icon = MiuixIcons.Refresh,
                         prominent = rootOk,
                         enabled = canRoot,
@@ -254,7 +254,7 @@ fun HealthBridgeSection(
                         onClick = { onAction(AppUiAction.RunHealthSyncNow) },
                     )
                     ActionChip(
-                        text = "刷新队列",
+                        text = "refresh queue",
                         enabled = rootOk && !health.isLoadingSummary,
                         accentColor = colors.inkSecondary,
                         onClick = { onAction(AppUiAction.RefreshHealthSummary) },
@@ -269,16 +269,16 @@ fun HealthBridgeSection(
         }
         Column {
             SectionHeader(
-                title = "${state.totalHealthCategoryCount} 类健康数据桥接能力",
+                title = "${state.totalHealthCategoryCount} Health-like data bridging capabilities",
                 subtitle = if (health.totalQueueRecords > 0) {
-                    "当前队列共 ${health.totalQueueRecords} 条记录，覆盖 ${state.activeHealthCategoryCount}/${state.totalHealthCategoryCount} 类数据"
+                    "There are ${health.totalQueueRecords} records in the current queue, covering ${state.activeHealthCategoryCount}/${state.totalHealthCategoryCount} type of data."
                 } else {
-                    "按健康维度全量覆盖，已入队类别自动高亮显示条数"
+                    "Full coverage according to the health dimension, and the number of items in the teamed category is automatically highlighted"
                 },
                 badgeText = if (state.activeHealthCategoryCount > 0) {
-                    "${state.activeHealthCategoryCount}/${state.totalHealthCategoryCount} 有数据"
+                    "${state.activeHealthCategoryCount}/${state.totalHealthCategoryCount} has data"
                 } else {
-                    "全量 ${state.totalHealthCategoryCount} 类"
+                    "Full ${state.totalHealthCategoryCount} class"
                 },
                 badgeContentColor = if (config.miHealthSync) colors.primary else colors.inkTertiary,
                 badgeContainerColor = if (config.miHealthSync) colors.primaryContainer else colors.well,
@@ -307,7 +307,7 @@ fun HealthBridgeSection(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 MicroBadge(
-                                    text = if (groupRecords > 0) "${items.size} 项 / $groupRecords 条" else "${items.size} 项",
+                                    text = if (groupRecords > 0) "${items.size} items / $groupRecords items" else "${items.size} items",
                                     contentColor = if (groupRecords > 0) colors.primary else colors.inkTertiary,
                                     containerColor = if (groupRecords > 0) colors.primaryContainer else colors.well,
                                 )
@@ -334,12 +334,12 @@ fun HealthBridgeSection(
 
         // Auto-Sync Configuration Card
         Column {
-            SectionHeader(title = "后台静默同步配置")
+            SectionHeader(title = "Background silent synchronization configuration")
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 CompatAwareSwitchPreference(
-                    title = "启用三星健康桥接",
-                    summary = "通过 Hook 采集三星健康手表数据并同步到小米运动健康",
+                    title = "Enable Samsung Health Bridge",
+                    summary = "Collect Samsung Health watch data through Hook and synchronize it to Xiaomi Sports Health",
                     checked = config.miHealthSync,
                     hookCompat = state.hookCompat,
                     configSwitchKey = SyncConfig.KEY_MI_HEALTH_SYNC,
@@ -350,8 +350,8 @@ fun HealthBridgeSection(
                 )
                 CardDivider()
                 CompatAwareSwitchPreference(
-                    title = "后台自动静默同步",
-                    summary = "手表同步到三星健康后自动后台写入小米运动健康，全程不切前台",
+                    title = "Automatic silent synchronization in the background",
+                    summary = "After the watch is synced to Samsung Health, it will automatically write to Xiaomi Sports Health in the background without cutting into the foreground.",
                     checked = config.healthAutoSync,
                     enabled = config.miHealthSync,
                     hookCompat = state.hookCompat,
@@ -363,8 +363,8 @@ fun HealthBridgeSection(
                 )
                 CardDivider()
                 ChoiceChipsRow(
-                    title = "定时兜底周期",
-                    summary = "事件监听已自动触发，定时周期用于防止进程被杀后漏同步",
+                    title = "Timing bottom-up cycle",
+                    summary = "Event monitoring has been automatically triggered, and the timing period is used to prevent missing synchronization after the process is killed.",
                     options = HealthSyncIntervalOptions,
                     selected = config.healthSyncIntervalMin,
                     enabled = config.miHealthSync && config.healthAutoSync,
@@ -379,28 +379,28 @@ fun HealthBridgeSection(
         // Separated Manual & Diagnostic Operations Card
         Column {
             SectionHeader(
-                title = "手动与诊断工具",
-                subtitle = if (rootOk) "无头执行导出与推送，不打扰前台应用" else "以下操作需要 Root 权限",
+                title = "Manual and diagnostic tools",
+                subtitle = if (rootOk) "Execute export and push headlessly without disturbing the foreground application" else "The following operations require Root permissions",
             )
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "立即静默同步",
-                    summary = rootHint ?: "后台无打扰完成增量导出并写入小米运动健康",
+                    title = "Sync now silently",
+                    summary = rootHint ?: "Complete incremental export and write to Xiaomi Sports Health without interruption in the background",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.RunHealthSyncNow) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "完整导出诊断数据",
-                    summary = rootHint ?: "无头导出全部数据表 JSONL 与队列，供排查使用",
+                    title = "Complete export of diagnostic data",
+                    summary = rootHint ?: "Headless export of all data tables to JSONL and queue for troubleshooting",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.RequestHealthDump) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "重新推送队列到小米健康",
-                    summary = rootHint ?: "无头唤醒小米健康后台进程并导入当前队列",
+                    title = "Resend the queue to Xiaomi Health",
+                    summary = rootHint ?: "Headless wake up Xiaomi health background process and import the current queue",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.PushToMiHealth) },
                 )
@@ -410,13 +410,13 @@ fun HealthBridgeSection(
         // Inspectable Telemetry Console
         Column {
             SectionHeader(
-                title = "队列与导出详情",
+                title = "Queue and export details",
                 trailing = {
                     if (health.isLoadingSummary) {
                         InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
                     } else {
                         ActionChip(
-                            text = "刷新",
+                            text = "Refresh",
                             icon = MiuixIcons.Refresh,
                             enabled = rootOk && !health.isLoadingSummary,
                             onClick = { onAction(AppUiAction.RefreshHealthSummary) },
@@ -428,27 +428,27 @@ fun HealthBridgeSection(
             SurfaceCard(contentPadding = PaddingValues(16.dp)) {
                 if (!rootOk) {
                     Text(
-                        text = "需要 Root 权限以读取三星健康与小米运动健康的导出队列状态。",
+                        text = "Root permission is required to read the export queue status of Samsung Health and Mi Sports Health.",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                     )
                 } else if (!health.hasDump && health.queueCounts.isEmpty() && health.lastImportResult == null) {
                     Text(
-                        text = "尚未检测到导出结果。执行「立即静默同步」或等待后台自动同步后，点按「刷新」即可查看各维度记录数与写入结果。",
+                        text = "No export results have been detected yet. After executing \"Silent Sync Now\" or waiting for automatic background synchronization, click \"Refresh\" to view the number of records and writing results in each dimension.",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                     )
                 } else {
                     if (health.lastDumpAt != null) {
                         Text(
-                            text = "导出完成：${health.lastDumpAt}",
+                            text = "Export completed: ${health.lastDumpAt}",
                             style = type.monoMeta,
                             color = colors.inkPrimary,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "数据表 ${health.tableCount} 张，共 ${health.totalRows} 行" +
-                                (health.dumpSize?.let { "，占用 $it" } ?: ""),
+                            text = "Data table ${health.tableCount}, total ${health.totalRows} rows" +
+                                (health.dumpSize?.let { ", occupying $it" } ?: ""),
                             style = type.caption,
                             color = colors.inkSecondary,
                         )
@@ -476,7 +476,7 @@ fun HealthBridgeSection(
                     if (health.lastImportResult != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            text = "最近导入结果：",
+                            text = "Recent import results:",
                             style = type.label,
                             color = colors.inkSecondary,
                         )
@@ -491,7 +491,7 @@ fun HealthBridgeSection(
                     if (!health.rawSummary.isNullOrBlank()) {
                         Spacer(Modifier.height(10.dp))
                         ActionChip(
-                            text = if (showRawConsole) "收起原始诊断" else "展开原始诊断",
+                            text = if (showRawConsole) "Collapse original diagnosis" else "Expand original diagnosis",
                             icon = if (showRawConsole) MiuixIcons.ExpandLess else MiuixIcons.ExpandMore,
                             accentColor = colors.inkSecondary,
                             onClick = { showRawConsole = !showRawConsole },
@@ -519,7 +519,7 @@ fun HealthBridgeSection(
         }
 
         InlineCallout(
-            text = "LSPosed 作用域需勾选 ${PackageNames.SHEALTH} 与 ${PackageNames.MI_HEALTH}；开启后台自动静默同步后，手表数据同步到三星健康时会自动在后台写入小米运动健康。",
+            text = "The LSPosed scope needs to check ${PackageNames.SHEALTH} and ${PackageNames.MI_HEALTH}; after turning on automatic silent synchronization in the background, when the watch data is synchronized to Samsung Health, it will automatically be written to Xiaomi Sports Health in the background.",
             tone = CalloutTone.INFO,
             icon = MiuixIcons.Info,
         )

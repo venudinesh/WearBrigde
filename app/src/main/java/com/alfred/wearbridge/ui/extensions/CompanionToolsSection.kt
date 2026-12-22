@@ -15,7 +15,7 @@ import com.alfred.wearbridge.ui.components.SurfaceCard
 import com.alfred.wearbridge.ui.theme.WearBridgeTheme
 
 /**
- * Watch companion ecosystem tools card rendered inside Extensions Seg 0 ("生态解锁"):
+ * Watch companion ecosystem tools card rendered inside Extensions Seg 0 ("Ecosystem Unlock"):
  * 1. Watch APK Installer (push local `.apk` via watch plugin Bluetooth / Wi-Fi Direct without ADB)
  * 2. Watch Voice Recorder enhancement (Wi-Fi Direct high-speed transfer + Mi Sound Recorder import)
  * 3. Watch Camera Controller for Xiaomi Camera (experimental remote shutter / zoom / thumbnail)
@@ -41,9 +41,9 @@ fun CompanionToolsSection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionHeader(
-            title = "手表生态工具",
-            subtitle = "推送安装 APK、录音高速导入与遥控小米相机",
-            badgeText = "$activeToolCount/2 开关已启用",
+            title = "Watch Eco Tools",
+            subtitle = "Push installation APK, high-speed import of recording and remote control of Xiaomi camera",
+            badgeText = "$activeToolCount/2 switch is enabled",
             badgeContentColor = if (activeToolCount > 0) colors.primary else colors.inkTertiary,
             badgeContainerColor = if (activeToolCount > 0) colors.primaryContainer else colors.well,
         )
@@ -57,8 +57,8 @@ fun CompanionToolsSection(
         // 2. Watch Voice Recorder Enhancement
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手表录音增强（Wi-Fi Direct 提速）",
-                summary = "解锁手表录音机 Wi-Fi Direct 高速传输，并去除 VoiceNote 强制更新弹窗",
+                title = "Watch recording enhancement (Wi-Fi Direct speed up)",
+                summary = "Unlock Wi-Fi Direct high-speed transmission of watch recorder and remove VoiceNote forced update pop-up window",
                 checked = config.voiceRecorderEnhanceEnabled,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_VOICE_RECORDER_ENHANCE_ENABLED,
@@ -69,8 +69,8 @@ fun CompanionToolsSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "自动导入小米录音机",
-                summary = "收到手表录音文件后自动导入小米录音机目录（蓝牙传输同样生效）",
+                title = "Automatically import Xiaomi audio recorder",
+                summary = "After receiving the watch recording file, it will be automatically imported into the Xiaomi recorder directory (Bluetooth transmission also works)",
                 checked = config.voiceRecorderMiImport,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_VOICE_RECORDER_MI_IMPORT,
@@ -84,8 +84,8 @@ fun CompanionToolsSection(
         // 3. Watch Camera Controller (Experimental)
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手表遥控小米相机（实验）",
-                summary = "解锁手表相机控制器 App，支持远程快门、定时拍摄、录像、变焦与实时缩略图回传",
+                title = "Watch remote control Xiaomi camera (experimental)",
+                summary = "Unlock the watch camera controller app and support remote shutter, timed shooting, video recording, zoom and real-time thumbnail return",
                 checked = config.cameraControllerEnabled,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_CAMERA_CONTROLLER_ENABLED,

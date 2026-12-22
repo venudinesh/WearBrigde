@@ -62,10 +62,10 @@ class WatchApkModelsTest {
             ),
         )
 
-        assertEquals("正常关闭", WatchApkFileNamePolicy.formatChannelCloseReason(0, 0))
-        assertEquals("手表蓝牙连接已断开", WatchApkFileNamePolicy.formatChannelCloseReason(1, 0))
+        assertEquals("Normal shutdown", WatchApkFileNamePolicy.formatChannelCloseReason(0, 0))
+        assertEquals("The watch Bluetooth connection has been disconnected", WatchApkFileNamePolicy.formatChannelCloseReason(1, 0))
         assertEquals(
-            "连接超时（请确认手表在线且在附近），错误码 13",
+            "Connection timed out (please make sure the watch is online and nearby), error code 13",
             WatchApkFileNamePolicy.formatChannelCloseReason(4, 13),
         )
     }

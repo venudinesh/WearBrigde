@@ -25,7 +25,7 @@ import top.yukonga.miuix.kmp.icon.extended.Settings
 
 /**
  * Environment readiness overview, Galaxy Watch + LSPosed framework utilities,
- * and DND / base permissions for System Segment 0 ("系统环境").
+ * and DND / base permissions for System Segment 0 ("System Environment").
  */
 @Composable
 fun EnvironmentToolsSection(
@@ -39,7 +39,7 @@ fun EnvironmentToolsSection(
     val report = state.environment.report
     val rootOk = state.isRootGranted
     val canRoot = state.canRunRoot
-    val rootHint = if (rootOk) null else "需要 Root 权限"
+    val rootHint = if (rootOk) null else "Root access required"
     val dndReady = report.dndOk
 
     val readinessAccent = when {
@@ -60,12 +60,12 @@ fun EnvironmentToolsSection(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PillarHeaderCard(
-            title = "运行环境与权限",
+            title = "Operating environment and permissions",
             subtitle = when {
-                !state.isChecked -> "正在检查系统权限、手表插件与模块状态…"
-                report.allOk -> "全部 ${report.totalCount} 项检查通过，全功能套件运行最佳"
-                report.requiredOk -> "核心功能已就绪，仍有 ${report.totalCount - report.readyCount} 项推荐优化"
-                else -> "有必需权限或模块未就绪，请进入权限向导排查"
+                !state.isChecked -> "Checking system permissions, watch plug-in and module status..."
+                report.allOk -> "All ${report.totalCount} checks passed, full-featured suite works best"
+                report.requiredOk -> "Core functionality is ready, ${report.totalCount - report.readyCount} recommended optimizations remain"
+                else -> "There are required permissions or the module is not ready. Please enter the permission wizard to troubleshoot."
             },
             icon = if (report.allOk) MiuixIcons.Ok else MiuixIcons.Settings,
             accentColor = readinessAccent,
@@ -81,14 +81,14 @@ fun EnvironmentToolsSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ActionChip(
-                        text = "权限向导",
+                        text = "Permissions Wizard",
                         prominent = !report.requiredOk,
                         accentColor = if (!report.requiredOk) colors.warning else colors.primary,
                         onClick = onOpenSetup,
                     )
                     if (rootOk && !report.allOk) {
                         ActionChip(
-                            text = "Root 一键修复",
+                            text = "Root one-click repair",
                             enabled = canRoot,
                             accentColor = colors.primary,
                             onClick = { onAction(AppUiAction.FixAllWithRoot) },
@@ -107,35 +107,35 @@ fun EnvironmentToolsSection(
 
         Column {
             SectionHeader(
-                title = "手表与框架工具",
-                subtitle = report.pluginVersion?.let { "当前手表插件版本 $it" }
-                    ?: "未检测到 Galaxy Wearable 手表插件",
+                title = "Watches and Frame Tools",
+                subtitle = report.pluginVersion?.let { "Current watch plugin version $it" }
+                    ?: "Galaxy Wearable watch plug-in not detected",
             )
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "检查手表固件更新",
-                    summary = rootHint ?: "直接唤起插件内置的手表固件检查页（Root）",
+                    title = "Check for watch firmware updates",
+                    summary = rootHint ?: "Directly invoke the watch firmware check page (Root) built into the plug-in",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.OpenWatchFirmwareUpdate) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "重启手表插件",
-                    summary = rootHint ?: "停止插件并打开 Galaxy Wearable 重新拉起，让 Hook 重新加载（Root）",
+                    title = "Restart watch plug-in",
+                    summary = rootHint ?: "Stop the plug-in and open Galaxy Wearable and pull it up again to let Hook reload (Root)",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.RestartPlugin) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "打开 Galaxy Wearable",
-                    summary = "查看手表连接状态或手动拉起插件",
+                    title = "Open Galaxy Wearable",
+                    summary = "Check the watch connection status or manually pull up the plug-in",
                     onClick = { onAction(AppUiAction.OpenWearable) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "打开 LSPosed 管理器",
-                    summary = rootHint ?: "查看模块激活状态、作用域与框架日志（Root）",
+                    title = "Open LSPosed Manager",
+                    summary = rootHint ?: "View module activation status, scope and framework logs (Root)",
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.OpenLsposedManager) },
                 )
@@ -144,10 +144,10 @@ fun EnvironmentToolsSection(
 
         Column {
             SectionHeader(
-                title = "勿扰与基础权限",
+                title = "Do Not Disturb and Basic Permissions",
                 badgeText = when {
-                    dndReady -> "已授予"
-                    state.isChecked -> "待授予"
+                    dndReady -> "granted"
+                    state.isChecked -> "To be awarded"
                     else -> null
                 },
                 badgeContentColor = if (dndReady) colors.primary else colors.warning,
@@ -156,19 +156,19 @@ fun EnvironmentToolsSection(
             Spacer(Modifier.height(4.dp))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "授予勿扰权限",
+                    title = "Grant Do Not Disturb permission",
                     summary = rootHint ?: if (report[CheckItem.DND_PLUGIN] == true && report[CheckItem.DND_APP] == true) {
-                        "本应用与手表插件均已授予（点按可重新授予）"
+                        "Both the app and the watch plug-in have been granted (click to re-grant)"
                     } else {
-                        "给本应用和手表插件授予勿扰权限（Root）"
+                        "Grant Do Not Disturb permission (Root) to this app and watch plug-in"
                     },
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.GrantDndAccess) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "系统勿扰权限设置",
-                    summary = "无 Root 时可在此手动授予本应用勿扰权限",
+                    title = "System do not disturb permission settings",
+                    summary = "If you don’t have Root, you can manually grant the Do Not Disturb permission to this app here.",
                     onClick = { onAction(AppUiAction.OpenDndSettings) },
                 )
             }

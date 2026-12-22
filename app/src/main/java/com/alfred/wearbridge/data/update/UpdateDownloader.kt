@@ -113,11 +113,11 @@ class UpdateDownloader(
     ): UpdateDownloadResult {
         val targetUrl = info.resolvedApkDownloadUrl.trim()
         if (targetUrl.isEmpty()) {
-            return UpdateDownloadResult.Failed("缺少安装包下载地址")
+            return UpdateDownloadResult.Failed("Missing installation package download address")
         }
 
         if (!updatesDir.exists() && !updatesDir.mkdirs()) {
-            return UpdateDownloadResult.Failed("无法创建更新缓存目录")
+            return UpdateDownloadResult.Failed("Unable to create update cache directory")
         }
 
         val targetFile = apkFileForTag(info.tag)
@@ -195,19 +195,19 @@ class UpdateDownloader(
             if (isCancelled()) return UpdateDownloadResult.Cancelled
 
             if (downloadedBytes <= 0L) {
-                return UpdateDownloadResult.Failed("下载内容为空")
+                return UpdateDownloadResult.Failed("Download content is empty")
             }
             if (contentLength > 0L && downloadedBytes != contentLength) {
                 return UpdateDownloadResult.Failed(
-                    "安装包下载不完整（已下载 ${formatByteSize(downloadedBytes)} / ${formatByteSize(contentLength)}）",
+                    "The installation package download is incomplete (${formatByteSize(downloadedBytes)}/${formatByteSize(contentLength)} downloaded)",
                 )
             }
             if (!hasZipHeader(partFile)) {
-                return UpdateDownloadResult.Failed("下载的文件不是有效的 APK 安装包")
+                return UpdateDownloadResult.Failed("The downloaded file is not a valid APK installation package")
             }
 
             if (targetFile.exists() && !targetFile.delete()) {
-                return UpdateDownloadResult.Failed("无法覆盖旧的更新安装包")
+                return UpdateDownloadResult.Failed("Unable to overwrite old update installation package")
             }
             if (!partFile.renameTo(targetFile)) {
                 partFile.copyTo(targetFile, overwrite = true)
@@ -221,7 +221,7 @@ class UpdateDownloader(
             return if (isCancelled() || Thread.currentThread().isInterrupted) {
                 UpdateDownloadResult.Cancelled
             } else {
-                UpdateDownloadResult.Failed("下载超时或连接中断")
+                UpdateDownloadResult.Failed("Download timeout or connection interruption")
             }
         } catch (t: Throwable) {
             if (isCancelled() || Thread.currentThread().isInterrupted) {
@@ -279,31 +279,31 @@ class UpdateDownloader(
                     val location = conn.getHeaderField("Location")?.trim().orEmpty()
                     conn.disconnect()
                     if (location.isEmpty()) {
-                        return RedirectOutcome.Failed("下载重定向缺少目标地址（HTTP $code）")
+                        return RedirectOutcome.Failed("Download redirect missing destination address (HTTP $code)")
                     }
                     if (hop == MAX_REDIRECTS) {
-                        return RedirectOutcome.Failed("下载重定向次数过多")
+                        return RedirectOutcome.Failed("Too many download redirects")
                     }
                     currentUrl = URL(URL(currentUrl), location).toString()
                 }
 
                 HttpURLConnection.HTTP_NOT_FOUND -> {
                     conn.disconnect()
-                    return RedirectOutcome.Failed("未找到该版本的 APK 安装包（HTTP 404）")
+                    return RedirectOutcome.Failed("APK installation package not found for this version (HTTP 404)")
                 }
 
                 HttpURLConnection.HTTP_FORBIDDEN, 429 -> {
                     conn.disconnect()
-                    return RedirectOutcome.Failed("下载受限或触发频率限制（HTTP $code）")
+                    return RedirectOutcome.Failed("Download limited or triggered frequency limit (HTTP $code)")
                 }
 
                 else -> {
                     conn.disconnect()
-                    return RedirectOutcome.Failed("服务器返回 HTTP $code")
+                    return RedirectOutcome.Failed("Server returned HTTP $code")
                 }
             }
         }
-        return RedirectOutcome.Failed("下载重定向次数过多")
+        return RedirectOutcome.Failed("Too many download redirects")
     }
 
     private fun pruneOtherApks(keepFileName: String) {

@@ -23,7 +23,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 private val SuppressWindowOptions = SyncConfig.SUPPRESS_WINDOW_CHOICES.map { ms ->
-    ChoiceOption(ms, if (ms <= 0L) "不过滤" else "${ms / 1000} 秒")
+    ChoiceOption(ms, if (ms <= 0L) "No filtering" else "${ms / 1000} seconds")
 }
 
 /** Phone → Watch reverse DND rules, echo suppression window, and plugin restart helper. */
@@ -41,16 +41,16 @@ fun PhoneToWatchCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "手机到手表",
-            badgeText = if (config.phoneDndToWatch) "已启用" else "已关闭",
+            title = "Phone to watch",
+            badgeText = if (config.phoneDndToWatch) "Enabled" else "Closed",
             badgeContentColor = if (config.phoneDndToWatch) colors.primary else colors.inkTertiary,
             badgeContainerColor = if (config.phoneDndToWatch) colors.primaryContainer else colors.well,
         )
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手机勿扰同步到手表",
-                summary = "手机开关勿扰时，手表自动跟随（并启用手表端「同步勿扰」）",
+                title = "Sync Do Not Disturb on your phone to your watch",
+                summary = "When the phone turns Do Not Disturb on and off, the watch automatically follows (and enables \"Sync Do Not Disturb\" on the watch)",
                 checked = config.phoneDndToWatch,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_PHONE_DND_TO_WATCH,
@@ -61,11 +61,11 @@ fun PhoneToWatchCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "回写回声过滤时长",
+                title = "Writeback echo filter duration",
                 summary = if (config.suppressWindowMs <= 0L) {
-                    "不忽略回写，可能把本模块引起的手机勿扰变化再次推回手表"
+                    "If you do not ignore the writeback, the Do Not Disturb changes caused by this module may be pushed back to the watch again."
                 } else {
-                    "本模块切换手机勿扰后，在该窗口期内忽略反向推回，避免回声循环"
+                    "After this module switches to Do Not Disturb, the reverse pushback is ignored during the window period to avoid echo loops."
                 },
                 options = SuppressWindowOptions,
                 selected = config.suppressWindowMs,
@@ -77,13 +77,13 @@ fun PhoneToWatchCard(
             )
             InlineCallout(
                 text = if (rootGranted) {
-                    "反向同步从关到开需重启手表插件以注册监听"
+                    "To switch reverse synchronization from off to on, you need to restart the watch plug-in to register for monitoring."
                 } else {
-                    "重启手表插件需要 Root 权限，或手动强行停止插件后打开 Galaxy Wearable"
+                    "Restarting the watch plug-in requires Root permissions, or manually force stopping the plug-in and then opening Galaxy Wearable"
                 },
                 tone = CalloutTone.WARNING,
                 icon = MiuixIcons.Refresh,
-                actionLabel = if (rootGranted) "重启插件" else null,
+                actionLabel = if (rootGranted) "Restart plugin" else null,
                 actionEnabled = canRunRoot,
                 onAction = { onAction(AppUiAction.RestartPlugin) },
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),

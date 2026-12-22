@@ -179,7 +179,7 @@ internal object WatchWifiSyncHook {
                         context = app,
                         success = false,
                         networkCount = 0,
-                        detail = "收到空的 Wi-Fi 同步数据，已忽略",
+                        detail = "Received empty Wi-Fi sync data; ignored",
                     )
                     return
                 }
@@ -195,7 +195,7 @@ internal object WatchWifiSyncHook {
                                 context = app,
                                 success = false,
                                 networkCount = networkCount,
-                                detail = "手表插件推送 Wi-Fi 配置失败：${t.javaClass.simpleName}",
+                                detail = "Watch plugin failed to push Wi-Fi config: ${t.javaClass.simpleName}",
                             )
                         } finally {
                             ignoreErrors { pendingResult.finish() }
@@ -235,7 +235,7 @@ internal object WatchWifiSyncHook {
                 context = app,
                 success = false,
                 networkCount = networkCount,
-                detail = "无法初始化手表插件 WifiConfigCompanion",
+                detail = "Unable to initialize watch plugin WifiConfigCompanion",
             )
             return
         }
@@ -257,7 +257,7 @@ internal object WatchWifiSyncHook {
             context = app,
             success = true,
             networkCount = networkCount,
-            detail = "手表插件已触发推送 $networkCount 个 Wi-Fi 配置到手表",
+            detail = "Watch plugin triggered push of $networkCount Wi-Fi configs to watch",
         )
     }
 

@@ -9,10 +9,10 @@ enum class WatchApkTransferMode(
     val preferWifiDirect: Boolean,
 ) {
     /** Try Samsung's Wi-Fi Direct file server first and fall back to Bluetooth Channel automatically. */
-    AUTO("智能（优先 Wi-Fi）", preferWifiDirect = true),
+    AUTO("Smart (Priority Wi-Fi)", preferWifiDirect = true),
 
     /** Stream directly over Wearable DataLayer Bluetooth `ChannelClient` without Wi-Fi Direct handshake. */
-    BLUETOOTH_ONLY("仅蓝牙通道", preferWifiDirect = false),
+    BLUETOOTH_ONLY("Bluetooth channel only", preferWifiDirect = false),
     ;
 
     companion object {
@@ -40,7 +40,7 @@ enum class WatchApkPushStage {
 enum class WatchApkTransport(val label: String) {
     UNKNOWN(""),
     WIFI_DIRECT("Wi-Fi Direct"),
-    BLUETOOTH("蓝牙通道"),
+    BLUETOOTH("Bluetooth channel"),
     ;
 
     companion object {
@@ -119,14 +119,14 @@ object WatchApkFileNamePolicy {
     /** Formats a GMS `ChannelClient` close reason into a user-readable Chinese failure suffix. */
     fun formatChannelCloseReason(closeReason: Int, errorCode: Int): String {
         val reason = when (closeReason) {
-            0 -> "正常关闭"
-            1 -> "手表蓝牙连接已断开"
-            2 -> "手表端已关闭通道"
-            3 -> "手机端已取消传输"
-            4 -> "连接超时（请确认手表在线且在附近）"
-            else -> "通道错误($closeReason)"
+            0 -> "Normal shutdown"
+            1 -> "The watch Bluetooth connection has been disconnected"
+            2 -> "The channel has been closed on the watch side"
+            3 -> "The transfer has been canceled on the mobile phone"
+            4 -> "Connection timed out (please make sure the watch is online and nearby)"
+            else -> "Channel error ($closeReason)"
         }
-        return if (errorCode != 0) "$reason，错误码 $errorCode" else reason
+        return if (errorCode != 0) "$reason, error code $errorCode" else reason
     }
 
     private fun cleanStem(input: String): String {

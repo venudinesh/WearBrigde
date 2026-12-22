@@ -5,6 +5,7 @@ import com.alfred.wearbridge.data.shell.ShellResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -20,6 +21,8 @@ class VoiceRecorderBridgeTest {
 
     @Test
     fun copiesRecordingDirectlyViaFileIoAndTriggersMediaScanner() {
+        // VoiceRecorderPathPolicy only accepts POSIX absolute paths; Windows temp roots are drive-letter paths.
+        assumeFalse(System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true))
         val watchRoot = tempFolder.newFolder("Recordings")
         val watchSubDir = File(watchRoot, "Sounds/Watch").apply { mkdirs() }
         val miDir = File(tempFolder.root, "MIUI/sound_recorder")

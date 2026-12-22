@@ -45,7 +45,7 @@ object SyncStatsAggregator {
             val isToday = offset == 0
             result.add(
                 DailySyncStat(
-                    label = if (isToday) "今天" else weekdayLabel(date.dayOfWeek),
+                    label = if (isToday) "Today" else weekdayLabel(date.dayOfWeek),
                     isToday = isToday,
                     watchToPhone = bucket?.watchToPhone ?: 0,
                     phoneToWatch = bucket?.phoneToWatch ?: 0,
@@ -106,16 +106,16 @@ object SyncStatsAggregator {
 
     /** Backward-compatible fallback for inferring direction on legacy log rows lacking `d`. */
     fun inferLegacyDirection(message: String): SyncDirection =
-        if (message.startsWith("手机勿扰")) SyncDirection.PHONE_TO_WATCH
+        if (message.startsWith("Phone DND")) SyncDirection.PHONE_TO_WATCH
         else SyncDirection.WATCH_TO_PHONE
 
     private fun weekdayLabel(dayOfWeek: DayOfWeek): String = when (dayOfWeek) {
-        DayOfWeek.MONDAY -> "周一"
-        DayOfWeek.TUESDAY -> "周二"
-        DayOfWeek.WEDNESDAY -> "周三"
-        DayOfWeek.THURSDAY -> "周四"
-        DayOfWeek.FRIDAY -> "周五"
-        DayOfWeek.SATURDAY -> "周六"
-        DayOfWeek.SUNDAY -> "周日"
+        DayOfWeek.MONDAY -> "Monday"
+        DayOfWeek.TUESDAY -> "Tuesday"
+        DayOfWeek.WEDNESDAY -> "Wednesday"
+        DayOfWeek.THURSDAY -> "Thursday"
+        DayOfWeek.FRIDAY -> "Friday"
+        DayOfWeek.SATURDAY -> "Saturday"
+        DayOfWeek.SUNDAY -> "Sunday"
     }
 }

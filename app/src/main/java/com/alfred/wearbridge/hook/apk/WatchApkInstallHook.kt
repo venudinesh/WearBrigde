@@ -182,7 +182,7 @@ internal object WatchApkInstallHook {
                         appName = appName,
                         packageName = packageName,
                         fileName = fileName,
-                        detail = "收到空的 APK 地址，无法推送",
+                        detail = "Received empty APK URI, cannot push",
                         pushId = pushId,
                     )
                     return
@@ -209,7 +209,7 @@ internal object WatchApkInstallHook {
                                 push = activePush.get(),
                                 success = false,
                                 transport = WatchApkTransport.UNKNOWN,
-                                detail = "手表插件推送 APK 失败：${t.javaClass.simpleName}: ${t.message.orEmpty()}",
+                                detail = "Watch plugin failed to push APK: ${t.javaClass.simpleName}: ${t.message.orEmpty()}",
                             )
                         } finally {
                             ignoreErrors { pendingResult.finish() }
@@ -260,7 +260,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.UNKNOWN,
-                detail = "当前手表插件不支持原生 APK 推送接口（未找到 WRCompanionServiceInterface）",
+                detail = "Current watch plugin does not support the native APK push interface (WRCompanionServiceInterface not found)",
             )
             return
         }
@@ -273,7 +273,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.UNKNOWN,
-                detail = "未检测到已连接的手表，请先确认 Galaxy Wearable 已连接手表",
+                detail = "No connected watch detected. Make sure Galaxy Wearable is connected to a watch.",
             )
             return
         }
@@ -286,7 +286,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.UNKNOWN,
-                detail = "手表插件伴侣服务尚未初始化，请先打开一次 Galaxy Wearable 后重试",
+                detail = "Watch plugin companion service is not initialized. Open Galaxy Wearable once and try again.",
             )
             return
         }
@@ -302,7 +302,7 @@ internal object WatchApkInstallHook {
                     push = push,
                     success = false,
                     transport = WatchApkTransport.UNKNOWN,
-                    detail = "手表插件无法读取安装包 URI，请重新选择 APK 文件",
+                    detail = "Watch plugin cannot read the APK URI. Select the APK file again.",
                 )
                 return
             }
@@ -315,7 +315,7 @@ internal object WatchApkInstallHook {
                 appName = appName,
                 packageName = packageName,
                 fileName = fileName,
-                detail = "正在推送「$label」（优先 Wi-Fi Direct，失败自动回退蓝牙）…",
+                detail = "Pushing \"$label\" (Wi-Fi Direct first, falling back to Bluetooth on failure)…",
                 pushId = push.pushId,
             )
             Reflect.callMethod(wrInterface, "sendAPKFileToWatch", uriString)
@@ -330,13 +330,13 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.BLUETOOTH,
-                detail = "复制安装包到手表插件目录失败，请重新选择 APK 文件",
+                detail = "Failed to copy APK into the watch plugin directory. Select the APK file again.",
             )
             return
         }
 
         updateTransportingCacheUri(cl, Uri.fromFile(stagedFile))
-        val reasonSuffix = if (preferWifiDirect) "（插件未授 Wi-Fi 权限，已自动改走蓝牙通道）" else "（蓝牙通道）"
+        val reasonSuffix = if (preferWifiDirect) " (plugin has no Wi-Fi permission, switched to Bluetooth automatically)" else " (Bluetooth channel)"
         HookLog.i("watch apk push starting via Bluetooth channel ($fileName, ${stagedFile.length()} bytes)")
         reportResult(
             context = app,
@@ -346,7 +346,7 @@ internal object WatchApkInstallHook {
             appName = appName,
             packageName = packageName,
             fileName = fileName,
-            detail = "正在推送「$label」$reasonSuffix…",
+            detail = "Pushing \"$label\"$reasonSuffix…",
             pushId = push.pushId,
         )
         Reflect.callMethod(messenger, "sendApplicationPackageViaBT", VAL_APPLICATION_PACKAGE, fileName)
@@ -363,7 +363,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = true,
                 transport = WatchApkTransport.WIFI_DIRECT,
-                detail = "「$label」已通过 Wi-Fi Direct 推送至手表，请在手表屏幕点击「安装」确认",
+                detail = "\"$label\" pushed to watch via Wi-Fi Direct. Tap \"Install\" on the watch screen to confirm.",
             )
         } else {
             HookLog.i("watch apk Wi-Fi Direct transfer failed, waiting for BT fallback: ${push.fileName}")
@@ -384,7 +384,7 @@ internal object WatchApkInstallHook {
             appName = push.appName,
             packageName = push.packageName,
             fileName = push.fileName,
-            detail = "正在通过蓝牙通道传输「$label」到手表…",
+            detail = "Transferring \"$label\" to watch over Bluetooth…",
             pushId = push.pushId,
         )
     }
@@ -404,7 +404,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = true,
                 transport = WatchApkTransport.BLUETOOTH,
-                detail = "「$label」已通过蓝牙推送至手表，请在手表屏幕点击「安装」确认",
+                detail = "\"$label\" pushed to watch via Bluetooth. Tap \"Install\" on the watch screen to confirm.",
             )
         } else if (closeReason != 4) {
             // Reason 4 (CONNECTION_TIMEOUT) may be retried inside WatchFaceChannelSender.onChannelClosed.
@@ -414,7 +414,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.BLUETOOTH,
-                detail = "蓝牙推送「$label」失败：$reasonText",
+                detail = "Bluetooth push failed for \"$label\": $reasonText",
             )
         }
     }
@@ -441,7 +441,7 @@ internal object WatchApkInstallHook {
                     appName = push.appName,
                     packageName = push.packageName,
                     fileName = push.fileName,
-                    detail = "蓝牙通道超时，手表插件正在自动重试（$retryCount/$maxRetry）…",
+                    detail = "Bluetooth channel timed out; watch plugin is retrying automatically ($retryCount/$maxRetry)…",
                     pushId = push.pushId,
                 )
                 return
@@ -454,7 +454,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = true,
                 transport = WatchApkTransport.BLUETOOTH,
-                detail = "「$label」已通过蓝牙推送至手表，请在手表屏幕点击「安装」确认",
+                detail = "\"$label\" pushed to watch via Bluetooth. Tap \"Install\" on the watch screen to confirm.",
             )
         } else {
             val reasonText = WatchApkFileNamePolicy.formatChannelCloseReason(closeReason, errorCode)
@@ -463,7 +463,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.BLUETOOTH,
-                detail = "蓝牙推送「$label」失败：$reasonText",
+                detail = "Bluetooth push failed for \"$label\": $reasonText",
             )
         }
     }

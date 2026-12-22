@@ -87,13 +87,13 @@ fun EventTimelineCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "联动事件日志",
+                text = "Linkage event log",
                 style = type.cardTitle,
                 color = colors.inkPrimary,
             )
             if (events.isNotEmpty()) {
                 ActionChip(
-                    text = "清空",
+                    text = "Clear",
                     icon = MiuixIcons.Delete,
                     accentColor = colors.inkSecondary,
                     onClick = { showClearConfirm = true },
@@ -151,22 +151,22 @@ fun EventTimelineCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = if (events.isEmpty()) "暂无同步事件" else "该方向下暂无记录",
+                    text = if (events.isEmpty()) "No synchronization events yet" else "There is currently no record in this direction",
                     style = type.cardTitle,
                     color = colors.inkPrimary,
                 )
                 Text(
                     text = if (reportEventsEnabled) {
-                        "手表睡眠、勿扰切换或闹钟同步触发后，记录会实时出现在这里。"
+                        "After the watch goes to sleep, switches to Do Not Disturb, or alarm clock synchronization is triggered, the records will appear here in real time."
                     } else {
-                        "当前已关闭「记录联动事件」，开启后可在此追踪每次联动。"
+                        "\"Record linkage events\" is currently turned off. Once turned on, you can track each linkage here."
                     },
                     style = type.cardSummary,
                     color = colors.inkSecondary,
                 )
                 if (!reportEventsEnabled) {
                     ActionChip(
-                        text = "开启事件记录",
+                        text = "Turn on event logging",
                         prominent = true,
                         onClick = onEnableEventReporting,
                     )
@@ -198,7 +198,7 @@ fun EventTimelineCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "查看全部 ${filtered.size} 条记录",
+                        text = "View all ${filtered.size} records",
                         style = type.label,
                         color = colors.primary,
                     )
@@ -209,7 +209,7 @@ fun EventTimelineCard(
 
     WindowBottomSheet(
         show = showAllSheet,
-        title = "全部同步事件（${filtered.size}）",
+        title = "All sync events (${filtered.size})",
         onDismissRequest = { showAllSheet = false },
     ) {
         LazyColumn(
@@ -233,9 +233,9 @@ fun EventTimelineCard(
 
     ConfirmDialog(
         show = showClearConfirm,
-        title = "清空同步记录？",
-        summary = "将清除事件日志与近期同步统计，不影响任何功能开关。",
-        confirmText = "清空",
+        title = "Clear synchronization records?",
+        summary = "The event log and recent synchronization statistics will be cleared without affecting any function switches.",
+        confirmText = "Clear",
         onConfirm = {
             showClearConfirm = false
             onClearEvents()

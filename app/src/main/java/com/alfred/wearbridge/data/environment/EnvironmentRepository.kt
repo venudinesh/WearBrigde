@@ -14,13 +14,13 @@ enum class CheckItem(
     val required: Boolean,
     val needsRoot: Boolean = false,
 ) {
-    ROOT("Root 权限", "用于授予权限、加入电池白名单、打开手表固件更新", true),
-    MODULE("LSPosed 模块", "在 LSPosed 中启用本模块并勾选手表插件作用域，然后重启手机", true),
-    PLUGIN("Galaxy Wearable 手表插件", "需要安装 Galaxy Wearable 并连接过手表", true),
-    DND_PLUGIN("手表插件 · 勿扰权限", "主链路：插件进程内直接切换勿扰，不受后台冻结影响", false, needsRoot = true),
-    DND_APP("本应用 · 勿扰权限", "备用链路：插件没有权限时由本应用切换勿扰", false),
-    BATTERY_PLUGIN("手表插件 · 电池白名单", "防止 HyperOS/MIUI 冻结插件导致同步延迟", false, needsRoot = true),
-    BATTERY_APP("本应用 · 电池优化白名单", "让备用链路和事件记录及时送达", false),
+    ROOT("Root permissions", "Used to grant permissions, add battery whitelist, open watch firmware updates", true),
+    MODULE("LSPosed module", "Enable this module in LSPosed and check the watch plug-in scope, then restart the phone", true),
+    PLUGIN("Galaxy Wearable watch plug-in", "Requires Galaxy Wearable installed and connected watch", true),
+    DND_PLUGIN("Watch plug-in · Do not disturb permission", "Main link: Switch directly within the plug-in process without disturbing it, and will not be affected by background freezing", false, needsRoot = true),
+    DND_APP("This app · Do not disturb permission", "Backup link: When the plug-in does not have permission, this application will switch to Do Not Disturb.", false),
+    BATTERY_PLUGIN("Watch plug-in · Battery whitelist", "Prevent HyperOS/MIUI frozen plug-ins from causing sync delays", false, needsRoot = true),
+    BATTERY_APP("This application · Battery optimization whitelist", "Get backup links and event records delivered in a timely manner", false),
 }
 
 /** Snapshot of all 7 environment readiness checks plus detected runtime metadata. */

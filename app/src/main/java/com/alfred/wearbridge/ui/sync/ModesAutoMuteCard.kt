@@ -34,23 +34,23 @@ fun ModesAutoMuteCard(
     val enabledCount = listOf(config.theaterModeSync, config.wearingAutoMutePhone).count { it }
 
     val theaterSummary = buildString {
-        append("手表开启影院模式时同步静音手机，关闭后按勿扰规则自动恢复")
+        append("When the watch is in theater mode, it will synchronize and mute the phone, and when it is turned off, it will automatically resume according to the Do Not Disturb rule.")
         if (telemetry.theaterModeEnabled == true) {
-            append("（当前手表影院模式已开启）")
+            append("(The watch theater mode is currently on)")
         }
     }
     val wearingSummary = buildString {
-        append("佩戴手表且手机熄屏时自动静音手机通知音，亮屏或摘表后立即恢复原音量")
+        append("Automatically mute the phone notification sound when the watch is worn and the screen is off, and the original volume will be restored immediately after the screen is turned on or the watch is taken off.")
         when (telemetry.isWearing) {
-            true -> append("（当前：已佩戴）")
-            false -> append("（当前：未佩戴）")
+            true -> append("(currently: worn)")
+            false -> append("(currently: not worn)")
             null -> Unit
         }
     }
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "影院模式与戴表静音",
+            title = "Cinema mode and wearing a watch to mute",
             badgeText = "$enabledCount/2",
             badgeContentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
             badgeContainerColor = if (enabledCount > 0) colors.primaryContainer else colors.well,
@@ -58,7 +58,7 @@ fun ModesAutoMuteCard(
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "影院模式联动",
+                title = "Cinema mode linkage",
                 summary = theaterSummary,
                 checked = config.theaterModeSync,
                 hookCompat = hookCompat,
@@ -70,7 +70,7 @@ fun ModesAutoMuteCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "戴表熄屏自动静音手机",
+                title = "Wear a watch to turn off the screen and automatically mute your phone",
                 summary = wearingSummary,
                 checked = config.wearingAutoMutePhone,
                 hookCompat = hookCompat,

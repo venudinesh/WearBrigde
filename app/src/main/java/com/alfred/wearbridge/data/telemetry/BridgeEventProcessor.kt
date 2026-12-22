@@ -133,7 +133,7 @@ class BridgeEventProcessor(
                 if (validated.payload.tripped && configRepository.currentSyncConfig().reportEvents) {
                     val pkgLabel = TargetPackageLabels.displayName(validated.packageName)
                     eventLogStore.add(
-                        message = "$pkgLabel Hook 单元 ${validated.payload.unitId} 运行异常已自动熔断（${validated.payload.errorClass.substringAfterLast('.')}）",
+                        message = "$pkgLabel Hook unit ${validated.payload.unitId} has run abnormally and has been automatically blown (${validated.payload.errorClass.substringAfterLast('.')})",
                         direction = SyncDirection.SYSTEM,
                         time = validated.timestampMs,
                     )
@@ -172,10 +172,10 @@ class BridgeEventProcessor(
         syncStatusStore.updateFallback(sleeping, result)
 
         val message = when (result) {
-            DndApplyResult.TURNED_ON -> "备用链路：已开启手机勿扰（${config.dndLevel.label}）"
-            DndApplyResult.TURNED_OFF -> "备用链路：已关闭手机勿扰"
-            DndApplyResult.UNCHANGED -> "备用链路：勿扰状态无需改变"
-            DndApplyResult.NO_ACCESS -> "备用链路：本应用没有勿扰权限，无法切换"
+            DndApplyResult.TURNED_ON -> "Backup link: Do not disturb on mobile phone (${config.dndLevel.label})"
+            DndApplyResult.TURNED_OFF -> "Backup link: Do Not Disturb Cell Phone is turned off"
+            DndApplyResult.UNCHANGED -> "Alternate link: Do not disturb status does not need to be changed"
+            DndApplyResult.NO_ACCESS -> "Alternate link: This application does not have Do Not Disturb permission and cannot be switched."
         }
         if (config.reportEvents) {
             eventLogStore.add(
@@ -292,7 +292,7 @@ class BridgeEventProcessor(
         if (transition.triggerDisconnectAlert) {
             if (config.reportEvents) {
                 eventLogStore.add(
-                    message = "手表连接已断开，已发送断连提醒",
+                    message = "The watch connection has been disconnected and a disconnection reminder has been sent.",
                     direction = SyncDirection.WATCH_TO_PHONE,
                     time = time,
                 )
@@ -308,7 +308,7 @@ class BridgeEventProcessor(
             WatchConnectionType.BLUETOOTH, WatchConnectionType.CLOUD -> {
                 if (config.reportEvents) {
                     eventLogStore.add(
-                        message = "手表已重新连接（${conn.label}）",
+                        message = "Watch reconnected (${conn.label})",
                         direction = SyncDirection.SYSTEM,
                         time = time,
                     )
@@ -347,7 +347,7 @@ class BridgeEventProcessor(
 
         if (transition.triggerDisconnectAlert && config.reportEvents) {
             eventLogStore.add(
-                message = "收到手表断连告警，已提醒手机",
+                message = "Received watch disconnection alarm and alerted mobile phone",
                 direction = SyncDirection.WATCH_TO_PHONE,
                 time = time,
             )
@@ -411,13 +411,13 @@ class BridgeEventProcessor(
         if (config.theaterModeSync && config.reportEvents) {
             val message = when (result) {
                 DndApplyResult.TURNED_ON ->
-                    "手表开启影院模式，已开启手机勿扰（${config.dndLevel.label}）"
+                    "The watch is in theater mode and Do Not Disturb on mobile phone is turned on (${config.dndLevel.label})"
                 DndApplyResult.TURNED_OFF ->
-                    "手表关闭影院模式，已恢复手机勿扰"
+                    "The watch has turned off theater mode and has restored Do Not Disturb on Phone"
                 DndApplyResult.NO_ACCESS ->
-                    "手表${if (enabled) "开启" else "关闭"}影院模式，应用无勿扰权限，无法切换"
+                    "Watch ${if (enabled) "turn on" else "Close"} theater mode, the application does not have Do Not Disturb permission and cannot be switched"
                 DndApplyResult.UNCHANGED ->
-                    "手表${if (enabled) "开启" else "关闭"}影院模式（勿扰状态保持不变）"
+                    "Watch ${if (enabled) "turn on" else "Close"} theater mode (do not disturb status remains unchanged)"
             }
             eventLogStore.add(
                 message = message,
@@ -515,9 +515,9 @@ class BridgeEventProcessor(
         cameraBridgeController?.handleCameraCommand(command, value, pluginPackage)
         if (config.reportEvents) {
             val detail = if (value.isBlank()) {
-                "手表相机指令：$command"
+                "Watch camera command: $command"
             } else {
-                "手表相机指令：$command ($value)"
+                "Watch camera command: $command ($value)"
             }
             eventLogStore.add(
                 message = detail,
@@ -540,9 +540,9 @@ class BridgeEventProcessor(
             importToMi = config.voiceRecorderMiImport,
         )
         if (config.reportEvents) {
-            val suffix = if (config.voiceRecorderMiImport) "，已触发导入小米录音机" else ""
+            val suffix = if (config.voiceRecorderMiImport) ", has triggered the import of Xiaomi recorder" else ""
             eventLogStore.add(
-                message = "收到手表录音：$fileName$suffix",
+                message = "Received watch recording: $fileName$suffix",
                 direction = SyncDirection.WATCH_TO_PHONE,
             )
         }
@@ -555,8 +555,8 @@ class BridgeEventProcessor(
     ) {
         if (!reportEvents) return
         val message = when (result) {
-            WearingMuteResult.MUTED -> "佩戴手表且手机熄屏，已自动静音手机通知音"
-            WearingMuteResult.RESTORED -> "已自动恢复手机通知音量"
+            WearingMuteResult.MUTED -> "Wearing the watch and turning off the screen of the phone will automatically mute the notification sound on the phone."
+            WearingMuteResult.RESTORED -> "Phone notification volume has been automatically restored"
             WearingMuteResult.UNCHANGED, WearingMuteResult.FAILED -> return
         }
         eventLogStore.add(

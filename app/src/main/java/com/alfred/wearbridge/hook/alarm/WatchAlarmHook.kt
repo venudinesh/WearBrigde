@@ -259,7 +259,7 @@ internal object WatchAlarmHook {
                                 BridgeEmitter.sendStatus(
                                     appContext,
                                     StatusKind.ALARM_WATCH_TO_PHONE,
-                                    "手表已关闭手机响铃闹钟",
+                                    "Watch dismissed the ringing phone alarm",
                                 )
                             }
                         }
@@ -279,7 +279,7 @@ internal object WatchAlarmHook {
                                 BridgeEmitter.sendStatus(
                                     appContext,
                                     StatusKind.ALARM_WATCH_TO_PHONE,
-                                    "手表已将手机闹钟贪睡",
+                                    "Watch snoozed the phone alarm",
                                 )
                             }
                         }
@@ -310,13 +310,13 @@ internal object WatchAlarmHook {
                         val ok = callDeskClock(appContext, AlarmBridgeContract.METHOD_UPDATE, extras = extras)
                             ?.getBoolean(AlarmBridgeContract.EXTRA_OK, false) == true
                         val timeText = AlarmProtocolMapper.formatTime(update.hour, update.minutes)
-                        val stateText = if (update.enabled) "开启" else "关闭"
+                        val stateText = if (update.enabled) "enabled" else "disabled"
                         HookLog.i("watch updated alarm id=${update.alarmId} $timeText enabled=${update.enabled} ok=$ok")
                         if (ok) {
                             BridgeEmitter.sendStatus(
                                 appContext,
                                 StatusKind.ALARM_WATCH_TO_PHONE,
-                                "手表已更新手机闹钟 $timeText（$stateText）",
+                                "Watch updated phone alarm $timeText ($stateText)",
                             )
                         }
                     }
@@ -344,7 +344,7 @@ internal object WatchAlarmHook {
                             BridgeEmitter.sendStatus(
                                 appContext,
                                 StatusKind.ALARM_WATCH_TO_PHONE,
-                                "手表已删除手机闹钟 #$alarmId",
+                                "Watch deleted phone alarm #$alarmId",
                             )
                         }
                     }
@@ -437,11 +437,11 @@ internal object WatchAlarmHook {
             if (now - lastListReportAt > LIST_REPORT_THROTTLE_MS) {
                 lastListReportAt = now
                 val count = pushed?.size ?: latestSnapshot.get()?.size
-                val countText = if (count != null) "（共 $count 个）" else ""
+                val countText = if (count != null) " ($count total)" else ""
                 BridgeEmitter.sendStatus(
                     context,
                     StatusKind.ALARM_PHONE_TO_WATCH,
-                    "手机闹钟变化，已同步到手表$countText",
+                    "Phone alarms changed, synced to watch$countText",
                 )
             }
         }
@@ -484,7 +484,7 @@ internal object WatchAlarmHook {
             BridgeEmitter.sendStatus(
                 context,
                 StatusKind.ALARM_PHONE_TO_WATCH,
-                "手机闹钟响铃（$timeText），已推送到手表",
+                "Phone alarm ringing ($timeText), pushed to watch",
             )
         }
     }
@@ -519,7 +519,7 @@ internal object WatchAlarmHook {
             BridgeEmitter.sendStatus(
                 context,
                 StatusKind.ALARM_PHONE_TO_WATCH,
-                "手机闹钟已停止，已通知手表结束提醒",
+                "Phone alarm stopped, watch notified to end alert",
             )
         }
     }
@@ -535,12 +535,12 @@ internal object WatchAlarmHook {
             Reflect.callMethod(dataLayer, "addClockPackageInfo", context)
             Reflect.callMethod(dataLayer, "initAlarmData", context)
             val count = latestSnapshot.get()?.size
-            val suffix = if (count != null) "（共 $count 个）" else ""
+            val suffix = if (count != null) " ($count total)" else ""
             HookLog.i("manual full alarm sync completed$suffix")
             BridgeEmitter.sendStatus(
                 context,
                 StatusKind.ALARM_PHONE_TO_WATCH,
-                "已手动全量同步手机闹钟到手表$suffix",
+                "Manually synced all phone alarms to watch$suffix",
             )
         }
     }

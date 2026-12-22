@@ -38,8 +38,8 @@ fun ClockCalendarCard(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = "倒计时、世界时钟与日历",
-            subtitle = "扩展时钟双向同步与手表日历本土化增强",
+            title = "Countdown, World Clock and Calendar",
+            subtitle = "Extended two-way clock synchronization and enhanced watch calendar localization",
             badgeText = "$enabledCount/3",
             badgeContentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
             badgeContainerColor = if (enabledCount > 0) colors.primaryContainer else colors.well,
@@ -47,8 +47,8 @@ fun ClockCalendarCard(
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "倒计时双向同步",
-                summary = "小米时钟启动倒计时即同步实时倒计时卡片到手表（支持手表暂停/继续/取消），到点时自动切换手表原生全屏响铃与关闭/重计",
+                title = "Countdown two-way sync",
+                summary = "Xiaomi clock starts the countdown and synchronizes the real-time countdown card to the watch (supports watch pause/resume/cancel), and automatically switches the watch's native full-screen ring and close/recount when the time is up.",
                 checked = config.timerSyncEnabled,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_TIMER_SYNC_ENABLED,
@@ -59,8 +59,8 @@ fun ClockCalendarCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "世界时钟同步",
-                summary = "将小米时钟中的世界时钟城市列表自动同步到手表「世界时钟」",
+                title = "World clock synchronization",
+                summary = "Automatically synchronize the world clock city list in Xiaomi Clock to the watch \"World Clock\"",
                 checked = config.worldClockSyncEnabled,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_WORLD_CLOCK_SYNC_ENABLED,
@@ -71,8 +71,8 @@ fun ClockCalendarCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "日历增强（中国节假日 & 提醒消除）",
-                summary = "解锁手表日历中国节假日显示、增量同步与跨端提醒消除",
+                title = "Calendar enhancement (Chinese holidays & reminder removal)",
+                summary = "Unlock watch calendar Chinese holiday display, incremental synchronization and cross-end reminder elimination",
                 checked = config.calendarEnhanceEnabled,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_CALENDAR_ENHANCE_ENABLED,

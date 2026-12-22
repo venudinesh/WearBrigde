@@ -32,12 +32,12 @@ fun SyncExtrasCard(
     val type = WearBridgeTheme.typography
 
     Column(modifier = modifier) {
-        SectionHeader(title = "联动记录与提示")
+        SectionHeader(title = "Linkage records and prompts")
         Spacer(Modifier.height(4.dp))
         SurfaceCard {
             BridgeSwitchRow(
-                title = "记录联动事件",
-                summary = "在概览页日志与趋势图中追踪每次状态联动",
+                title = "Record linkage events",
+                summary = "Track each status linkage in the log and trend graph on the overview page",
                 checked = config.reportEvents,
                 onCheckedChange = { checked ->
                     onAction(AppUiAction.UpdateConfig { it.copy(reportEvents = checked) })
@@ -45,8 +45,8 @@ fun SyncExtrasCard(
             )
             CardDivider()
             BridgeSwitchRow(
-                title = "切换勿扰时弹出提示",
-                summary = "后台自动切换勿扰时在手机屏幕弹出 Toast",
+                title = "Prompt pops up when switching to Do Not Disturb",
+                summary = "Toast pops up on the phone screen when automatically switching to Do Not Disturb in the background",
                 checked = config.syncToast,
                 onCheckedChange = { checked ->
                     onAction(AppUiAction.UpdateConfig { it.copy(syncToast = checked) })
@@ -57,8 +57,8 @@ fun SyncExtrasCard(
         Spacer(Modifier.height(14.dp))
 
         SectionHeader(
-            title = "快捷联调测试",
-            subtitle = "走本应用备用链路验证手机勿扰切换，不会影响手表状态",
+            title = "Quick joint debugging test",
+            subtitle = "Use this app's backup link to verify the Do Not Disturb switch, which will not affect the status of your watch.",
         )
         Spacer(Modifier.height(4.dp))
         SurfaceCard(contentPadding = PaddingValues(14.dp)) {
@@ -67,13 +67,13 @@ fun SyncExtrasCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 TextButton(
-                    text = "模拟进入睡眠",
+                    text = "Simulate going to sleep",
                     onClick = { onAction(AppUiAction.SimulateWatchSleep(true)) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
                 TextButton(
-                    text = "模拟退出睡眠",
+                    text = "Simulate exiting sleep",
                     onClick = { onAction(AppUiAction.SimulateWatchSleep(false)) },
                     modifier = Modifier.weight(1f),
                 )
@@ -81,7 +81,7 @@ fun SyncExtrasCard(
             if (!config.syncEnabled) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "当前勿扰联动总开关已暂停，模拟睡眠事件将被忽略。",
+                    text = "The Do Not Disturb linkage master switch is currently suspended, and simulated sleep events will be ignored.",
                     style = type.caption,
                     color = colors.warning,
                 )

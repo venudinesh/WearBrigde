@@ -159,7 +159,7 @@ object WearBridgeHookCatalog {
         val features = listOf(
             FeatureSpec(
                 featureId = FEATURE_WEARABLE_DEVICE_UNLOCK,
-                displayName = "三星智能穿戴设备解锁",
+                displayName = "Samsung smart wearable device unlocking",
                 configSwitchKey = SyncConfig.KEY_WEARABLE_DEVICE_UNLOCK,
                 requirements = listOf(
                     FeatureUnitRequirement.PackageFamilyAnyInstalled(
@@ -174,7 +174,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_CAMERA_CONTROLLER,
-                displayName = "手表遥控小米相机",
+                displayName = "Watch remote control Xiaomi camera",
                 configSwitchKey = SyncConfig.KEY_CAMERA_CONTROLLER_ENABLED,
                 requirements = listOf(
                     FeatureUnitRequirement.PackageFamilyAnyInstalled(
@@ -185,7 +185,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SHEALTH_REGION_UNLOCK,
-                displayName = "三星健康地区解锁",
+                displayName = "Samsung Health region unlock",
                 configSwitchKey = SyncConfig.KEY_SHEALTH_REGION_UNLOCK,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SHEALTH_CHINA_ACCOUNT, PackageNames.SHEALTH),
@@ -194,7 +194,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SHEALTH_ADVANCED_UNLOCK,
-                displayName = "三星健康进阶解锁",
+                displayName = "Samsung Health Advanced Unlock",
                 configSwitchKey = SyncConfig.KEY_UNLOCK_SHEALTH_ADVANCED,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SHEALTH_FLAVOR_UTIL, PackageNames.SHEALTH),
@@ -205,7 +205,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SHM_REGION_UNLOCK,
-                displayName = "三星健康监测器地区解锁",
+                displayName = "Samsung Health Monitor region unlock",
                 configSwitchKey = SyncConfig.KEY_SHM_REGION_UNLOCK,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SHM_CORE, PackageNames.SHM),
@@ -214,7 +214,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SHM_AGE_GATE_UNLOCK,
-                displayName = "SHM 年龄限制解除",
+                displayName = "SHM age limit lifted",
                 configSwitchKey = SyncConfig.KEY_UNLOCK_SHM_AGE_GATE,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SHM_AGE_GATE, PackageNames.SHM),
@@ -222,7 +222,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SPAY_UPDATE_BYPASS,
-                displayName = "去除智能卡更新检测",
+                displayName = "Remove smart card update detection",
                 configSwitchKey = SyncConfig.KEY_SPAY_UPDATE_CHECK_DISABLED,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SPAY_UPDATE_BYPASS, PackageNames.SPAY_GEAR),
@@ -230,7 +230,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_SPAY_ACCOUNT_FIX,
-                displayName = "修复智能卡账号登录与令牌刷新",
+                displayName = "Fix smart card account login and token refresh",
                 configSwitchKey = SyncConfig.KEY_SPAY_SKIP_ACCOUNT_CHECK,
                 requirements = listOf(
                     FeatureUnitRequirement.RequiredOnPackage(UNIT_SPAY_ACCOUNT_FIX, PackageNames.SPAY_GEAR),
