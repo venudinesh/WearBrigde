@@ -135,16 +135,17 @@ data class HookCompatUiState(
 /** Human-readable labels for all scoped target packages in WearBridge. */
 object TargetPackageLabels {
     fun displayName(packageName: String): String = when (packageName) {
-        PackageNames.PLUGIN -> "Galaxy Watch plug-in (Watch8+)"
-        PackageNames.PLUGIN_WATCH7 -> "Galaxy Watch7 plug-in"
-        PackageNames.PLUGIN_WATCH6 -> "Galaxy Watch6 plug-in"
-        PackageNames.WATER_PLUGIN -> "Galaxy Watch plug-in (Watch4-5/FE)"
-        PackageNames.SPAY_GEAR -> "Samsung Smart Card (Gear)"
-        PackageNames.SHM -> "Samsung Health Monitor"
-        PackageNames.SHEALTH -> "Samsung Health"
-        PackageNames.MI_HEALTH -> "Xiaomi Sports Health"
-        PackageNames.DESKCLOCK -> "System clock (Xiaomi clock)"
-        PackageNames.BLUETOOTH -> "System Bluetooth"
+        PackageNames.PLUGIN -> "Galaxy Watch 插件 (Watch8+)"
+        PackageNames.PLUGIN_WATCH7 -> "Galaxy Watch7 插件"
+        PackageNames.PLUGIN_WATCH6 -> "Galaxy Watch6 插件"
+        PackageNames.HEART_PLUGIN -> "Galaxy Watch5 插件"
+        PackageNames.WATER_PLUGIN -> "Galaxy Watch 插件 (Watch4/FE)"
+        PackageNames.SPAY_GEAR -> "三星智能卡 (Gear)"
+        PackageNames.SHM -> "三星健康监测器"
+        PackageNames.SHEALTH -> "三星健康"
+        PackageNames.MI_HEALTH -> "小米运动健康"
+        PackageNames.DESKCLOCK -> "系统时钟 (小米时钟)"
+        PackageNames.BLUETOOTH -> "系统蓝牙"
         else -> packageName
     }
 }

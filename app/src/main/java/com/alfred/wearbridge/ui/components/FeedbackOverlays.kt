@@ -431,9 +431,15 @@ private val ScopeEntries = listOf(
         true,
     ),
     ScopeEntry(
-        "Galaxy Watch plug-in (Watch4~5/FE)",
+        "Galaxy Watch5 插件",
+        PackageNames.HEART_PLUGIN,
+        "Watch5/5 Pro 全套双向同步、电量遥测、Wi-Fi 同步、相机/录音桥接与穿戴解锁",
+        true,
+    ),
+    ScopeEntry(
+        "Galaxy Watch 插件 (Watch4/FE)",
         PackageNames.WATER_PLUGIN,
-        "Watch4/5/FE (and some older versions of Watch6) have a full set of two-way synchronization, battery telemetry, Wi-Fi synchronization, camera/recording bridging and wearable unlocking",
+        "Watch4/FE（及部分旧版 Watch）全套双向同步、电量遥测、Wi-Fi 同步、相机/录音桥接与穿戴解锁",
         true,
     ),
     ScopeEntry(

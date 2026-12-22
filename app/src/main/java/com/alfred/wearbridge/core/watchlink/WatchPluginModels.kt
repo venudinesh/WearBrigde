@@ -61,6 +61,11 @@ enum class WatchPluginCommand(
         title = "Runtime locale masquerading",
         description = "Only replace the ro.csc sales code and country code in place in the memory, do not change EFS, and automatically restore after restarting",
     ),
+    POWER_OPTIMIZE(
+        wire = "POWER_OPTIMIZE",
+        title = "省电与后台压制",
+        description = "耗电体检、Deep Doze 与冻结器调优、单包与批量后台压制及分级精简",
+    ),
     ;
 
     companion object {
