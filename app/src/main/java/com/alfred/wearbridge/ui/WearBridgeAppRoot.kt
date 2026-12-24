@@ -70,26 +70,26 @@ private enum class MainTab(
     val selectedIcon: ImageVector = icon,
 ) {
     DASHBOARD(
-        label = "总览",
+        label = "Overview",
         title = "WearBridge",
         icon = WearBridgeIcons.WatchCockpit,
         selectedIcon = WearBridgeIcons.WatchCockpitFilled,
     ),
     LINK(
-        label = "联动",
-        title = "设备联动",
+        label = "Linkage",
+        title = "Device linkage",
         icon = WearBridgeIcons.SyncBidirectional,
         selectedIcon = WearBridgeIcons.SyncBidirectionalFilled,
     ),
     ECOLOGY(
-        label = "生态",
-        title = "生态与健康",
+        label = "ecology",
+        title = "Ecology and health",
         icon = WearBridgeIcons.EcosystemHub,
         selectedIcon = WearBridgeIcons.EcosystemHubFilled,
     ),
     SYSTEM(
-        label = "系统",
-        title = "系统与守护",
+        label = "system",
+        title = "System and Guardian",
         icon = MiuixIcons.Settings,
         selectedIcon = MiuixIcons.Settings,
     ),
@@ -376,7 +376,7 @@ private fun MainShell(
                             Box {
                                 Icon(
                                     imageVector = WearBridgeIcons.ShieldCheck,
-                                    contentDescription = "环境检查",
+                                    contentDescription = "environmental inspection",
                                     modifier = Modifier.size(21.dp),
                                     tint = shieldTint,
                                 )

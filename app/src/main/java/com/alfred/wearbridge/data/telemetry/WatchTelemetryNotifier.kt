@@ -140,7 +140,7 @@ class WatchTelemetryNotifier(
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_CHARGING,
-                    "手表充电进度",
+                    "Watch charging progress",
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
                     description = "Displays Galaxy Watch real-time charging power and estimated remaining time"

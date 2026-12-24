@@ -184,18 +184,18 @@ data class VersionRangeSpec(
     fun displaySummary(): String {
         val parts = ArrayList<String>(3)
         if (!recommendedPattern.isNullOrBlank()) {
-            parts.add("推荐 $recommendedPattern")
+            parts.add("Recommended $recommendedPattern")
         }
         val minText = minSupported?.versionName?.takeIf { it.isNotBlank() }
         val maxText = testedMax?.versionName?.takeIf { it.isNotBlank() }
         val testedMinText = testedMin?.versionName?.takeIf { it.isNotBlank() }
         when {
-            minText != null && maxText != null -> parts.add("已测 $minText ~ $maxText")
-            testedMinText != null && maxText != null -> parts.add("已测 $testedMinText ~ $maxText")
-            minText != null -> parts.add("最低 $minText+")
-            maxText != null -> parts.add("已测至 $maxText")
+            minText != null && maxText != null -> parts.add("Tested $minText ~ $maxText")
+            testedMinText != null && maxText != null -> parts.add("Tested $testedMinText ~ $maxText")
+            minText != null -> parts.add("Min $minText+")
+            maxText != null -> parts.add("Tested up to $maxText")
         }
-        return parts.joinToString(" · ").ifEmpty { "不限版本（动态校验）" }
+        return parts.joinToString(" · ").ifEmpty { "Any version (dynamic check)" }
     }
 }
 

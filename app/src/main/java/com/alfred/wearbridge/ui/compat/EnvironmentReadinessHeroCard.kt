@@ -45,8 +45,8 @@ import top.yukonga.miuix.kmp.icon.extended.Share
  * Displays:
  * - Current device ROM profile & Android version (Xiaomi Enhanced vs Universal Android mode)
  * - Base environment readiness progress bar
- * - Flat 3-column KPI strip (`基础环境`, `软件版本适配`, `Hook 与作用域`)
- * - Direct action bar (`重新检测全部`, `Root 一键修复`, `导出诊断`, `权限向导`)
+  * - Flat 3-column KPI strip (`Basic environment`, `App version adaptation`, `Hook & scope`)
+  * - Direct action bar (`Recheck all`, `Root one-tap repair`, `Export diagnostics`, `Permission wizard`)
  */
 @Composable
 fun EnvironmentReadinessHeroCard(
@@ -91,12 +91,12 @@ fun EnvironmentReadinessHeroCard(
         else -> colors.warningContainer
     }
     val badgeLabel = when {
-        isScanning -> "检测中…"
-        issueCount > 0 -> "$issueCount 项待处理"
-        !state.isChecked -> "待检测"
-        report.allOk -> "全部就绪"
-        report.requiredOk -> "核心就绪"
-        else -> "缺少必需项"
+        isScanning -> "Under detection…"
+        issueCount > 0 -> "$issueCount items to resolve"
+        !state.isChecked -> "To be tested"
+        report.allOk -> "Allready"
+        report.requiredOk -> "Core ready"
+        else -> "Required items missing"
     }
 
     val progressTarget = if (report.totalCount > 0 && state.isChecked) {
@@ -116,10 +116,10 @@ fun EnvironmentReadinessHeroCard(
         if (release != null && !profile.displayLabel.contains("Android $release")) {
             add("Android $release")
         }
-        add(if (profile.isXiaomiRom) "小米增强模式" else "通用适配模式")
+        add(if (profile.isXiaomiRom) "Xiaomi enhanced mode" else "General adaptation mode")
     }.joinToString(" · ")
 
-    val envKpiValue = if (state.isChecked) "${report.readyCount}/${report.totalCount}" else "检测中"
+    val envKpiValue = if (state.isChecked) "${report.readyCount}/${report.totalCount}" else "Under detection"
     val envKpiColor = when {
         !state.isChecked -> colors.inkSecondary
         !report.requiredOk -> colors.danger
@@ -128,9 +128,9 @@ fun EnvironmentReadinessHeroCard(
     }
 
     val adaptKpiValue = when {
-        adaptation == null -> "评估中"
+        adaptation == null -> "Evaluating"
         adaptation.totalCount == 0 -> "--"
-        else -> "${adaptation.readyCount}/${adaptation.totalCount} 适配"
+        else -> "${adaptation.readyCount}/${adaptation.totalCount} adapted"
     }
     val adaptKpiColor = when {
         adaptation == null -> colors.inkSecondary
@@ -140,10 +140,10 @@ fun EnvironmentReadinessHeroCard(
     }
 
     val hookKpiValue = when {
-        state.hookCompat.isScanningAny -> "扫描中"
-        issueCount > 0 -> "$issueCount 项异常"
-        !state.isModuleActive && state.isChecked -> "模块未激活"
-        else -> "全部正常"
+        state.hookCompat.isScanningAny -> "Scanning"
+        issueCount > 0 -> "$issueCount issues"
+        !state.isModuleActive && state.isChecked -> "Module is not activated"
+        else -> "All normal"
     }
     val hookKpiColor = when {
         state.hookCompat.isScanningAny -> colors.primary
@@ -187,7 +187,7 @@ fun EnvironmentReadinessHeroCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "环境与软件适配",
+                            text = "Environment & app adaptation",
                             modifier = Modifier.weight(1f, fill = false),
                             style = type.cardTitle,
                             color = colors.inkPrimary,
@@ -244,7 +244,7 @@ fun EnvironmentReadinessHeroCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ReadinessKpiCell(
-                label = "基础环境",
+                label = "Basic environment",
                 value = envKpiValue,
                 valueColor = envKpiColor,
                 modifier = Modifier.weight(1f),
@@ -257,7 +257,7 @@ fun EnvironmentReadinessHeroCard(
                     .background(colors.divider),
             )
             ReadinessKpiCell(
-                label = "软件适配",
+                label = "App adaptation",
                 value = adaptKpiValue,
                 valueColor = adaptKpiColor,
                 modifier = Modifier.weight(1f),
@@ -270,7 +270,7 @@ fun EnvironmentReadinessHeroCard(
                     .background(colors.divider),
             )
             ReadinessKpiCell(
-                label = "Hook 与作用域",
+                label = "Hook & scope",
                 value = hookKpiValue,
                 valueColor = hookKpiColor,
                 modifier = Modifier.weight(1f),
@@ -292,7 +292,7 @@ fun EnvironmentReadinessHeroCard(
         ) {
             val needRootFix = rootOk && !report.allOk
             ActionChip(
-                text = if (isScanning) "检测中…" else "重新检测全部",
+                text = if (isScanning) "Checking…" else "Recheck all",
                 icon = MiuixIcons.Refresh,
                 prominent = !needRootFix,
                 enabled = !isScanning,
@@ -301,7 +301,7 @@ fun EnvironmentReadinessHeroCard(
             )
             if (needRootFix) {
                 ActionChip(
-                    text = "Root 一键修复",
+                    text = "Root one-click repair",
                     prominent = true,
                     enabled = canRoot,
                     accentColor = colors.primary,
@@ -309,13 +309,13 @@ fun EnvironmentReadinessHeroCard(
                 )
             }
             ActionChip(
-                text = "导出诊断",
+                text = "Export diagnostics",
                 icon = MiuixIcons.Share,
                 accentColor = colors.inkSecondary,
                 onClick = { onAction(AppUiAction.ExportCompatDiagnostics(null)) },
             )
             ActionChip(
-                text = "权限向导",
+                text = "Permissions Wizard",
                 accentColor = if (state.isChecked && !report.requiredOk) colors.warning else colors.inkSecondary,
                 onClick = onOpenSetup,
             )

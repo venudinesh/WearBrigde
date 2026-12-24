@@ -187,7 +187,7 @@ object WearBridgeHookCatalog {
             ),
             FeatureSpec(
                 featureId = FEATURE_CAMERA_CONTROLLER,
-                displayName = "手表遥控相机",
+                displayName = "Watch Remote Camera",
                 configSwitchKey = SyncConfig.KEY_CAMERA_CONTROLLER_ENABLED,
                 requirements = listOf(
                     FeatureUnitRequirement.PackageFamilyAnyInstalled(

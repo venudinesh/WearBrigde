@@ -58,9 +58,9 @@ private val GuardIntervalOptions = KeepAliveConfig.GUARD_INTERVAL_CHOICES.map { 
 private val keepAliveTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
 
 /**
- * Root Process Keep-Alive Guardian console ("进程保活与防冻结"):
- * - Top KPI strip (运行中 / OOM 防杀 / 已冻结) + action bar (立即执行保活 / 刷新 / 恢复默认)
- * - Managed process live status cards with Doze 白名单 / Bucket / adj -700 pills
+ * Root Process Keep-Alive Guardian console ("Process keep-alive and anti-freeze"):
+  * - Top KPI strip (Running / OOM protection / Frozen) + action bar (Run keep-alive now / Refresh / Restore defaults)
+  * - Managed process live status cards with Doze whitelist / Bucket / adj -700 pills
  * - Guard policy configuration switches (5 switches + patrol interval) with full summaries
  * - System battery & autostart 4-entry shortcut card
  */
@@ -77,7 +77,7 @@ fun KeepAliveCard(
     val config = ka.config
     val rootOk = state.isRootGranted
     val canRoot = state.canRunRoot
-    val rootHint = if (rootOk) null else "需要 Root"
+    val rootHint = if (rootOk) null else "Root required"
     val batteryOkCount = listOf(CheckItem.BATTERY_APP, CheckItem.BATTERY_PLUGIN)
         .count { report[it] == true }
     var showRestoreConfirm by remember { mutableStateOf(false) }
@@ -101,7 +101,7 @@ fun KeepAliveCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 GuardianKpiTile(
-                    label = "运行中",
+                    label = "Running",
                     value = if (rootOk && ka.totalCount > 0) "${ka.runningCount}/${ka.totalCount}" else "--",
                     valueColor = when {
                         !rootOk || ka.totalCount == 0 -> colors.inkTertiary
@@ -111,7 +111,7 @@ fun KeepAliveCard(
                     modifier = Modifier.weight(1f),
                 )
                 GuardianKpiTile(
-                    label = "OOM\u00A0防杀",
+                    label = "OOM\u00A0protection",
                     value = if (rootOk && ka.totalCount > 0) "${ka.oomProtectedCount}/${ka.totalCount}" else "--",
                     valueColor = when {
                         !rootOk || ka.totalCount == 0 -> colors.inkTertiary
@@ -121,7 +121,7 @@ fun KeepAliveCard(
                     modifier = Modifier.weight(1f),
                 )
                 GuardianKpiTile(
-                    label = "已冻结",
+                    label = "frozen",
                     value = if (rootOk && ka.totalCount > 0) "${ka.frozenCount}" else "--",
                     valueColor = when {
                         !rootOk || ka.totalCount == 0 -> colors.inkTertiary
@@ -139,21 +139,21 @@ fun KeepAliveCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ActionChip(
-                    text = "立即执行保活",
+                    text = "Execute keep alive immediately",
                     prominent = rootOk,
                     enabled = canRoot,
                     accentColor = colors.primary,
                     onClick = { onAction(AppUiAction.ApplyKeepAliveNow) },
                 )
                 ActionChip(
-                    text = if (ka.isLoading) "刷新中…" else "刷新",
+                    text = if (ka.isLoading) "Refreshing…" else "Refresh",
                     icon = MiuixIcons.Refresh,
                     enabled = rootOk && !ka.isLoading,
                     accentColor = colors.inkSecondary,
                     onClick = { onAction(AppUiAction.RefreshKeepAliveStatus) },
                 )
                 ActionChip(
-                    text = "恢复默认",
+                    text = "Restore default",
                     enabled = canRoot,
                     accentColor = colors.danger,
                     onClick = { showRestoreConfirm = true },
@@ -164,13 +164,13 @@ fun KeepAliveCard(
         // Managed process live status cards
         Column {
             SectionHeader(
-                title = "受管进程实时状态",
+                title = "Managed process real-time status",
                 trailing = {
                     if (ka.isLoading) {
                         InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
                     } else if (ka.lastRunAt > 0L) {
                         Text(
-                            text = "上次 ${formatKeepAliveTime(ka.lastRunAt)}",
+                            text = "Last ${formatKeepAliveTime(ka.lastRunAt)}",
                             style = type.monoMeta,
                             color = colors.inkTertiary,
                             maxLines = 1,
@@ -191,7 +191,7 @@ fun KeepAliveCard(
             ) {
                 if (!rootOk) {
                     Text(
-                        text = "授予 Root 权限后可查看进程状态与保活加固",
+                        text = "Grant Root access to view process status and keep-alive hardening",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                         maxLines = 1,
@@ -204,7 +204,7 @@ fun KeepAliveCard(
                     ) {
                         InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
                         Text(
-                            text = "正在检测进程状态…",
+                            text = "Checking process status…",
                             style = type.cardSummary,
                             color = colors.inkSecondary,
                             maxLines = 1,
@@ -213,7 +213,7 @@ fun KeepAliveCard(
                     }
                 } else if (ka.targets.isEmpty()) {
                     Text(
-                        text = "点按上方「刷新」开始检测",
+                        text = "Tap 'Refresh' above to start checking",
                         style = type.cardSummary,
                         color = colors.inkSecondary,
                         maxLines = 1,
@@ -273,16 +273,16 @@ fun KeepAliveCard(
         // Guard policy configuration switches
         Column {
             SectionHeader(
-                title = "守护策略配置",
-                badgeText = if (!rootOk) "需 Root" else null,
+                title = "Guard strategy configuration",
+                badgeText = if (!rootOk) "Root required" else null,
                 badgeContentColor = colors.onWarningContainer,
                 badgeContainerColor = colors.warningContainer,
             )
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             SurfaceCard {
                 BridgeSwitchRow(
-                    title = "启用 Root 保活守护",
-                    summary = "自动配置电池白名单、防冻结与后台定时巡检",
+                    title = "Enable Root keep-alive guard",
+                    summary = "Automatically configures battery whitelist, anti-freeze, and scheduled background patrols",
                     summaryMaxLines = 1,
                     checked = config.enabled,
                     onCheckedChange = { checked ->
@@ -291,8 +291,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "OOM\u00A0${KeepAliveConfig.TARGET_OOM_ADJ} 进程防杀",
-                    summary = "降低被系统内存回收概率",
+                    title = "OOM\u00A0${KeepAliveConfig.TARGET_OOM_ADJ} process protection",
+                    summary = "Reduces the chance of being reclaimed by system memory",
                     summaryMaxLines = 1,
                     checked = config.protectOom,
                     enabled = config.enabled,
@@ -302,8 +302,8 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "手表插件掉线无头拉起",
-                    summary = "插件退出时后台静默唤醒",
+                    title = "Watch plug-in disconnected and pulled up without head",
+                    summary = "Silently wakes up in the background when the plug-in exits",
                     summaryMaxLines = 1,
                     checked = config.autoRevivePlugin,
                     enabled = config.enabled,
@@ -313,7 +313,7 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeSwitchRow(
-                    title = "开机自动应用保活",
+                    title = "Automatic application keep-alive at boot",
                     summary = null,
                     checked = config.applyOnBoot,
                     enabled = config.enabled,
@@ -323,13 +323,13 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 val extendedAppNames = buildList {
-                    add("三星健康")
-                    if (state.showHealthBridge) add("小米运动健康")
-                    if (state.hasAdaptedClock) add("小米时钟")
-                }.joinToString("、")
+                    add("Samsung Health")
+                    if (state.showHealthBridge) add("Xiaomi Sports Health")
+                    if (state.hasAdaptedClock) add("Xiaomi Clock")
+                }.joinToString(", ")
                 BridgeSwitchRow(
-                    title = "同时保活扩展关联应用",
-                    summary = "同步保护$extendedAppNames",
+                    title = "Keep alive extended associated applications at the same time",
+                    summary = "Also protects $extendedAppNames",
                     summaryMaxLines = 1,
                     checked = config.includeExtendedApps,
                     enabled = config.enabled,
@@ -339,7 +339,7 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 ChoiceChipsRow(
-                    title = "定时巡检加固周期",
+                    title = "Regular inspection and reinforcement cycle",
                     summary = null,
                     options = GuardIntervalOptions,
                     selected = config.guardIntervalMin,
@@ -355,15 +355,15 @@ fun KeepAliveCard(
         // System battery & optional vendor autostart shortcut card
         Column {
             SectionHeader(
-                title = if (state.showAutostartEntry) "系统省电与自启动" else "系统省电与后台策略",
-                badgeText = if (batteryOkCount == 2) "已优化" else null,
+                title = if (state.showAutostartEntry) "System power saving and autostart" else "System power saving and background policy",
+                badgeText = if (batteryOkCount == 2) "Optimized" else null,
                 badgeContentColor = colors.onSuccessContainer,
                 badgeContainerColor = colors.successContainer,
             )
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "一键加入电池白名单",
+                    title = "Add to battery whitelist with one click",
                     summary = rootHint,
                     summaryMaxLines = 1,
                     enabled = canRoot,
@@ -371,7 +371,7 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "本应用电池与后台设置",
+                    title = "Battery and background settings for this app",
                     summary = null,
                     onClick = {
                         onAction(AppUiAction.OpenBatteryConfig(PackageNames.MODULE, "WearBridge"))
@@ -379,7 +379,7 @@ fun KeepAliveCard(
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "手表插件电池与后台设置",
+                    title = "Battery and background settings for the watch plug-in",
                     summary = null,
                     onClick = {
                         onAction(
@@ -393,7 +393,7 @@ fun KeepAliveCard(
                 if (state.showAutostartEntry) {
                     CardDivider()
                     BridgeActionRow(
-                        title = "自启动管理",
+                        title = "Self-startup management",
                         summary = null,
                         onClick = { onAction(AppUiAction.OpenAutostart) },
                     )
@@ -464,21 +464,21 @@ private fun TargetStatusRow(
 
     val (pillText, pillFg, pillBg, dotColor) = when {
         status.isFrozen -> Quad(
-            "已冻结",
+            "frozen",
             colors.onWarningContainer,
             colors.warningContainer,
             colors.warning,
         )
 
         status.isRunning && status.isOomProtected -> Quad(
-            "运行 · adj ${status.bestOomAdj}",
+            "Running · adj ${status.bestOomAdj}",
             colors.onSuccessContainer,
             colors.successContainer,
             colors.success,
         )
 
         status.isRunning -> Quad(
-            "运行 · adj ${status.bestOomAdj ?: "?"}",
+            "Running · adj ${status.bestOomAdj ?: "?"}",
             colors.onPrimaryContainer,
             colors.primaryContainer,
             colors.primary,
@@ -513,7 +513,7 @@ private fun TargetStatusRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     MicroBadge(
-                        text = if (status.target.tier == KeepAliveTargetTier.CORE) "核心" else "扩展",
+                        text = if (status.target.tier == KeepAliveTargetTier.CORE) "Core" else "Extended",
                         contentColor = if (status.target.tier == KeepAliveTargetTier.CORE) {
                             colors.onPrimaryContainer
                         } else {
@@ -552,7 +552,7 @@ private fun TargetStatusRow(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             MicroBadge(
-                text = if (status.inDozeWhitelist) "Doze 白名单" else "未加白",
+                text = if (status.inDozeWhitelist) "Doze whitelist" else "Not whitelisted",
                 contentColor = if (status.inDozeWhitelist) colors.onSuccessContainer else colors.onWarningContainer,
                 containerColor = if (status.inDozeWhitelist) colors.successContainer else colors.warningContainer,
             )
@@ -562,7 +562,7 @@ private fun TargetStatusRow(
                 containerColor = if (status.standbyBucket.isOptimal) colors.primaryContainer else colors.warningContainer,
             )
             MicroBadge(
-                text = if (status.backgroundAllowed) "后台允许" else "后台受限",
+                text = if (status.backgroundAllowed) "Background allowed" else "Background restricted",
                 contentColor = if (status.backgroundAllowed) colors.onSuccessContainer else colors.onWarningContainer,
                 containerColor = if (status.backgroundAllowed) colors.successContainer else colors.warningContainer,
             )

@@ -29,9 +29,9 @@ enum class LinkModule(val title: String) {
 }
 
 /**
- * Device Linkage ("设备联动") segmented settings screen:
- * - Segment 0 (`勿扰与模式`): clean master toggle, Watch -> Phone, Phone -> Watch, Theater & Wearing auto-mute.
- * - Segment 1 (`时钟与日历` on adapted clock hosts / `日历增强` on other Android ROMs):
+ * Device Linkage ("Device linkage") segmented settings screen:
+  * - Segment 0 (`Do Not Disturb and Mode`): clean master toggle, Watch -> Phone, Phone -> Watch, Cinema & wearing auto-mute.
+  * - Segment 1 (`Clocks and Calendars` on adapted clock hosts / `Calendar enhancements` on other Android ROMs):
  *   Xiaomi DeskClock alarm/timer/world-clock sync (hidden when unavailable) + universal Calendar enhancement.
  */
 @Composable
@@ -49,7 +49,7 @@ fun SyncRulesScreen(
 ) {
     val config = state.config
     val hasAdaptedClock = state.hasAdaptedClock
-    val segmentTitles = listOf("勿扰与模式", if (hasAdaptedClock) "时钟与日历" else "日历增强")
+    val segmentTitles = listOf("Do Not Disturb and Mode", if (hasAdaptedClock) "Clocks and Calendars" else "Calendar enhancements")
     val resolvedSegment = when {
         activeModule == LinkModule.ALARM_SYNC || activeModule == LinkModule.CLOCK_CALENDAR -> 1
         activeModule == LinkModule.DND_SLEEP || activeModule == LinkModule.MODES_AUTO_MUTE -> 0
@@ -81,7 +81,7 @@ fun SyncRulesScreen(
         if (state.isChecked && !state.isModuleActive) {
             item(key = "inactive_warning") {
                 InlineCallout(
-                    text = "模块未激活，请在 LSPosed 启用并重启手机。",
+                    text = "Module is not activated. Please enable LSPosed and restart your phone.",
                     tone = CalloutTone.DANGER,
                     icon = MiuixIcons.Info,
                     actionLabel = "go check",
@@ -138,10 +138,10 @@ fun SyncRulesScreen(
             if (deskClockMissingScope) {
                 item(key = "clock_scope_callout") {
                     InlineCallout(
-                        text = "小米时钟尚未加入 LSPosed 作用域，勾选后重启即可生效。",
+                        text = "Xiaomi Clock is not yet in LSPosed scope; enable it and restart to take effect.",
                         tone = CalloutTone.WARNING,
                         icon = MiuixIcons.Info,
-                        actionLabel = if (state.isModuleActive) "请求作用域" else null,
+                        actionLabel = if (state.isModuleActive) "request scope" else null,
                         onAction = { onAction(AppUiAction.RequestLspScope(PackageNames.DESKCLOCK)) },
                     )
                 }
@@ -181,11 +181,11 @@ private fun DndMasterHeaderCard(
     val colors = WearBridgeTheme.colors
 
     PillarHeaderCard(
-        title = "勿扰与睡眠同步",
+        title = "Do not disturb and sleep sync",
         subtitle = if (config.syncEnabled) {
-            "总开关已开启，按下方规则自动同步"
+            "Master switch is on; syncs automatically by the rules below"
         } else {
-            "已暂停所有双向勿扰与睡眠联动"
+            "All two-way Do Not Disturb and sleep linkage paused"
         },
         icon = WearBridgeIcons.MoonSleep,
         accentColor = if (config.syncEnabled) colors.primary else colors.inkTertiary,

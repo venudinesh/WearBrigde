@@ -215,21 +215,21 @@ fun WatchBatteryGauge(
     )
 
     val resolvedLabel = subLabel ?: when (gaugeState) {
-        WatchBatteryGaugeState.FULL -> "已满电"
-        WatchBatteryGaugeState.CHARGING -> "充电中"
-        WatchBatteryGaugeState.POWER_SAVE -> "省电中"
-        WatchBatteryGaugeState.LOW -> "低电量"
-        WatchBatteryGaugeState.CRITICAL -> "电量告急"
-        WatchBatteryGaugeState.DISCONNECTED -> "已断开"
-        WatchBatteryGaugeState.NORMAL -> "手表电量"
-        WatchBatteryGaugeState.UNKNOWN -> "等待电量"
+        WatchBatteryGaugeState.FULL -> "Fully charged"
+        WatchBatteryGaugeState.CHARGING -> "Charging"
+        WatchBatteryGaugeState.POWER_SAVE -> "Saving power"
+        WatchBatteryGaugeState.LOW -> "low battery"
+        WatchBatteryGaugeState.CRITICAL -> "Battery critical"
+        WatchBatteryGaugeState.DISCONNECTED -> "Disconnected"
+        WatchBatteryGaugeState.NORMAL -> "Watch battery"
+        WatchBatteryGaugeState.UNKNOWN -> "Waiting for battery"
     }
     val showBolt = isCharging || gaugeState == WatchBatteryGaugeState.CHARGING
     val showHalo = gaugeState == WatchBatteryGaugeState.CHARGING || gaugeState == WatchBatteryGaugeState.FULL
     val trackColor = colors.gaugeTrack
 
     val a11yDescription = if (level != null) {
-        "手表电量 $level%，$resolvedLabel"
+        "Watch battery $level%, $resolvedLabel"
     } else {
         resolvedLabel
     }

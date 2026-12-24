@@ -46,18 +46,18 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 
-/** Secondary console pages under the System & Guardian ("系统与守护") tab. */
+/** Secondary console pages under the System & Guardian ("System and Guardian") tab. */
 enum class SystemModule(val title: String) {
-    ENVIRONMENT("环境与适配范围"),
-    KEEP_ALIVE("进程保活与防冻结"),
-    WATCH_TELEMETRY("手表遥测与系统集成"),
-    WIFI_SYNC("Wi-Fi 密码同步"),
-    APPEARANCE("外观与主题"),
-    ABOUT_UPDATE("关于与更新"),
+    ENVIRONMENT("Environment and adaptation range"),
+    KEEP_ALIVE("Process keep-alive and anti-freeze"),
+    WATCH_TELEMETRY("Watch telemetry and system integration"),
+    WIFI_SYNC("Wi-Fi password synchronization"),
+    APPEARANCE("Appearance and themes"),
+    ABOUT_UPDATE("About and updates"),
 }
 
 /**
- * System & Guardian ("系统与守护") screen:
+ * System & Guardian ("System and Guardian") screen:
  * - Level 1 (`activeModule == null`): balanced 2-column console cards, aligned watch integration
  *   & Root Wi-Fi sync card, 4-mode theme swatch picker, and About/Update card.
  * - Level 2 (`activeModule != null`): deep consoles (`ENVIRONMENT`, `KEEP_ALIVE`, `WATCH_TELEMETRY`).
@@ -166,12 +166,12 @@ private fun SystemHomeFlow(
         else -> colors.primaryContainer
     }
     val envSubtitle = when {
-        compatFaults > 0 -> "$compatFaults 项适配或作用域待处理"
-        !state.isChecked -> "正在检查运行环境…"
-        !report.requiredOk -> "${report.readyCount}/${report.totalCount} 项通过，有必需项待修复"
+        compatFaults > 0 -> "$compatFaults adaptation or scope issues pending"
+        !state.isChecked -> "Checking runtime environment…"
+        !report.requiredOk -> "${report.readyCount}/${report.totalCount} passed; required items need fixing"
         adaptation != null && adaptation.totalCount > 0 ->
-            "已适配 ${adaptation.readyCount}/${adaptation.totalCount} · 环境 ${report.readyCount}/${report.totalCount}"
-        else -> "${report.readyCount}/${report.totalCount} 项环境已就绪"
+            "Adapted ${adaptation.readyCount}/${adaptation.totalCount} · Environment ${report.readyCount}/${report.totalCount}"
+        else -> "${report.readyCount}/${report.totalCount} environment checks ready"
     }
 
     val ka = state.keepAlive
@@ -188,22 +188,22 @@ private fun SystemHomeFlow(
         else -> colors.well
     }
     val kaSubtitle = when {
-        !state.isRootGranted -> "需要授予 Root 权限"
-        ka.frozenCount > 0 -> "${ka.frozenCount} 个受管进程被冻结"
-        kaActive && ka.totalCount > 0 -> "守护中（${ka.runningCount}/${ka.totalCount} 运行）"
-        kaActive -> "后台防杀守护已开启"
-        else -> "未开启定时保活"
+        !state.isRootGranted -> "Root access required"
+        ka.frozenCount > 0 -> "${ka.frozenCount} managed processes frozen"
+        kaActive && ka.totalCount > 0 -> "Guarding (${ka.runningCount}/${ka.totalCount} running)"
+        kaActive -> "Background anti-kill guard enabled"
+        else -> "Scheduled keep-alive not enabled"
     }
 
     val config = state.config
     val telemetry = state.watchTelemetry
     val telemetryLowBattery = telemetry.hasBatteryLevel && telemetry.batteryLevel <= 15 && !telemetry.isCharging
     val telemetryRightText = when {
-        telemetry.isDisconnected -> "蓝牙断开"
-        telemetry.hasBatteryLevel && telemetry.isCharging -> "充电中 ${telemetry.batteryLevel}%"
+        telemetry.isDisconnected -> "Bluetooth disconnected"
+        telemetry.hasBatteryLevel && telemetry.isCharging -> "Charging ${telemetry.batteryLevel}%"
         telemetry.hasBatteryLevel -> "${telemetry.batteryLevel}%"
-        config.watchBatteryTelemetry -> "已开启"
-        else -> "已关闭"
+        config.watchBatteryTelemetry -> "Already turned on"
+        else -> "Closed"
     }
     val telemetryRightColor = when {
         telemetry.isDisconnected || telemetryLowBattery -> colors.danger
@@ -226,7 +226,7 @@ private fun SystemHomeFlow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 QuickConsoleCard(
-                    title = "环境与适配",
+                    title = "Environment and adaptation",
                     subtitle = envSubtitle,
                     icon = WearBridgeIcons.HookShieldScan,
                     iconTint = envAccent,
@@ -239,7 +239,7 @@ private fun SystemHomeFlow(
                         .fillMaxHeight(),
                 )
                 QuickConsoleCard(
-                    title = "进程保活守护",
+                    title = "Process keep-alive guard",
                     subtitle = kaSubtitle,
                     icon = WearBridgeIcons.ProcessGuard,
                     iconTint = kaAccent,
@@ -257,16 +257,16 @@ private fun SystemHomeFlow(
         // Watch connection & system integration (aligned on single 16dp left axis)
         item(key = "group_watch_integration") {
             Column {
-                SectionHeader(title = "手表连接与系统集成")
+                SectionHeader(title = "Watch connection and system integration")
                 Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
                 SurfaceCard {
                     val telemetrySummary = when {
-                        state.showDeviceCenterBridge -> "电量焦点通知、系统蓝牙电量与融合设备中心"
-                        state.deviceCapabilities.profile.supportsHyperOsFocus -> "电量焦点通知、满电提醒与系统蓝牙电量"
-                        else -> "充电实时通知、满电提醒与系统蓝牙电量"
+                        state.showDeviceCenterBridge -> "Battery focus notification, system Bluetooth battery and Smart Hub"
+                        state.deviceCapabilities.profile.supportsHyperOsFocus -> "Battery focus notification, full-charge alert and system Bluetooth battery"
+                        else -> "Real-time charging notification, full-charge alert and system Bluetooth battery"
                     }
                     BridgeActionRow(
-                        title = "手表遥测与系统集成",
+                        title = "Watch telemetry and system integration",
                         summary = telemetrySummary,
                         summaryMaxLines = 1,
                         endActions = {

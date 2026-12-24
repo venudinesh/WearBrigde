@@ -20,9 +20,9 @@ import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 
 private val SuppressWindowOptions = SyncConfig.SUPPRESS_WINDOW_CHOICES.map { ms ->
     val label = if (ms <= 0L) {
-        "不过滤"
+        "No filtering"
     } else {
-        "${ms / 1000} 秒"
+        "${ms / 1000} seconds"
     }
     ChoiceOption(ms, label)
 }
@@ -41,15 +41,15 @@ fun PhoneToWatchCard(
     val colors = WearBridgeTheme.colors
 
     Column(modifier = modifier) {
-        SectionHeader(title = "手机到手表")
+        SectionHeader(title = "Phone to watch")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手机勿扰同步到手表",
+                title = "Sync Do Not Disturb on your phone to your watch",
                 summary = if (rootGranted) {
-                    "手机切换勿扰时反向同步至手表"
+                    "Syncs phone Do Not Disturb changes back to the watch"
                 } else {
-                    "首次开启后请手动强行停止并重开手表插件"
+                    "After first enabling, manually force-stop and reopen the watch plug-in"
                 },
                 checked = config.phoneDndToWatch,
                 hookCompat = hookCompat,
@@ -61,7 +61,7 @@ fun PhoneToWatchCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "回声过滤窗口",
+                title = "Echo filter window",
                 summary = null,
                 options = SuppressWindowOptions,
                 selected = config.suppressWindowMs,
@@ -74,8 +74,8 @@ fun PhoneToWatchCard(
             if (rootGranted) {
                 CardDivider()
                 BridgeActionRow(
-                    title = "重启手表插件",
-                    summary = "首次开启反向同步后重启插件生效",
+                    title = "Restart watch plug-in",
+                    summary = "Restart the plug-in after enabling reverse sync for the first time",
                     summaryMaxLines = 1,
                     enabled = canRunRoot,
                     onClick = { onAction(AppUiAction.RestartPlugin) },

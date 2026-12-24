@@ -550,7 +550,7 @@ class BridgeEventProcessor(
             importToMi = effectiveMiImport,
         )
         if (config.reportEvents) {
-            val suffix = if (effectiveMiImport) "，已归档至系统录音机目录" else ""
+            val suffix = if (effectiveMiImport) ", archived to the system recorder directory" else ""
             eventLogStore.add(
                 message = "Received watch recording: $fileName$suffix",
                 direction = SyncDirection.WATCH_TO_PHONE,

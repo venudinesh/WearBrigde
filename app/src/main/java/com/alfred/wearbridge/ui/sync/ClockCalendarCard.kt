@@ -30,13 +30,13 @@ fun ClockCalendarCard(
     onInspectCompatPackage: ((String) -> Unit)? = null,
 ) {
     Column(modifier = modifier) {
-        SectionHeader(title = if (showClockSync) "倒计时、世界时钟与日历" else "日历日程增强")
+        SectionHeader(title = if (showClockSync) "Countdown, World Clock and Calendar" else "Calendar enhancement")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             if (showClockSync) {
                 CompatAwareSwitchPreference(
-                    title = "倒计时双向同步",
-                    summary = "联动手表倒计时并推送 Now Bar 实时读秒卡片",
+                    title = "Countdown two-way sync",
+                    summary = "Syncs watch countdowns and pushes live ticking Now Bar cards",
                     checked = config.timerSyncEnabled,
                     hookCompat = hookCompat,
                     configSwitchKey = SyncConfig.KEY_TIMER_SYNC_ENABLED,
@@ -47,8 +47,8 @@ fun ClockCalendarCard(
                 )
                 CardDivider()
                 CompatAwareSwitchPreference(
-                    title = "世界时钟同步",
-                    summary = "同步小米时钟城市列表至手表世界时钟",
+                    title = "World clock synchronization",
+                    summary = "Syncs the Xiaomi Clock city list to the watch's World Clock",
                     checked = config.worldClockSyncEnabled,
                     hookCompat = hookCompat,
                     configSwitchKey = SyncConfig.KEY_WORLD_CLOCK_SYNC_ENABLED,
@@ -60,8 +60,8 @@ fun ClockCalendarCard(
                 CardDivider()
             }
             CompatAwareSwitchPreference(
-                title = "日历日程增强",
-                summary = "解锁中国节假日显示并支持手表端消除提醒",
+                title = "Calendar enhancement",
+                summary = "Unlocks China holiday display and supports dismissing reminders from the watch",
                 checked = config.calendarEnhanceEnabled,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_CALENDAR_ENHANCE_ENABLED,

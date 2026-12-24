@@ -617,7 +617,7 @@ internal object WatchTimerHook {
                 "WearBridge Real-time Countdown Sync",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "手机时钟启动倒计时后同步到手表显示实时倒计时卡片与快捷控制"
+                description = "Syncs the countdown started on the phone clock to the watch with a live countdown card and quick controls"
                 setShowBadge(false)
                 setSound(null, null)
                 enableVibration(false)

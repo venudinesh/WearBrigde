@@ -399,7 +399,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 systemGateway.openBatteryConfig(ctx, action.packageName, action.label)
             }
 
-            AppUiAction.OpenAutostart -> emitIntent("无法打开后台与自启动设置") { ctx ->
+            AppUiAction.OpenAutostart -> emitIntent("Unable to open background and auto-start settings") { ctx ->
                 systemGateway.openAutostart(ctx)
             }
 
@@ -411,11 +411,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 systemGateway.openStore(ctx, action.packageName)
             }
 
-            is AppUiAction.OpenAppInfo -> emitIntent("无法打开应用详情") { ctx ->
+            is AppUiAction.OpenAppInfo -> emitIntent("Unable to open app details") { ctx ->
                 systemGateway.openAppDetails(ctx, action.packageName)
             }
 
-            is AppUiAction.OpenUrl -> emitIntent("没有可用的浏览器") { ctx ->
+            is AppUiAction.OpenUrl -> emitIntent("No browser available") { ctx ->
                 systemGateway.openUrl(ctx, action.url)
             }
 

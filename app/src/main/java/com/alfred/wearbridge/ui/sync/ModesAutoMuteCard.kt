@@ -30,16 +30,16 @@ fun ModesAutoMuteCard(
     onInspectCompatPackage: ((String) -> Unit)? = null,
 ) {
     val theaterSummary = when (telemetry.theaterModeEnabled) {
-        true -> "手表当前处于影院模式，自动同步静音"
-        else -> "手表开关影院模式时联动手机勿扰与静音"
+        true -> "Watch is currently in cinema mode; automatically syncs mute"
+        else -> "Links phone Do Not Disturb and mute when cinema mode is toggled on the watch"
     }
     val wearingSummary = when (telemetry.isWearing) {
-        true -> "当前已佩戴手表，手机锁屏后自动静音通知"
-        else -> "佩戴手表且手机锁屏时自动静音通知音量"
+        true -> "Watch is currently worn; automatically mutes phone notifications when the screen is off"
+        else -> "Automatically mutes phone notification volume when the watch is worn and the phone screen is off"
     }
 
     Column(modifier = modifier) {
-        SectionHeader(title = "影院与戴表静音")
+        SectionHeader(title = "Cinema and wearing a watch to mute sound")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
@@ -55,7 +55,7 @@ fun ModesAutoMuteCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "戴表熄屏自动静音",
+                title = "Auto-mute when watch is worn and screen is off",
                 summary = wearingSummary,
                 checked = config.wearingAutoMutePhone,
                 hookCompat = hookCompat,

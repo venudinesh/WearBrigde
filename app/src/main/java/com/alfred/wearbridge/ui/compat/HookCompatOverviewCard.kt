@@ -52,7 +52,7 @@ fun HookCompatOverviewCard(
     onInspectPackage: (String) -> Unit,
     modifier: Modifier = Modifier,
     installedOnly: Boolean = false,
-    title: String = "目标应用 Hook 兼容性",
+    title: String = "Target App Hook Compatibility",
 ) {
     val colors = WearBridgeTheme.colors
     val type = WearBridgeTheme.typography
@@ -72,36 +72,36 @@ fun HookCompatOverviewCard(
     }
 
     val (badgeText, badgeFg, badgeBg) = when {
-        compat.isScanningAny -> Triple("扫描中…", colors.onPrimaryContainer, colors.primaryContainer)
+        compat.isScanningAny -> Triple("Scanning…", colors.onPrimaryContainer, colors.primaryContainer)
         compat.totalRuntimeFailedUnits > 0 -> Triple(
-            "${compat.totalRuntimeFailedUnits} 项异常熔断",
+            "${compat.totalRuntimeFailedUnits} abnormal circuit breaker",
             colors.onDangerContainer,
             colors.dangerContainer,
         )
 
         compat.totalAutoDisabledUnits > 0 -> Triple(
-            "${compat.totalAutoDisabledUnits} 项已禁用",
+            "${compat.totalAutoDisabledUnits} items disabled",
             colors.onDangerContainer,
             colors.dangerContainer,
         )
 
         compat.totalDegradedUnits > 0 -> Triple(
-            "${compat.totalDegradedUnits} 项降级",
+            "${compat.totalDegradedUnits} downgrades",
             colors.onWarningContainer,
             colors.warningContainer,
         )
 
         compat.installedPackageCount > 0 -> Triple(
-            "全部兼容",
+            "All compatible",
             colors.onSuccessContainer,
             colors.successContainer,
         )
 
-        else -> Triple("待检测", colors.inkSecondary, colors.well)
+        else -> Triple("To be tested", colors.inkSecondary, colors.well)
     }
 
     val subtitle = if (compat.installedPackageCount > 0) {
-        "已安装 ${compat.installedPackageCount}/${PackageNames.ALL_HOOK_SCOPES.size}"
+        "Installed ${compat.installedPackageCount}/${PackageNames.ALL_HOOK_SCOPES.size}"
     } else {
         null
     }
@@ -118,7 +118,7 @@ fun HookCompatOverviewCard(
         SurfaceCard {
             if (orderedPackages.isEmpty()) {
                 Text(
-                    text = "暂未检测到已安装的目标应用",
+                    text = "No installed target apps detected yet",
                     style = type.cardSummary,
                     color = colors.inkSecondary,
                     maxLines = 1,
@@ -253,7 +253,7 @@ private fun PackageCompatRow(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 MicroBadge(
-                    text = "未勾选作用域",
+                    text = "Scope is not checked",
                     contentColor = colors.onWarningContainer,
                     containerColor = colors.warningContainer,
                 )
@@ -275,37 +275,37 @@ internal fun compatStatePillColors(
 ): CompatPillStyle {
     val colors = WearBridgeTheme.colors
     return when {
-        !pkg.installed -> CompatPillStyle("未安装", colors.inkTertiary, colors.well, null)
-        pkg.isScanning -> CompatPillStyle("扫描中", colors.onPrimaryContainer, colors.primaryContainer, null)
+        !pkg.installed -> CompatPillStyle("Not installed", colors.inkTertiary, colors.well, null)
+        pkg.isScanning -> CompatPillStyle("Scanning", colors.onPrimaryContainer, colors.primaryContainer, null)
         pkg.runtimeFailedCount > 0 -> CompatPillStyle(
-            "${pkg.runtimeFailedCount} 项熔断",
+            "${pkg.runtimeFailedCount} circuit breakers",
             colors.onDangerContainer,
             colors.dangerContainer,
             colors.danger,
         )
 
         pkg.incompatibleCount > 0 -> CompatPillStyle(
-            "${pkg.incompatibleCount} 项禁用",
+            "${pkg.incompatibleCount} disabled",
             colors.onDangerContainer,
             colors.dangerContainer,
             colors.danger,
         )
 
         pkg.degradedCount > 0 -> CompatPillStyle(
-            "${pkg.degradedCount} 项降级",
+            "${pkg.degradedCount} downgrades",
             colors.onWarningContainer,
             colors.warningContainer,
             colors.warning,
         )
 
         pkg.scannedAtMs > 0L -> CompatPillStyle(
-            "已兼容",
+            "Compatible",
             colors.onSuccessContainer,
             colors.successContainer,
             colors.success,
         )
 
-        else -> CompatPillStyle("待扫描", colors.inkSecondary, colors.well, null)
+        else -> CompatPillStyle("To be scanned", colors.inkSecondary, colors.well, null)
     }
 }
 
@@ -321,49 +321,49 @@ internal fun unitStatePillStyle(state: HookAvailabilityState): CompatPillStyle {
     val colors = WearBridgeTheme.colors
     return when (state) {
         HookAvailabilityState.AVAILABLE -> CompatPillStyle(
-            label = "已兼容",
+            label = "Compatible",
             fg = colors.onSuccessContainer,
             bg = colors.successContainer,
             dot = colors.success,
         )
 
         HookAvailabilityState.DEGRADED -> CompatPillStyle(
-            label = "部分降级",
+            label = "partial downgrade",
             fg = colors.onWarningContainer,
             bg = colors.warningContainer,
             dot = colors.warning,
         )
 
         HookAvailabilityState.INCOMPATIBLE_STATIC -> CompatPillStyle(
-            label = "已自动禁用",
+            label = "Automatically disabled",
             fg = colors.onDangerContainer,
             bg = colors.dangerContainer,
             dot = colors.danger,
         )
 
         HookAvailabilityState.RUNTIME_FAILED -> CompatPillStyle(
-            label = "异常熔断",
+            label = "Abnormal fuse",
             fg = colors.onDangerContainer,
             bg = colors.dangerContainer,
             dot = colors.danger,
         )
 
         HookAvailabilityState.USER_DISABLED -> CompatPillStyle(
-            label = "已关闭",
+            label = "Closed",
             fg = colors.inkTertiary,
             bg = colors.well,
             dot = null,
         )
 
         HookAvailabilityState.PENDING_SCAN -> CompatPillStyle(
-            label = "待扫描",
+            label = "To be scanned",
             fg = colors.inkSecondary,
             bg = colors.well,
             dot = null,
         )
 
         HookAvailabilityState.NOT_INSTALLED -> CompatPillStyle(
-            label = "未安装",
+            label = "Not installed",
             fg = colors.inkTertiary,
             bg = colors.well,
             dot = null,

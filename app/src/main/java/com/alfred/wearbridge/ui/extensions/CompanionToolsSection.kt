@@ -35,12 +35,12 @@ fun CompanionToolsSection(
         verticalArrangement = Arrangement.spacedBy(WearBridgeTokens.SectionGap),
     ) {
         Column {
-            SectionHeader(title = "手表伴侣增强")
+            SectionHeader(title = "Watch companion enhancements")
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             SurfaceCard {
                 CompatAwareSwitchPreference(
-                    title = "手表录音增强",
-                    summary = "开启 Wi-Fi 高速传输并跳过录音机更新弹窗",
+                    title = "Watch recorder enhancement",
+                    summary = "Enables Wi-Fi high-speed transfer and skips recorder update popups",
                     checked = config.voiceRecorderEnhanceEnabled,
                     hookCompat = state.hookCompat,
                     configSwitchKey = SyncConfig.KEY_VOICE_RECORDER_ENHANCE_ENABLED,
@@ -52,8 +52,8 @@ fun CompanionToolsSection(
                 if (state.showVoiceRecorderMiImport) {
                     CardDivider()
                     CompatAwareSwitchPreference(
-                        title = "自动导入小米录音机",
-                        summary = "接收手表录音后自动归档至手机录音机目录",
+                        title = "Automatically import Xiaomi audio recorder",
+                        summary = "Auto-archives watch recordings to the phone recorder directory",
                         checked = config.voiceRecorderMiImport,
                         hookCompat = state.hookCompat,
                         configSwitchKey = SyncConfig.KEY_VOICE_RECORDER_MI_IMPORT,
@@ -65,8 +65,8 @@ fun CompanionToolsSection(
                 }
                 CardDivider()
                 CompatAwareSwitchPreference(
-                    title = "手表遥控相机",
-                    summary = "解锁相机控制器远程快门、录像、变焦与实时预览",
+                    title = "Watch remote camera",
+                    summary = "Unlocks camera controller remote shutter, video, zoom and live preview",
                     checked = config.cameraControllerEnabled,
                     hookCompat = state.hookCompat,
                     configSwitchKey = SyncConfig.KEY_CAMERA_CONTROLLER_ENABLED,
@@ -79,7 +79,7 @@ fun CompanionToolsSection(
         }
 
         Column {
-            SectionHeader(title = "免无线调试安装手表应用")
+            SectionHeader(title = "Install watch apps without wireless debugging")
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             WatchApkInstallCard(
                 state = state,

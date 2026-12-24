@@ -51,12 +51,12 @@ fun AlarmSyncCard(
     showScopeCallout: Boolean = false,
 ) {
     Column(modifier = modifier) {
-        SectionHeader(title = "小米时钟闹钟同步")
+        SectionHeader(title = "Xiaomi Clock alarm sync")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手机闹钟同步到手表",
-                summary = "自动同步小米时钟闹钟列表至手表原生闹钟",
+                title = "Synchronize mobile alarm clock to watch",
+                summary = "Automatically syncs Xiaomi Clock alarm list to the watch's native alarm clock",
                 checked = config.alarmSync,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_ALARM_SYNC,
@@ -67,8 +67,8 @@ fun AlarmSyncCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "同步响铃提醒与控制",
-                summary = "响铃时推送手表提醒，支持手表端关闭或贪睡",
+                title = "Synchronous ring reminder and control",
+                summary = "Pushes watch reminders when an alarm rings, with dismiss or snooze from the watch",
                 checked = config.alarmAlertSync,
                 enabled = config.alarmSync,
                 hookCompat = hookCompat,
@@ -80,8 +80,8 @@ fun AlarmSyncCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "允许手表管理手机闹钟",
-                summary = "支持在手表端开关、改时或删除手机闹钟",
+                title = "Allow the watch to manage phone alarms",
+                summary = "Supports turning phone alarms on or off, changing their time, or deleting them from the watch",
                 checked = config.alarmWatchControl,
                 enabled = config.alarmSync,
                 hookCompat = hookCompat,
@@ -99,7 +99,7 @@ fun AlarmSyncCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SyncActionButton(
-                    text = "立即同步全部闹钟",
+                    text = "Sync all alarms now",
                     primary = true,
                     enabled = config.alarmSync,
                     onClick = { onAction(AppUiAction.SyncAlarmsNow) },
@@ -107,7 +107,7 @@ fun AlarmSyncCard(
                 )
                 if (rootGranted) {
                     SyncActionButton(
-                        text = "重启插件",
+                        text = "Restart plugin",
                         primary = false,
                         enabled = canRunRoot,
                         onClick = { onAction(AppUiAction.RestartPlugin) },
@@ -119,7 +119,7 @@ fun AlarmSyncCard(
         if (showScopeCallout) {
             Spacer(Modifier.height(10.dp))
             InlineCallout(
-                text = "需在 LSPosed 勾选小米时钟（${PackageNames.DESKCLOCK}）与手表插件作用域。",
+                text = "Select Xiaomi Clock (${PackageNames.DESKCLOCK}) and the watch plug-in in LSPosed scope.",
                 tone = CalloutTone.INFO,
                 icon = MiuixIcons.Info,
             )

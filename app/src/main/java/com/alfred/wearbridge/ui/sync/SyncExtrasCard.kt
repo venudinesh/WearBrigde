@@ -33,11 +33,11 @@ fun SyncExtrasCard(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SectionHeader(title = "记录与通知")
+        SectionHeader(title = "Recording and notifications")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             BridgeSwitchRow(
-                title = "记录联动事件",
+                title = "Record linkage events",
                 summary = null,
                 checked = config.reportEvents,
                 onCheckedChange = { checked ->
@@ -46,7 +46,7 @@ fun SyncExtrasCard(
             )
             CardDivider()
             BridgeSwitchRow(
-                title = "切换勿扰时弹出提示",
+                title = "Prompt pops up when switching to Do Not Disturb",
                 summary = null,
                 checked = config.syncToast,
                 onCheckedChange = { checked ->
@@ -58,7 +58,7 @@ fun SyncExtrasCard(
         Spacer(Modifier.height(WearBridgeTokens.CardGap))
 
         CollapsibleSectionCard(
-            title = "模拟睡眠联调",
+            title = "Sleep simulation testing",
             subtitle = null,
             icon = null,
             initiallyExpanded = false,
@@ -74,14 +74,14 @@ fun SyncExtrasCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     SyncActionButton(
-                        text = "模拟进入睡眠",
+                        text = "Simulate going to sleep",
                         primary = true,
                         enabled = true,
                         onClick = { onAction(AppUiAction.SimulateWatchSleep(true)) },
                         modifier = Modifier.weight(1f),
                     )
                     SyncActionButton(
-                        text = "模拟退出睡眠",
+                        text = "Simulate exiting sleep",
                         primary = false,
                         enabled = true,
                         onClick = { onAction(AppUiAction.SimulateWatchSleep(false)) },
@@ -90,7 +90,7 @@ fun SyncExtrasCard(
                 }
                 if (!config.syncEnabled) {
                     InlineCallout(
-                        text = "总开关已暂停，模拟睡眠事件将被忽略。",
+                        text = "Master switch is paused; simulated sleep events will be ignored.",
                         tone = CalloutTone.WARNING,
                         icon = MiuixIcons.Info,
                     )

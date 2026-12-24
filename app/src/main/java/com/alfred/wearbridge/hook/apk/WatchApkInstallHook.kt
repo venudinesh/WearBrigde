@@ -317,7 +317,7 @@ internal object WatchApkInstallHook {
                 push = push,
                 success = false,
                 transport = WatchApkTransport.UNKNOWN,
-                detail = "手表插件无法读取或暂存安装包，请重新选择 APK 文件",
+                detail = "The watch plug-in cannot read or stage the install package; please choose the APK file again",
             )
             return
         }
@@ -358,10 +358,10 @@ internal object WatchApkInstallHook {
 
         // Direct Bluetooth Channel path (user chose Bluetooth-only, phone Wi-Fi is off, or plugin lacks Wi-Fi permission).
         val reasonSuffix = when {
-            !preferWifiDirect -> "（蓝牙通道）"
-            !hasWifiPerm -> "（插件未授 Wi-Fi 权限，已自动改走蓝牙通道）"
-            !hasWifiSendApi -> "（当前插件不支持 Wi-Fi 推送接口，已改走蓝牙通道）"
-            else -> "（手机 Wi-Fi 未开启，已自动改走蓝牙通道）"
+            !preferWifiDirect -> " (Bluetooth channel)"
+            !hasWifiPerm -> " (plugin has no Wi-Fi permission, switched to Bluetooth automatically)"
+            !hasWifiSendApi -> "(The current plug-in does not support the Wi-Fi push API; switched to the Bluetooth channel)"
+            else -> "(Phone Wi-Fi is off; switched to the Bluetooth channel automatically)"
         }
         HookLog.i("watch apk push starting via Bluetooth channel ($fileName, ${stagedFile.length()} bytes) $reasonSuffix")
         reportResult(

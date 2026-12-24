@@ -1059,7 +1059,7 @@ fun CollapsibleSectionCard(
             }
             Icon(
                 imageVector = MiuixIcons.ExpandMore,
-                contentDescription = if (isExpanded) "收起" else "展开",
+                contentDescription = if (isExpanded) "Collapse" else "Expand",
                 modifier = Modifier
                     .size(18.dp)
                     .rotate(chevronRotation),

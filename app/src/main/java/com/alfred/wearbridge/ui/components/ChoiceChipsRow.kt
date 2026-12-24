@@ -204,7 +204,7 @@ fun <T> ChoiceChipsRow(
                     if (isSelected) {
                         Icon(
                             imageVector = MiuixIcons.Ok,
-                            contentDescription = "已选中",
+                            contentDescription = "Selected",
                             modifier = Modifier.size(18.dp),
                             tint = textColor,
                         )

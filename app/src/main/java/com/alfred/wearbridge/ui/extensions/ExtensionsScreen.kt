@@ -31,15 +31,15 @@ enum class EcologyModule(val title: String) {
 }
 
 private enum class EcologySegment(val label: String) {
-    UNLOCK("生态解锁"),
-    HEALTH("健康桥接"),
-    TOOLS("工具与插件"),
+    UNLOCK("Ecosystem Unlock"),
+    HEALTH("health bridge"),
+    TOOLS("Tools & plug-ins"),
 }
 
 /**
- * Ecosystem & Health ("生态与健康") workbench:
- * - On Xiaomi ROMs (or when `com.mi.health` is installed): 3 segments (`生态解锁`, `健康桥接`, `工具与插件`)
- * - On non-Xiaomi ROMs without `com.mi.health`: 2 segments (`生态解锁`, `工具与插件`), completely hiding Health Bridge.
+ * Ecosystem & Health ("Ecology and health") workbench:
+  * - On Xiaomi ROMs (or when `com.mi.health` is installed): 3 segments (`Ecosystem unlocks`, `Health bridge`, `Tools & plug-ins`)
+  * - On non-Xiaomi ROMs without `com.mi.health`: 2 segments (`Ecosystem unlocks`, `Tools & plug-ins`), completely hiding Health Bridge.
  */
 @Composable
 fun ExtensionsScreen(

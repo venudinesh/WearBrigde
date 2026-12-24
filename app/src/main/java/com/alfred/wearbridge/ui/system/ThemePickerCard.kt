@@ -50,7 +50,7 @@ fun ThemePickerCard(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        SectionHeader(title = "外观与主题")
+        SectionHeader(title = "Appearance and themes")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard(contentPadding = PaddingValues(14.dp)) {
             Row(
@@ -199,10 +199,10 @@ private fun ThemeSwatchTile(
 
         Text(
             text = when (mode) {
-                ThemeMode.SYSTEM -> "跟随系统"
-                ThemeMode.LIGHT -> "浅色"
-                ThemeMode.DARK -> "深色"
-                ThemeMode.MONET -> "莫奈"
+                ThemeMode.SYSTEM -> "Follow the system"
+                ThemeMode.LIGHT -> "light color"
+                ThemeMode.DARK -> "Dark"
+                ThemeMode.MONET -> "Monet"
             },
             style = type.micro.copy(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,

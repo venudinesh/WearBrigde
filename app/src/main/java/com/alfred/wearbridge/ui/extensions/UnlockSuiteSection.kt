@@ -30,11 +30,11 @@ import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 import top.yukonga.miuix.kmp.basic.Text
 
 /**
- * Unified Samsung Ecosystem Unlock suite (Segment 0: "生态解锁").
+ * Unified Samsung Ecosystem Unlock suite (Segment 0: "Ecosystem Unlock").
  * Organizes all 9 unlock switches into 3 clean, aligned Miuix cards:
- * 1. 三星穿戴与手表插件 (3 switches + clean management rows)
- * 2. 三星健康与健康监测器 (4 switches + quiet medical caption)
- * 3. 三星智能卡 (2 switches + 5.x Root DB repair aligned on the same left axis)
+  * 1. Samsung wearable & watch plug-ins (3 switches + clean management rows)
+  * 2. Samsung Health & Health Monitor (4 switches + quiet medical caption)
+  * 3. Samsung Smart Card (2 switches + 5.x Root DB repair aligned on the same left axis)
  */
 @Composable
 fun UnlockSuiteSection(
@@ -94,7 +94,7 @@ fun WearableUnlockSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
-            title = "三星穿戴与手表插件",
+            title = "Samsung wearable & watch plug-ins",
             badgeText = pluginCompatPill?.label,
             badgeContentColor = pluginCompatPill?.fg ?: colors.primary,
             badgeContainerColor = pluginCompatPill?.bg ?: colors.primaryContainer,
@@ -116,8 +116,8 @@ fun WearableUnlockSection(
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "手表端厂商伪装",
-                summary = "向手表标识为三星手机，隐藏非三星限制提示",
+                title = "Watch manufacturer disguise",
+                summary = "Identifies the phone as a Samsung device to the watch and hides non-Samsung restriction prompts",
                 checked = config.watchVendorSpoof,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_WATCH_VENDOR_SPOOF,
@@ -128,8 +128,8 @@ fun WearableUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "穿戴设备功能解锁",
-                summary = "开启手表端钱包与智能卡功能入口",
+                title = "Wearable device feature unlock",
+                summary = "Enables the wallet and smart card entry points on the watch",
                 checked = config.wearableDeviceUnlock,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_WEARABLE_DEVICE_UNLOCK,
@@ -140,8 +140,8 @@ fun WearableUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "穿戴商店地区解锁",
-                summary = "访问全球表盘与穿戴应用商店内容",
+                title = "Wearable store region unlock",
+                summary = "Access watch faces and wearable app store content worldwide",
                 checked = config.wearableRegionUnlock,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_WEARABLE_REGION_UNLOCK,
@@ -153,8 +153,8 @@ fun WearableUnlockSection(
             if (state.isRootGranted) {
                 CardDivider()
                 BridgeActionRow(
-                    title = "重启手表插件",
-                    summary = "切换上述解锁项后重启插件立即生效",
+                    title = "Restart watch plug-in",
+                    summary = "Restart the plug-in after toggling these unlocks to take effect immediately",
                     summaryMaxLines = 1,
                     enabled = canRoot,
                     onClick = { onAction(AppUiAction.RestartPlugin) },
@@ -162,7 +162,7 @@ fun WearableUnlockSection(
             }
             CardDivider()
             BridgeActionRow(
-                title = "打开 Galaxy Wearable",
+                title = "Open Galaxy Wearable",
                 summary = null,
                 onClick = { onAction(AppUiAction.OpenWearable) },
             )
@@ -187,16 +187,16 @@ fun HealthUnlockSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
-            title = "三星健康与健康监测器",
-            badgeText = if (healthAlertCount > 0) "$healthAlertCount 项禁用" else null,
+            title = "Samsung Health and Wellness Monitor",
+            badgeText = if (healthAlertCount > 0) "$healthAlertCount disabled" else null,
             badgeContentColor = colors.onDangerContainer,
             badgeContainerColor = colors.dangerContainer,
         )
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "心电图与血压地区解锁",
-                summary = "解除健康监测器（SHM）地区校验限制",
+                title = "ECG & blood pressure region unlock",
+                summary = "Removes the region check restriction in Samsung Health Monitor (SHM)",
                 checked = config.shmRegionUnlock,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_SHM_REGION_UNLOCK,
@@ -207,8 +207,8 @@ fun HealthUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "解除 22 岁年龄限制",
-                summary = "允许未满 22 岁账号开启血压与心电图引导",
+                title = "Lift the age 22 limit",
+                summary = "Allows accounts under 22 to start blood pressure and ECG onboarding",
                 checked = config.unlockShmAgeGate,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_UNLOCK_SHM_AGE_GATE,
@@ -219,8 +219,8 @@ fun HealthUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "三星健康地区解锁",
-                summary = "忽略中国区账号限制并隐藏功能受限提示",
+                title = "Samsung Health region unlock",
+                summary = "Ignores China-region account restrictions and hides feature limitation prompts",
                 checked = config.shealthRegionUnlock,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_SHEALTH_REGION_UNLOCK,
@@ -231,8 +231,8 @@ fun HealthUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "三星健康进阶功能",
-                summary = "开启睡眠指导+、心脏健康与 Health Connect",
+                title = "Samsung Health advanced features",
+                summary = "Enables Sleep Coaching+, Heart Health and Health Connect",
                 checked = config.unlockSHealthAdvanced,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_UNLOCK_SHEALTH_ADVANCED,
@@ -244,7 +244,7 @@ fun HealthUnlockSection(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "心电图与血压数据仅供参考，不可替代专业医疗诊断。",
+            text = "ECG and blood pressure data are for reference only and cannot replace professional medical diagnosis.",
             style = type.caption,
             color = colors.inkTertiary,
             modifier = Modifier.padding(horizontal = 6.dp),
@@ -272,7 +272,7 @@ fun SpayUnlockSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
-            title = "三星智能卡",
+            title = "Samsung smart card",
             badgeText = spayAlertPill?.label,
             badgeContentColor = spayAlertPill?.fg ?: colors.onDangerContainer,
             badgeContainerColor = spayAlertPill?.bg ?: colors.dangerContainer,
@@ -280,8 +280,8 @@ fun SpayUnlockSection(
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "跳过强制更新检测",
-                summary = "避免启动与开卡时弹窗要求升级新版本",
+                title = "Skip forced update checks",
+                summary = "Avoids popups asking to upgrade to a new version at launch and when adding a card",
                 checked = config.spayUpdateCheckDisabled,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_SPAY_UPDATE_CHECK_DISABLED,
@@ -292,8 +292,8 @@ fun SpayUnlockSection(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "修复国行账号登录",
-                summary = "解决认证域名缺失及缓存账号转圈问题",
+                title = "Fix China account sign-in",
+                summary = "Fixes missing authentication domains and cached account spinner issues",
                 checked = config.spaySkipAccountCheck,
                 hookCompat = state.hookCompat,
                 configSwitchKey = SyncConfig.KEY_SPAY_SKIP_ACCOUNT_CHECK,
@@ -304,9 +304,9 @@ fun SpayUnlockSection(
             )
             CardDivider()
             BridgeActionRow(
-                title = "修复 5.x 数据库闪退",
+                title = "Fix 5.x database crash",
                 summary = if (rootOk) {
-                    "补建缺失数据表并保留已有卡片"
+                    "Recreates missing database tables and preserves existing cards"
                 } else {
                     "Root access required"
                 },
@@ -319,9 +319,9 @@ fun SpayUnlockSection(
 
     ConfirmDialog(
         show = showRepairConfirm,
-        title = "修复三星智能卡数据库？",
-        summary = "将停止三星智能卡进程并为 spay.db 补建 inbox_message 表，修复降级或覆盖安装 5.x 后的启动闪退。已有卡片与账号数据会被保留。",
-        confirmText = "开始修复",
+        title = "Repair Samsung Smart Card database?",
+        summary = "Stops the Samsung Smart Card process and recreates the inbox_message table in spay.db to fix startup crashes after a downgrade or overwrite install to 5.x. Existing cards and account data are preserved.",
+        confirmText = "Start repair",
         onConfirm = {
             showRepairConfirm = false
             onAction(AppUiAction.RepairSpayDatabase)

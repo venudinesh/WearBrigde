@@ -86,7 +86,7 @@ fun EventTimelineCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "最近事件",
+                text = "Recent events",
                 modifier = Modifier.weight(1f),
                 style = type.tileTitle,
                 color = colors.inkPrimary,
@@ -108,9 +108,9 @@ fun EventTimelineCard(
                     EventFilter.entries.forEach { option ->
                         val selected = filter == option
                         val shortLabel = when (option) {
-                            EventFilter.ALL -> "全部"
-                            EventFilter.WATCH_TO_PHONE -> "表→机"
-                            EventFilter.PHONE_TO_WATCH -> "机→表"
+                            EventFilter.ALL -> "All"
+                            EventFilter.WATCH_TO_PHONE -> "Watch → Phone"
+                            EventFilter.PHONE_TO_WATCH -> "Phone → Watch"
                         }
                         Box(
                             modifier = Modifier
@@ -150,9 +150,9 @@ fun EventTimelineCard(
             ) {
                 Text(
                     text = when {
-                        !reportEventsEnabled -> "事件记录已关闭，开启后可在此查看同步历史"
-                        events.isEmpty() -> "暂无联动记录，触发勿扰或闹钟同步后自动显示"
-                        else -> "当前筛选方向暂无记录"
+                        !reportEventsEnabled -> "Event logging is off; enable it to view sync history here"
+                        events.isEmpty() -> "No linkage events yet; DND or alarm sync events appear here automatically"
+                        else -> "No records for the current direction filter"
                     },
                     modifier = Modifier.weight(1f),
                     style = type.cardSummary,
@@ -160,7 +160,7 @@ fun EventTimelineCard(
                 )
                 if (!reportEventsEnabled) {
                     ActionChip(
-                        text = "开启",
+                        text = "enabled",
                         prominent = true,
                         onClick = onEnableEventReporting,
                     )
@@ -187,7 +187,7 @@ fun EventTimelineCard(
             ) {
                 if (filtered.size > INLINE_EVENT_LIMIT) {
                     Text(
-                        text = "查看全部 ${filtered.size} 条",
+                        text = "View all ${filtered.size}",
                         style = type.label,
                         color = colors.primary,
                         modifier = Modifier
@@ -199,7 +199,7 @@ fun EventTimelineCard(
                     Spacer(Modifier.width(1.dp))
                 }
                 Text(
-                    text = "清空记录",
+                    text = "Clear log",
                     style = type.caption,
                     color = colors.inkTertiary,
                     modifier = Modifier
@@ -213,7 +213,7 @@ fun EventTimelineCard(
 
     WindowBottomSheet(
         show = showAllSheet,
-        title = "全部联动事件（${filtered.size}）",
+        title = "All linkage events (${filtered.size})",
         onDismissRequest = { showAllSheet = false },
     ) {
         LazyColumn(
@@ -252,9 +252,9 @@ fun EventTimelineCard(
 private fun EventRow(record: EventRecord) {
     val colors = WearBridgeTheme.colors
     val type = WearBridgeTheme.typography
-    val isFaultMessage = record.message.contains("异常") ||
-        record.message.contains("失败") ||
-        record.message.contains("熔断")
+    val isFaultMessage = record.message.contains("Abnormal", ignoreCase = true) ||
+        record.message.contains("failed", ignoreCase = true) ||
+        record.message.contains("blown", ignoreCase = true)
     val dotColor = when {
         isFaultMessage -> colors.danger
         record.direction == SyncDirection.WATCH_TO_PHONE -> colors.primary

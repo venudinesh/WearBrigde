@@ -47,7 +47,7 @@ import top.yukonga.miuix.kmp.icon.extended.Info
  * - Upper zone (taps -> Watch Telemetry): watch device title, single-line connection/wearing/charging
  *   subtitle with a semantic status dot, and a crisp right-aligned [WatchBatteryGauge].
  * - Optional inline crimson alert strip ONLY when a Hook circuit breaker trips.
- * - Lower zone: flat 3-column typographic status strip (`手表模式`, `手机勿扰`, `环境就绪`)
+  * - Lower zone: flat 3-column typographic status strip (`Watch mode`, `Phone DND`, `Environment ready`)
  *   separated by hairline dividers, zero nested boxes-inside-boxes.
  */
 @Composable
@@ -97,22 +97,22 @@ fun BridgeHeroCard(
 
     val watchTitle = when {
         !telemetry.deviceName.isNullOrBlank() && state.isModuleActive -> telemetry.deviceName
-        visualState == BridgeVisualState.CHECKING -> "正在检查运行环境"
-        !state.isModuleActive -> "模块尚未激活"
+        visualState == BridgeVisualState.CHECKING -> "Checking runtime environment"
+        !state.isModuleActive -> "Module not active yet"
         else -> "Galaxy Watch"
     }
 
     val remainingDuration = WatchTelemetryPolicy.formatRemainingDuration(telemetry.effectiveRemainingTimeMs)
     val wearingHint = when (telemetry.isWearing) {
-        true -> "已佩戴"
-        false -> "未佩戴"
+        true -> "Already worn"
+        false -> "Not wearing"
         null -> null
     }
     val chargingHint = when {
-        telemetry.isEffectivelyFull -> "已充满"
-        telemetry.isCharging && remainingDuration != null -> "充电中 · 约 $remainingDuration 充满"
-        telemetry.isCharging -> "充电中"
-        telemetry.hasBatteryLevel && remainingDuration != null -> "预计续航 $remainingDuration"
+        telemetry.isEffectivelyFull -> "Full"
+        telemetry.isCharging && remainingDuration != null -> "Charging · full in ~$remainingDuration"
+        telemetry.isCharging -> "Charging"
+        telemetry.hasBatteryLevel && remainingDuration != null -> "Estimated runtime $remainingDuration"
         else -> null
     }
 
@@ -125,16 +125,16 @@ fun BridgeHeroCard(
     }
 
     val statusLine = when {
-        !state.isChecked -> "正在读取模块与权限状态…"
-        !state.isModuleActive -> "请在 LSPosed 启用模块并重启手机"
-        telemetry.connectionType == WatchConnectionType.DISCONNECTED -> "蓝牙连接已断开"
-        !report.requiredOk -> "部分必要权限待配置，点按下方环境项修复"
+        !state.isChecked -> "Reading module and permission state…"
+        !state.isModuleActive -> "Enable the module in LSPosed and restart the phone"
+        telemetry.connectionType == WatchConnectionType.DISCONNECTED -> "Bluetooth disconnected"
+        !report.requiredOk -> "Some required permissions need setup; tap an environment item below to fix"
         else -> {
             val connLabel = when (telemetry.connectionType) {
-                WatchConnectionType.BLUETOOTH -> "蓝牙已连接"
-                WatchConnectionType.CLOUD -> "远程云端连接"
-                WatchConnectionType.DISCONNECTED -> "蓝牙已断开"
-                WatchConnectionType.UNKNOWN -> if (activePillars > 0) "桥接运行中" else "功能已暂停"
+                WatchConnectionType.BLUETOOTH -> "Bluetooth is connected"
+                WatchConnectionType.CLOUD -> "Remote cloud connection"
+                WatchConnectionType.DISCONNECTED -> "Bluetooth disconnected"
+                WatchConnectionType.UNKNOWN -> if (activePillars > 0) "Bridge running" else "Features paused"
             }
             buildList {
                 add(connLabel)
@@ -153,11 +153,11 @@ fun BridgeHeroCard(
         report.dndFilter != 0
 
     val watchModeValue = when {
-        telemetry.theaterModeEnabled == true -> "影院模式"
-        watchSleeping -> "睡眠中"
-        watchDndOn -> "勿扰开启"
-        telemetry.isPsm -> "省电模式"
-        else -> "正常"
+        telemetry.theaterModeEnabled == true -> "Cinema mode"
+        watchSleeping -> "sleeping"
+        watchDndOn -> "Do not disturb enabled"
+        telemetry.isPsm -> "power saving mode"
+        else -> "Normal"
     }
     val watchModeColor = when {
         watchSleeping || watchDndOn || telemetry.theaterModeEnabled == true -> colors.primary
@@ -182,9 +182,9 @@ fun BridgeHeroCard(
         }
         val missingReqCount = visible.count { it.state == AppAdaptationState.NOT_INSTALLED_REQUIRED }
         when {
-            circuitCount > 0 -> "$circuitCount 项 Hook 异常熔断，点按排查"
-            incompCount > 0 -> "$incompCount 项软件版本或字节码不兼容，点按查看"
-            missingReqCount > 0 -> "缺少 $missingReqCount 项必需软件，点按查看适配范围"
+            circuitCount > 0 -> "$circuitCount Hook units tripped; tap to troubleshoot"
+            incompCount > 0 -> "$incompCount apps incompatible by version or bytecode; tap to view"
+            missingReqCount > 0 -> "Missing $missingReqCount required apps; tap to view supported ranges"
             else -> null
         }
     } else {
@@ -200,10 +200,10 @@ fun BridgeHeroCard(
             enabled && feat.summary.state == HookAvailabilityState.RUNTIME_FAILED
         }
         when {
-            enabledRuntimeFailedCount > 0 -> "$enabledRuntimeFailedCount 项 Hook 异常熔断，点按排查"
-            enabledAutoDisabledCount > 0 -> "$enabledAutoDisabledCount 项已启用功能因版本变更自动禁用"
-            state.hookCompat.totalRuntimeFailedUnits > 0 -> "${state.hookCompat.totalRuntimeFailedUnits} 项 Hook 异常熔断，点按排查"
-            state.hookCompat.totalAutoDisabledUnits > 0 -> "${state.hookCompat.totalAutoDisabledUnits} 项 Hook 已自动禁用，点按查看"
+            enabledRuntimeFailedCount > 0 -> "$enabledRuntimeFailedCount Hook units tripped; tap to troubleshoot"
+            enabledAutoDisabledCount > 0 -> "$enabledAutoDisabledCount enabled features are automatically disabled due to version changes"
+            state.hookCompat.totalRuntimeFailedUnits > 0 -> "${state.hookCompat.totalRuntimeFailedUnits} Hook units tripped; tap to troubleshoot"
+            state.hookCompat.totalAutoDisabledUnits > 0 -> "${state.hookCompat.totalAutoDisabledUnits} hooks were automatically disabled, click to view"
             else -> null
         }
     }
@@ -220,10 +220,10 @@ fun BridgeHeroCard(
     }
 
     val readinessValue = when {
-        !state.isChecked -> "检查中"
-        report.allOk -> "${report.readyCount}/${report.totalCount} 就绪"
-        !report.requiredOk -> "${report.readyCount}/${report.totalCount} 待修复"
-        else -> "${report.readyCount}/${report.totalCount} 可优化"
+        !state.isChecked -> "Under inspection"
+        report.allOk -> "${report.readyCount}/${report.totalCount} ready"
+        !report.requiredOk -> "${report.readyCount}/${report.totalCount} to fix"
+        else -> "${report.readyCount}/${report.totalCount} optimizable"
     }
     val readinessColor = when {
         !state.isChecked -> colors.inkSecondary
@@ -244,7 +244,7 @@ fun BridgeHeroCard(
                 .fillMaxWidth()
                 .clickable(
                     role = Role.Button,
-                    onClickLabel = "查看手表电量与状态遥测",
+                    onClickLabel = "View watch battery and status telemetry",
                     onClick = onOpenWatchTelemetry,
                 )
                 .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -308,7 +308,7 @@ fun BridgeHeroCard(
                     .background(colors.dangerContainer)
                     .clickable(
                         role = Role.Button,
-                        onClickLabel = "排查 Hook 兼容性异常",
+                        onClickLabel = "Troubleshoot Hook compatibility issues",
                         onClick = onOpenCompat,
                     )
                     .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -352,7 +352,7 @@ fun BridgeHeroCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HeroMetricCell(
-                label = "手表模式",
+                label = "Watch mode",
                 value = watchModeValue,
                 valueColor = watchModeColor,
                 onClick = onOpenWatchTelemetry,
@@ -366,7 +366,7 @@ fun BridgeHeroCard(
                     .background(colors.divider),
             )
             HeroMetricCell(
-                label = "手机勿扰",
+                label = "Phone DND",
                 value = phoneDndValue,
                 valueColor = if (phoneDndOn) colors.primary else colors.inkPrimary,
                 onClick = onOpenWatchTelemetry,
@@ -380,7 +380,7 @@ fun BridgeHeroCard(
                     .background(colors.divider),
             )
             HeroMetricCell(
-                label = "运行环境",
+                label = "Runtime environment",
                 value = readinessValue,
                 valueColor = readinessColor,
                 onClick = onOpenSetup,
@@ -436,10 +436,10 @@ private enum class BridgeVisualState {
 
 fun dndFilterShortLabel(filter: Int): String {
     return when (filter) {
-        NotificationManager.INTERRUPTION_FILTER_ALL -> "已关闭"
-        NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "仅限优先"
-        NotificationManager.INTERRUPTION_FILTER_ALARMS -> "仅限闹钟"
-        NotificationManager.INTERRUPTION_FILTER_NONE -> "完全静音"
-        else -> "未知"
+        NotificationManager.INTERRUPTION_FILTER_ALL -> "Closed"
+        NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "priority only"
+        NotificationManager.INTERRUPTION_FILTER_ALARMS -> "Alarm clock only"
+        NotificationManager.INTERRUPTION_FILTER_NONE -> "completely silent"
+        else -> "Unknown"
     }
 }

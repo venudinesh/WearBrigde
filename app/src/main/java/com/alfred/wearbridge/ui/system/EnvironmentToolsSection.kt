@@ -36,7 +36,7 @@ fun EnvironmentToolsSection(
     val report = state.environment.report
     val rootOk = state.isRootGranted
     val canRoot = state.canRunRoot
-    val rootHint = if (rootOk) null else "需要 Root"
+    val rootHint = if (rootOk) null else "Root required"
     val dndReady = report.dndOk
     val adaptation = state.adaptationState
 
@@ -69,13 +69,13 @@ fun EnvironmentToolsSection(
 
         Column {
             SectionHeader(
-                title = "手表与框架工具",
-                subtitle = report.pluginVersion?.let { "插件 $it" },
+                title = "Watches and Frame Tools",
+                subtitle = report.pluginVersion?.let { "Plug-in $it" },
             )
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "检查手表固件更新",
+                    title = "Check for watch firmware updates",
                     summary = rootHint,
                     summaryMaxLines = 1,
                     enabled = canRoot,
@@ -83,7 +83,7 @@ fun EnvironmentToolsSection(
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "重启手表插件",
+                    title = "Restart watch plug-in",
                     summary = rootHint,
                     summaryMaxLines = 1,
                     enabled = canRoot,
@@ -91,13 +91,13 @@ fun EnvironmentToolsSection(
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "打开 Galaxy Wearable",
+                    title = "Open Galaxy Wearable",
                     summary = null,
                     onClick = { onAction(AppUiAction.OpenWearable) },
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "打开 LSPosed 管理器",
+                    title = "Open LSPosed Manager",
                     summary = rootHint,
                     summaryMaxLines = 1,
                     enabled = canRoot,
@@ -120,7 +120,7 @@ fun EnvironmentToolsSection(
             Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
             SurfaceCard {
                 BridgeActionRow(
-                    title = "授予勿扰权限\u00A0(Root)",
+                    title = "Grant Do Not Disturb permission\u00A0(Root)",
                     summary = rootHint,
                     summaryMaxLines = 1,
                     enabled = canRoot,
@@ -128,7 +128,7 @@ fun EnvironmentToolsSection(
                 )
                 CardDivider()
                 BridgeActionRow(
-                    title = "系统勿扰权限设置",
+                    title = "System do not disturb permission settings",
                     summary = null,
                     onClick = { onAction(AppUiAction.OpenDndSettings) },
                 )

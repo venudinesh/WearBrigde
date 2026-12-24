@@ -73,7 +73,7 @@ fun AboutUpdateCard(
     val isCurrentPrerelease = VersionComparator.isPrerelease(BuildConfig.VERSION_NAME)
 
     Column(modifier = modifier) {
-        SectionHeader(title = "关于与更新")
+        SectionHeader(title = "About and updates")
         Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             Column(
@@ -104,13 +104,13 @@ fun AboutUpdateCard(
                             )
                             if (isCurrentPrerelease) {
                                 MicroBadge(
-                                    text = "测试版",
+                                    text = "beta version",
                                     contentColor = colors.onWarningContainer,
                                     containerColor = colors.warningContainer,
                                 )
                             } else if (state.isChecked && !state.isModuleActive) {
                                 StatusPill(
-                                    text = "未激活",
+                                    text = "Not activated",
                                     contentColor = colors.onDangerContainer,
                                     containerColor = colors.dangerContainer,
                                 )
@@ -123,7 +123,7 @@ fun AboutUpdateCard(
                             ""
                         }
                         Text(
-                            text = "版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})$apiSuffix",
+                            text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})$apiSuffix",
                             style = type.caption,
                             color = colors.inkSecondary,
                             maxLines = 1,
@@ -139,7 +139,7 @@ fun AboutUpdateCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "更新通道",
+                        text = "update channel",
                         style = type.label,
                         color = colors.inkSecondary,
                         maxLines = 1,
@@ -158,16 +158,16 @@ fun AboutUpdateCard(
             CardDivider()
 
             val updateSummary = when {
-                update.isChecking -> "检查中…"
+                update.isChecking -> "Under inspection…"
                 update.available != null -> when (downloadState) {
                     is UpdateDownloadState.Downloading -> {
                         val percentSuffix = downloadState.percent?.let { " $it%" }.orEmpty()
-                        "下载中 ${update.available.tag}$percentSuffix"
+                        "Downloading ${update.available.tag}$percentSuffix"
                     }
 
-                    is UpdateDownloadState.ReadyToInstall -> "${update.available.tag} 已就绪"
-                    is UpdateDownloadState.Failed -> "下载失败，点按重试"
-                    UpdateDownloadState.Idle -> "发现新版本 ${update.available.tag}"
+                    is UpdateDownloadState.ReadyToInstall -> "${update.available.tag} ready to install"
+                    is UpdateDownloadState.Failed -> "Download failed, tap to retry"
+                    UpdateDownloadState.Idle -> "New version ${update.available.tag} found"
                 }
 
                 !update.statusMessage.isNullOrBlank() -> update.statusMessage
@@ -175,7 +175,7 @@ fun AboutUpdateCard(
             }
 
             BridgeActionRow(
-                title = "检查更新",
+                title = "Check for updates",
                 summary = updateSummary,
                 showSummary = updateSummary != null,
                 summaryMaxLines = 1,
@@ -192,7 +192,7 @@ fun AboutUpdateCard(
                                 is UpdateDownloadState.Downloading -> {
                                     InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
                                     StatusPill(
-                                        text = downloadState.percent?.let { "$it%" } ?: "下载中",
+                                        text = downloadState.percent?.let { "$it%" } ?: "Downloading",
                                         contentColor = if (isBetaUpdate) {
                                             colors.onWarningContainer
                                         } else {
@@ -208,7 +208,7 @@ fun AboutUpdateCard(
 
                                 is UpdateDownloadState.ReadyToInstall -> {
                                     StatusPill(
-                                        text = "待安装",
+                                        text = "To be installed",
                                         contentColor = colors.onSuccessContainer,
                                         containerColor = colors.successContainer,
                                     )
@@ -216,7 +216,7 @@ fun AboutUpdateCard(
 
                                 is UpdateDownloadState.Failed -> {
                                     StatusPill(
-                                        text = "重试下载",
+                                        text = "Retry download",
                                         contentColor = colors.onDangerContainer,
                                         containerColor = colors.dangerContainer,
                                     )
@@ -225,9 +225,9 @@ fun AboutUpdateCard(
                                 UpdateDownloadState.Idle -> {
                                     StatusPill(
                                         text = if (isBetaUpdate) {
-                                            "测试新版"
+                                            "New beta"
                                         } else {
-                                            "有新版本"
+                                            "New version"
                                         },
                                         contentColor = if (isBetaUpdate) {
                                             colors.onWarningContainer
@@ -288,11 +288,11 @@ fun AboutUpdateCard(
             CardDivider()
 
             val scopeSummary = state.adaptationState?.let { adapt ->
-                "${adapt.totalCount} 项适用软件 · 查看版本范围与作用域"
-            } ?: "${PackageNames.ALL_HOOK_SCOPES.size} 个目标包名"
+                "${adapt.totalCount} applicable apps · View version ranges and scopes"
+            } ?: "${PackageNames.ALL_HOOK_SCOPES.size} target package names"
 
             BridgeActionRow(
-                title = "适配软件范围与作用域",
+                title = "Adapted app range and scopes",
                 summary = scopeSummary,
                 summaryMaxLines = 1,
                 onClick = onOpenEnvironment ?: onOpenScopeSheet,
@@ -301,7 +301,7 @@ fun AboutUpdateCard(
             CardDivider()
 
             BridgeActionRow(
-                title = "GitHub 开源仓库",
+                title = "GitHub open-source repository",
                 summary = null,
                 onClick = { onAction(AppUiAction.OpenUrl(PackageNames.REPO_URL)) },
             )

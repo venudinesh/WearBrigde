@@ -275,7 +275,7 @@ class HealthBridgeRepository(
      */
     fun pushToMiHealth(): HealthActionResult {
         if (!miHealthInstalledCheck()) {
-            val msg = "未安装小米运动健康，无法写入健康数据"
+            val msg = "Xiaomi Sports Health is not installed; cannot write health data"
             return HealthActionResult(
                 ok = false,
                 summary = msg,
@@ -428,7 +428,7 @@ class HealthBridgeRepository(
         skipDump: Boolean = false,
     ): HealthActionResult {
         if (!miHealthInstalledCheck()) {
-            val msg = "未安装小米运动健康，已跳过后台健康同步"
+            val msg = "Xiaomi Sports Health is not installed; skipped background health sync"
             return HealthActionResult(
                 ok = false,
                 summary = msg,

@@ -127,19 +127,19 @@ fun CompatAwareSwitchPreference(
             ) {
                 when {
                     isRuntimeFailed -> MicroBadge(
-                        text = "异常熔断",
+                        text = "Abnormal fuse",
                         contentColor = colors.onDangerContainer,
                         containerColor = colors.dangerContainer,
                     )
 
                     isIncompatible -> MicroBadge(
-                        text = "已自动禁用",
+                        text = "Automatically disabled",
                         contentColor = colors.onDangerContainer,
                         containerColor = colors.dangerContainer,
                     )
 
                     isDegraded -> MicroBadge(
-                        text = "部分降级",
+                        text = "partial downgrade",
                         contentColor = colors.onWarningContainer,
                         containerColor = colors.warningContainer,
                     )

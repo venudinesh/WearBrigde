@@ -18,7 +18,7 @@ class WearBridgeHookCatalogTest {
         val registry = WearBridgeHookCatalog.registry
         assertEquals(16, registry.units.size)
         assertEquals(8, registry.features.size)
-        assertEquals("手表遥控相机", registry.featureById(WearBridgeHookCatalog.FEATURE_CAMERA_CONTROLLER)!!.displayName)
+        assertEquals("Watch Remote Camera", registry.featureById(WearBridgeHookCatalog.FEATURE_CAMERA_CONTROLLER)!!.displayName)
         assertEquals(8, WearBridgeHookCatalog.specRevision.length)
         assertNotEquals(HookSpecRegistry.EMPTY.specRevision, WearBridgeHookCatalog.specRevision)
 

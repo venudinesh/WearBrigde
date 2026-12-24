@@ -63,10 +63,10 @@ private data class PendingCommandConfirm(
 
 /**
  * 4 distinct collapsible accordion groups organizing all 55+ watch-side privileged actions:
- * 1. 健康监测与实验室解锁 (SHM 7 + SHealth Labs 4)
- * 2. 系统保护与应用管理 (OTA 3 + Native Apps 5 + Data Layer Silent APK & Package Manage 5)
- * 3. 省电优化与后台控制 (Power Audit/Doze 6 + Bg Suppress & Tier Debloat 7)
- * 4. 模式直控与系统调优 (Compact dual-action mode/tweak rows + segmented presets + Diagnostics 4 + CSC 5)
+  * 1. Health monitoring & lab unlocks (SHM 7 + SHealth Labs 4)
+  * 2. System protection & app management (OTA 3 + Native Apps 5 + Data Layer Silent APK & Package Manage 5)
+  * 3. Power saving & background control (Power Audit/Doze 6 + Bg Suppress & Tier Debloat 7)
+  * 4. Mode direct control & system tuning (Compact dual-action mode/tweak rows + segmented presets + Diagnostics 4 + CSC 5)
  *
  * Uses a unified tactile button hierarchy ([ToolkitCommandChip] & uniform [CompactSegmentButton])
  * so peer watch-plugin operations never mix arbitrary solid-blue, pale-blue, and borderless-white chips.
@@ -124,96 +124,96 @@ fun WatchPluginToolkitSections(
         verticalArrangement = Arrangement.spacedBy(WearBridgeTokens.CardGap),
     ) {
         // =====================================================================
-        // Accordion 1: 健康监测与实验室解锁 (SHM + Watch SHealth Labs + Apnea)
+        // Accordion 1: Health monitoring & lab unlocks (SHM + Watch SHealth Labs + Apnea)
         // =====================================================================
         CollapsibleSectionCard(
-            title = "健康监测与实验室解锁",
-            subtitle = "心电图、血压、睡眠呼吸暂停与健康实验室",
+            title = "Health Monitoring and Lab Unlocking",
+            subtitle = "ECG, blood pressure, sleep apnea and health lab",
             icon = WearBridgeIcons.HeartPulse,
             iconTint = colors.primary,
             iconContainer = colors.primaryContainer,
             initiallyExpanded = false,
         ) {
             ToolkitSubBlock(
-                title = "三星健康监测器 (SHM)",
+                title = "Samsung Health Monitor (SHM)",
             ) {
                 ToolkitCommandChip(
-                    text = "SHM 状态",
+                    text = "SHM status",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.SHM_TOOLKIT, argsObj("action" to "status")) },
                 )
                 ToolkitCommandChip(
-                    text = "SHM 全家桶解锁",
+                    text = "SHM Family Bucket Unlocked",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "一键解锁 SHM 全套功能？",
-                            summary = "同时解锁睡眠呼吸暂停、IHRN、BP/ECG 与年龄限制，并补授所需传感器权限。",
-                            confirmText = "全套解锁",
+                            title = "Unlock the full set of SHM features with one click?",
+                            summary = "Unlock sleep apnea, IHRN, BP/ECG and age restrictions at the same time, and grant required sensor permissions.",
+                            confirmText = "Full set unlocked",
                             command = WatchPluginCommand.SHM_TOOLKIT,
                             args = argsObj("action" to "unlock_all"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "解锁睡眠呼吸暂停",
+                    text = "Unlock sleep apnea",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "解锁睡眠呼吸暂停？",
-                            summary = "将在手表端使用 SHM 原生密钥写入 VERSION_1_AND_2 并补授血氧/传感器权限。",
-                            confirmText = "开始解锁",
+                            title = "Unlock sleep apnea?",
+                            summary = "Writes VERSION_1_AND_2 on the watch with the native SHM key and grants blood oxygen/sensor permissions.",
+                            confirmText = "Start unlocking",
                             command = WatchPluginCommand.UNLOCK_SLEEP_APNEA,
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "解锁 IHRN 心律",
+                    text = "Unlock IHRN Heart Rhythm",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "解锁 IHRN 不规则心律？",
-                            summary = "写入手表端 IHRN 启用标记并补授后台传感器权限。",
-                            confirmText = "解锁 IHRN",
+                            title = "Unlocking IHRN Irregular Heart Rhythm?",
+                            summary = "Write the watch-side IHRN enable flag and grant background sensor permissions.",
+                            confirmText = "Unlock IHRN",
                             command = WatchPluginCommand.SHM_TOOLKIT,
                             args = argsObj("action" to "unlock_ihrn"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "解锁 BP / ECG",
+                    text = "Unlock BP/ECG",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "解锁手表端 BP / ECG？",
-                            summary = "写入手表端血压与心电图服务可用及条款标记，并补授传感器权限。",
-                            confirmText = "开始解锁",
+                            title = "Unlock BP/ECG on watch?",
+                            summary = "Write the blood pressure and electrocardiogram service availability and terms tags on the watch side, and grant sensor permissions.",
+                            confirmText = "Start unlocking",
                             command = WatchPluginCommand.SHM_TOOLKIT,
                             args = argsObj("action" to "unlock_bp_ecg"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "血压校准续期",
+                    text = "Blood pressure calibration renewal",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "续期血压 28 天校准？",
-                            summary = "将手表端上次血压校准时间戳刷新为当前时间（需已完成过首次血压计校准）。",
-                            confirmText = "立即续期",
+                            title = "Renewal blood pressure 28 day calibration?",
+                            summary = "Refresh the last blood pressure calibration timestamp on the watch to the current time (the first blood pressure monitor calibration must have been completed).",
+                            confirmText = "Renew now",
                             command = WatchPluginCommand.SHM_TOOLKIT,
                             args = argsObj("action" to "renew_bp_cal"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "解除 22 岁限制",
+                    text = "Lifting 22-year-old restriction",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "解除手表端 22 岁限制？",
-                            summary = "将在手表 SHM 档案中写入合规出生年份并放行年龄校验。",
-                            confirmText = "解除限制",
+                            title = "Lift the 22-year-old restriction on the watch?",
+                            summary = "The valid birth year will be written in the watch SHM file and age verification will be released.",
+                            confirmText = "Lift restrictions",
                             command = WatchPluginCommand.SHM_TOOLKIT,
                             args = argsObj("action" to "bypass_age"),
                         )
@@ -224,42 +224,42 @@ fun WatchPluginToolkitSections(
             CardDivider()
 
             ToolkitSubBlock(
-                title = "手表端三星健康实验室",
-                subtitle = "抗氧化 · 血管负荷 · 睡眠肤温",
+                title = "Samsung Health Lab on Watch",
+                subtitle = "Antioxidant · vascular load · sleep skin temperature",
             ) {
                 ToolkitCommandChip(
-                    text = "检查配置",
+                    text = "Check configuration",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.SHEALTH_LABS, argsObj("action" to "status")) },
                 )
                 ToolkitCommandChip(
-                    text = "解锁实验室功能",
+                    text = "Unlock lab features",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "解锁手表三星健康实验室？",
-                            summary = "将备份原配置并开启抗氧化指数、血管负荷、睡眠/经期肤温开关（需硬件支持）。",
-                            confirmText = "开始解锁",
+                            title = "Unlock watch Samsung Health Lab?",
+                            summary = "The original configuration will be backed up and switches for antioxidant index, vascular load, and sleep/menstrual skin temperature will be turned on (hardware support is required).",
+                            confirmText = "Start unlocking",
                             command = WatchPluginCommand.SHEALTH_LABS,
                             args = argsObj("action" to "unlock_labs"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "解锁（含血压趋势）",
+                    text = "Unlocked (including blood pressure trends)",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "含血压趋势一起解锁？",
-                            summary = "注意：三星健康中「血压趋势」与「血管负荷」存在互斥逻辑，请按需选择。",
-                            confirmText = "继续解锁",
+                            title = "Unlocked together with blood pressure trends?",
+                            summary = "Note: There is mutually exclusive logic between \"Blood Pressure Trend\" and \"Vascular Load\" in Samsung Health, please select according to your needs.",
+                            confirmText = "Continue to unlock",
                             command = WatchPluginCommand.SHEALTH_LABS,
                             args = argsObj("action" to "unlock_labs", "includeBpTrend" to true),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "恢复默认配置",
+                    text = "Restore default configuration",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.SHEALTH_LABS, argsObj("action" to "restore_labs")) },
                 )
@@ -267,39 +267,39 @@ fun WatchPluginToolkitSections(
         }
 
         // =====================================================================
-        // Accordion 2: 系统保护与应用管理 (OTA + Native Apps + Data Layer APK/Pkg)
+        // Accordion 2: System protection & app management (OTA + Native Apps + Data Layer APK/Pkg)
         // =====================================================================
         CollapsibleSectionCard(
-            title = "系统保护与应用管理",
-            subtitle = "OTA 更新保护、预装应用管理与静默安装",
+            title = "System protection and application management",
+            subtitle = "OTA update protection, preinstalled app management and silent install",
             icon = WearBridgeIcons.PackageInstall,
             iconTint = colors.primary,
             iconContainer = colors.primaryContainer,
             initiallyExpanded = false,
         ) {
             ToolkitSubBlock(
-                title = "OTA 更新保护",
+                title = "OTA update protection",
             ) {
                 ToolkitCommandChip(
-                    text = "检查状态",
+                    text = "check status",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.FOTA_GUARD, argsObj("action" to "status")) },
                 )
                 ToolkitCommandChip(
-                    text = "一键冻结 OTA",
+                    text = "Freeze OTA with one click",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "冻结手表 OTA 系统更新？",
-                            summary = "将冻结 wssyncmldm、SOAgent 与向导 FOTA 组件，重启后保持生效，随时可一键恢复。",
-                            confirmText = "立即冻结",
+                            title = "Freeze watch OTA system update?",
+                            summary = "The wssyncmldm, SOAgent and wizard FOTA components will be frozen and remain in effect after restarting, and can be restored at any time with one click.",
+                            confirmText = "Freeze now",
                             command = WatchPluginCommand.FOTA_GUARD,
                             args = argsObj("action" to "freeze"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "恢复 OTA",
+                    text = "Restore OTA",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.FOTA_GUARD, argsObj("action" to "restore")) },
                 )
@@ -308,20 +308,20 @@ fun WatchPluginToolkitSections(
             CardDivider()
 
             ToolkitSubBlock(
-                title = "原生隐藏应用解锁",
+                title = "Native hidden app unlocking",
             ) {
                 ToolkitCommandChip(
-                    text = "检查状态",
+                    text = "check status",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.NATIVE_APPS, argsObj("action" to "status")) },
                 )
                 ToolkitCommandChip(
-                    text = "一键全部启用",
+                    text = "Enable them all with one click",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.NATIVE_APPS, argsObj("action" to "enable_all")) },
                 )
                 ToolkitCommandChip(
-                    text = "仅相机控制器",
+                    text = "Camera controller only",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -331,7 +331,7 @@ fun WatchPluginToolkitSections(
                     },
                 )
                 ToolkitCommandChip(
-                    text = "仅人像表盘",
+                    text = "Portrait dial only",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -341,7 +341,7 @@ fun WatchPluginToolkitSections(
                     },
                 )
                 ToolkitCommandChip(
-                    text = "仅生活助手",
+                    text = "Only life assistant",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -355,44 +355,44 @@ fun WatchPluginToolkitSections(
             CardDivider()
 
             ToolkitSubBlock(
-                title = "Data Layer 静默安装与精简",
-                subtitle = "支持覆盖降级（独立于三星插件）",
+                title = "Data Layer silent install & debloat",
+                subtitle = "Supports downgrade-overwrite (independent of Samsung plug-in)",
             ) {
                 ToolkitCommandChip(
                     text = if (plugin.silentApkUploading) {
                         val pct = plugin.silentApkUploadProgress?.let { "${(it * 100).toInt()}%" } ?: "…"
-                        "传输中 $pct"
+                        "In transit $pct"
                     } else {
-                        "选 APK 静默安装"
+                        "Select APK to install silently"
                     },
                     enabled = canSend,
                     onClick = { silentApkPicker.launch(silentApkMimeTypes) },
                 )
                 ToolkitCommandChip(
-                    text = "应用清单",
+                    text = "application list",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.PACKAGE_MANAGE, argsObj("action" to "list")) },
                 )
                 ToolkitCommandChip(
-                    text = "一键安全精简",
+                    text = "One-click security and streamlining",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "执行安全精简？",
-                            summary = "将冻结诊断遥测 (DiagMon/DQAgent)、自检工具与 Bixby 语音唤醒以省电，可随时一键恢复。",
-                            confirmText = "开始精简",
+                            title = "Executing Security Streamlining?",
+                            summary = "Freeze diagnostic telemetry (DiagMon/DQAgent), self-test tools and Bixby voice wake-up to save battery and resume at any time with one click.",
+                            confirmText = "Start streamlining",
                             command = WatchPluginCommand.PACKAGE_MANAGE,
                             args = argsObj("action" to "debloat_safe"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "恢复精简项",
+                    text = "Restore streamlined items",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.PACKAGE_MANAGE, argsObj("action" to "restore_safe")) },
                 )
                 ToolkitCommandChip(
-                    text = "管理指定包名",
+                    text = "Manage specified package name",
                     enabled = canSend,
                     onClick = { showPkgDialog = true },
                 )
@@ -400,53 +400,53 @@ fun WatchPluginToolkitSections(
         }
 
         // =====================================================================
-        // Accordion 3: 省电与后台压制 (Power Optimize)
+        // Accordion 3: Power saving & background suppression (Power Optimize)
         // =====================================================================
         CollapsibleSectionCard(
-            title = "省电优化与后台控制",
-            subtitle = "耗电诊断、深度休眠调优与后台唤醒限制",
+            title = "Power optimization & background control",
+            subtitle = "Power diagnosis, deep sleep tuning and background wake restrictions",
             icon = WearBridgeIcons.BatteryBolt,
             iconTint = colors.primary,
             iconContainer = colors.primaryContainer,
             initiallyExpanded = false,
         ) {
             ToolkitSubBlock(
-                title = "耗电体检与一键省电",
-                subtitle = "健康与传感器组件自动豁免",
+                title = "Battery checkup & one-tap power saving",
+                subtitle = "Auto-exempt health and sensor components",
             ) {
                 ToolkitCommandChip(
-                    text = "耗电体检",
+                    text = "Battery checkup",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.POWER_OPTIMIZE, argsObj("action" to "audit")) },
                 )
                 ToolkitCommandChip(
-                    text = "一键无痛省电",
+                    text = "One-tap painless power saving",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "执行一键无痛省电？",
-                            summary = "关闭 Wi-Fi/BLE 常驻扫描与位置自动时区，启用 15 秒缓存进程冻结器，冻结 L1 遥测/画像并温和压制冗余跨设备后台（重启保留，可随时还原）。",
-                            confirmText = "立即生效",
+                            title = "Run one-tap painless power saving?",
+                            summary = "Turns off Wi-Fi/BLE always-on scanning and location-based auto time zone, enables the 15-second cached process freezer, freezes L1 telemetry/profiling and gently suppresses redundant cross-device background apps (persists across reboots; restore anytime).",
+                            confirmText = "Apply now",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "apply_safe"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "深度省电 + Doze",
+                    text = "Deep power saving + Doze",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "执行深度省电与 Doze 调优？",
-                            summary = "在无痛省电基础上：将夜间 Deep Doze 维护间隔从 28 分钟拉长至 1~3 小时（健康与传感器监测应用自动豁免），冻结 Bixby 语音套件并精简非核心系统白名单，可随时一键还原。",
-                            confirmText = "深度优化",
+                            title = "Run deep power saving and Doze tuning?",
+                            summary = "Builds on painless power saving: extends the overnight Deep Doze maintenance interval from 28 minutes to 1-3 hours (health and sensor monitoring apps are exempt), freezes the Bixby voice suite and trims the non-core system allowlist; restore in one tap anytime.",
+                            confirmText = "Deep optimize",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "apply_deep", "includeBixby" to true),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "仅调优 Doze/冻结器",
+                    text = "Tune Doze/freezer only",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -456,7 +456,7 @@ fun WatchPluginToolkitSections(
                     },
                 )
                 ToolkitCommandChip(
-                    text = "还原 Doze/扫描",
+                    text = "Restore Doze/scanning",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -466,13 +466,13 @@ fun WatchPluginToolkitSections(
                     },
                 )
                 ToolkitCommandChip(
-                    text = "一键全部还原",
+                    text = "Restore everything",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "还原全部省电与后台改动？",
-                            summary = "将恢复所有分级精简包、解除预设与应用后台限制，并重置 Doze 参数、射频扫描与系统白名单。",
-                            confirmText = "全部还原",
+                            title = "Revert all power saving and background changes?",
+                            summary = "Restores all tiered debloat packages, lifts presets and app background restrictions, and resets Doze parameters, radio scanning and the system allowlist.",
+                            confirmText = "Restore all",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "restore_all"),
                         )
@@ -483,80 +483,80 @@ fun WatchPluginToolkitSections(
             CardDivider()
 
             ToolkitSubBlock(
-                title = "后台压制与分级精简",
+                title = "Background suppression & tiered debloat",
             ) {
                 ToolkitCommandChip(
-                    text = "压制第三方后台",
+                    text = "Suppress third-party background apps",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "批量压制非核心应用后台？",
-                            summary = "将非核心第三方应用的待机分桶设为 restricted 并禁止后台唤醒与 WakeLock；自动跳过三星健康、SHM、Health Services、跌倒检测、所有声明体征/健康传感器权限的应用及闹钟/支付/WearBridge。",
-                            confirmText = "开始压制",
+                            title = "Suppress background activity of non-core apps in bulk?",
+                            summary = "Sets non-core third-party apps to the restricted standby bucket and blocks background wake-ups and WakeLocks; automatically skips Samsung Health, SHM, Health Services, fall detection, every app declaring vital/health sensor permissions, plus alarms/payment/WearBridge.",
+                            confirmText = "Start suppression",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "suppress_third_party"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "指定包压制 / 解除",
+                    text = "Suppress / release specific package",
                     enabled = canSend,
                     onClick = { showBgSuppressDialog = true },
                 )
                 ToolkitCommandChip(
-                    text = "冻 L1 遥测广告",
+                    text = "Freeze L1 telemetry & ads",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "冻结 L1 遥测与广告组件？",
-                            summary = "冻结 DiagMon、DQAgent、SelfDiagnostics、Runestone 行为画像及 Android 广告/联邦学习组件。",
-                            confirmText = "立即冻结",
+                            title = "Freeze L1 telemetry and ad components?",
+                            summary = "Freezes DiagMon, DQAgent, SelfDiagnostics, Runestone behavior profiling and the Android ads/federated learning components.",
+                            confirmText = "Freeze now",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "debloat_tier", "tier" to "l1", "mode" to "freeze"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "冻 Bixby 语音",
+                    text = "Freeze Bixby voice",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "冻结 Bixby 语音套件？",
-                            summary = "冻结 Bixby 主体、语音唤醒与智能语音服务并清除抬腕助手绑定，释放约 110 MB 内存。",
-                            confirmText = "立即冻结",
+                            title = "Freeze the Bixby voice suite?",
+                            summary = "Freezes Bixby, voice wake-up and the voice service, and clears the raise-to-wake assistant binding; frees about 110 MB of RAM.",
+                            confirmText = "Freeze now",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "debloat_tier", "tier" to "bixby", "mode" to "freeze"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "冻 L2 跨设备协同",
+                    text = "Freeze L2 cross-device",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "冻结 L2 跨设备协同组件？",
-                            summary = "冻结非三星手机基本无用的 MCFDS、MDEC、SCloud、SmartThings、Buds 控制器与眼镜扩展，可随时一键恢复。",
-                            confirmText = "立即冻结",
+                            title = "Freeze L2 cross-device collaboration components?",
+                            summary = "Freezes MCFDS, MDEC, SCloud, SmartThings, Buds controller and Glasses extensions that are mostly useless on non-Samsung phones; restore in one tap anytime.",
+                            confirmText = "Freeze now",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "debloat_tier", "tier" to "l2", "mode" to "freeze"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "冻 SMT 语音合成",
+                    text = "Freeze SMT speech synthesis",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "冻结三星语音合成 (SMT)？",
-                            summary = "不使用手表朗读/语音播报时可冻结，可释放约 160 MB 常驻内存；需要时可一键恢复。",
-                            confirmText = "立即冻结",
+                            title = "Freeze Samsung TTS (SMT)?",
+                            summary = "Freeze it if you don't use watch read-aloud/speech playback; frees about 160 MB of resident memory and can be restored in one tap when needed.",
+                            confirmText = "Freeze now",
                             command = WatchPluginCommand.POWER_OPTIMIZE,
                             args = argsObj("action" to "debloat_tier", "tier" to "tts", "mode" to "freeze"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "恢复精简包",
+                    text = "Restore debloat packages",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -569,11 +569,11 @@ fun WatchPluginToolkitSections(
         }
 
         // =====================================================================
-        // Accordion 4: 模式直控、参数调优与 CSC 伪装 (Modes + Tweaks + Diag + CSC)
+        // Accordion 4: Mode direct control, parameter tuning & CSC spoofing (Modes + Tweaks + Diag + CSC)
         // =====================================================================
         CollapsibleSectionCard(
-            title = "模式直控与系统调优",
-            subtitle = "模式开关、显示参数调优、日志诊断与地区伪装",
+            title = "Mode direct control and system tuning",
+            subtitle = "Mode toggles, display parameter tuning, log diagnostics and region spoofing",
             icon = WearBridgeIcons.WatchTerminal,
             iconTint = colors.primary,
             iconContainer = colors.primaryContainer,
@@ -581,41 +581,41 @@ fun WatchPluginToolkitSections(
         ) {
             // Sub-block A: Watch Mode Direct Control with compact dual-action rows
             ToolkitStructuredBlock(
-                title = "手表模式直控",
+                title = "Watch mode direct control",
                 headerAction = {
                     ToolkitCommandChip(
-                        text = "读取模式",
+                        text = "read mode",
                         enabled = canSend,
                         onClick = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "status")) },
                     )
                 },
             ) {
                 DualCommandControlRow(
-                    title = "睡眠模式",
+                    title = "Sleep mode",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "bedtime", "value" to "on")) },
                     onDisable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "bedtime", "value" to "off")) },
                 )
                 DualCommandControlRow(
-                    title = "影院模式",
+                    title = "Cinema mode",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "theater", "value" to "on")) },
                     onDisable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "theater", "value" to "off")) },
                 )
                 DualCommandControlRow(
-                    title = "勿扰模式",
+                    title = "DND mode",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "dnd", "value" to "priority")) },
                     onDisable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "dnd", "value" to "off")) },
                 )
                 DualCommandControlRow(
-                    title = "省电模式",
+                    title = "power saving mode",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "battery_saver", "value" to "on")) },
                     onDisable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "battery_saver", "value" to "off")) },
                 )
                 DualCommandControlRow(
-                    title = "水中锁定",
+                    title = "Water lock",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "water_lock", "value" to "on")) },
                     onDisable = { dispatch(WatchPluginCommand.MODE_CONTROL, argsObj("action" to "water_lock", "value" to "off")) },
@@ -626,7 +626,7 @@ fun WatchPluginToolkitSections(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "飞行模式",
+                        text = "Airplane mode",
                         modifier = Modifier.weight(1f),
                         style = WearBridgeTheme.typography.label.copy(fontWeight = FontWeight.Medium),
                         color = colors.inkPrimary,
@@ -635,7 +635,7 @@ fun WatchPluginToolkitSections(
                         overflow = TextOverflow.Ellipsis,
                     )
                     ToolkitCommandChip(
-                        text = "开启飞行模式",
+                        text = "Turn on airplane mode",
                         enabled = canSend,
                         caution = true,
                         onClick = {
@@ -655,17 +655,17 @@ fun WatchPluginToolkitSections(
 
             // Sub-block B: System Tweaks with segmented presets + dual-action rows + custom dialogs
             ToolkitStructuredBlock(
-                title = "系统参数调优",
+                title = "System parameter tuning",
                 headerAction = {
                     ToolkitCommandChip(
-                        text = "读取参数",
+                        text = "Read parameters",
                         enabled = canSend,
                         onClick = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "status")) },
                     )
                 },
             ) {
                 PresetActionRow(
-                    title = "动画倍率",
+                    title = "Animation scale",
                     enabled = canSend,
                     options = listOf(
                         "0x" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "anim", "scale" to "0")) },
@@ -674,22 +674,22 @@ fun WatchPluginToolkitSections(
                     ),
                 )
                 PresetActionRow(
-                    title = "息屏超时",
+                    title = "Screen timeout",
                     enabled = canSend,
                     options = listOf(
-                        "15秒" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 15_000)) },
-                        "2分" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 120_000)) },
-                        "5分" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 300_000)) },
+                        "15s" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 15_000)) },
+                        "2 min" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 120_000)) },
+                        "5 min" to { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "timeout", "ms" to 300_000)) },
                     ),
                 )
                 DualCommandControlRow(
-                    title = "无线 ADB",
+                    title = "Wireless ADB",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "adb", "enabled" to true)) },
                     onDisable = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "adb", "enabled" to false)) },
                 )
                 DualCommandControlRow(
-                    title = "离腕静音",
+                    title = "Wrist-off mute",
                     enabled = canSend,
                     onEnable = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "wrist", "muteOffBody" to true)) },
                     onDisable = { dispatch(WatchPluginCommand.SYSTEM_TWEAKS, argsObj("action" to "wrist", "muteOffBody" to false)) },
@@ -699,12 +699,12 @@ fun WatchPluginToolkitSections(
                     verticalArrangement = Arrangement.spacedBy(WearBridgeTokens.ChipSpacing),
                 ) {
                     ToolkitCommandChip(
-                        text = "调整 DPI",
+                        text = "Adjust DPI",
                         enabled = canSend,
                         onClick = { showDpiDialog = true },
                     )
                     ToolkitCommandChip(
-                        text = "助手 / 手势绑定",
+                        text = "Assistant / gesture binding",
                         enabled = canSend,
                         onClick = { showGestureDialog = true },
                     )
@@ -715,20 +715,20 @@ fun WatchPluginToolkitSections(
 
             // Sub-block C: Diagnostics & Permission Grant
             ToolkitSubBlock(
-                title = "免电脑诊断与权限工具",
+                title = "Computer-free diagnostic and permission tools",
             ) {
                 ToolkitCommandChip(
-                    text = "系统快照",
+                    text = "System snapshot",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.DIAGNOSTICS, argsObj("action" to "snapshot")) },
                 )
                 ToolkitCommandChip(
-                    text = "抓取 Logcat (150 行)",
+                    text = "Capture Logcat (150 lines)",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.DIAGNOSTICS, argsObj("action" to "logcat", "lines" to 150)) },
                 )
                 ToolkitCommandChip(
-                    text = "三星健康配置清单",
+                    text = "Samsung Health configuration list",
                     enabled = canSend,
                     onClick = {
                         dispatch(
@@ -738,7 +738,7 @@ fun WatchPluginToolkitSections(
                     },
                 )
                 ToolkitCommandChip(
-                    text = "授予权限 / 通知监听",
+                    text = "Grant permissions/notify listening",
                     enabled = canSend,
                     onClick = { showPermDialog = true },
                 )
@@ -748,55 +748,55 @@ fun WatchPluginToolkitSections(
 
             // Sub-block D: Runtime CSC Spoof (Experimental)
             ToolkitSubBlock(
-                title = "运行时 CSC 地区伪装（实验性）",
-                subtitle = "仅改内存，重启手表自动复原",
+                title = "Runtime CSC region masquerading (experimental)",
+                subtitle = "Memory only; reverts automatically after watch restart",
             ) {
                 ToolkitCommandChip(
-                    text = "查看当前 CSC",
+                    text = "View current CSC",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.CSC_SPOOF, argsObj("action" to "status")) },
                 )
                 ToolkitCommandChip(
-                    text = "新加坡 XSP/SG",
+                    text = "Singapore XSP/SG",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "运行时伪装为新加坡 (XSP/SG)？",
-                            summary = "仅在内存中替换 ro.csc 销售代码与国家码并重启手表健康应用，重启手表即自动复原。",
-                            confirmText = "立即伪装",
+                            title = "Runtime disguised as Singapore (XSP/SG)?",
+                            summary = "Only replace the ro.csc sales code and country code in the memory and restart the watch health application. The watch will automatically recover after restarting.",
+                            confirmText = "Disguise now",
                             command = WatchPluginCommand.CSC_SPOOF,
                             args = argsObj("action" to "spoof", "salesCode" to "XSP", "countryIso" to "SG"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "美版 XAA/US",
+                    text = "American version XAA/US",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "运行时伪装为美版 (XAA/US)？",
-                            summary = "仅在内存中替换 ro.csc 销售代码与国家码，重启手表即自动复原。",
-                            confirmText = "立即伪装",
+                            title = "Runtime disguised as American version (XAA/US)?",
+                            summary = "Only replace the ro.csc sales code and country code in the memory, and it will automatically restore after restarting the watch.",
+                            confirmText = "Disguise now",
                             command = WatchPluginCommand.CSC_SPOOF,
                             args = argsObj("action" to "spoof", "salesCode" to "XAA", "countryIso" to "US"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "韩版 KOO/KR",
+                    text = "Korean version KOO/KR",
                     enabled = canSend,
                     onClick = {
                         askConfirm(
-                            title = "运行时伪装为韩版 (KOO/KR)？",
-                            summary = "仅在内存中替换 ro.csc 销售代码与国家码，重启手表即自动复原。",
-                            confirmText = "立即伪装",
+                            title = "Runtime disguised as Korean version (KOO/KR)?",
+                            summary = "Only replace the ro.csc sales code and country code in the memory, and it will automatically restore after restarting the watch.",
+                            confirmText = "Disguise now",
                             command = WatchPluginCommand.CSC_SPOOF,
                             args = argsObj("action" to "spoof", "salesCode" to "KOO", "countryIso" to "KR"),
                         )
                     },
                 )
                 ToolkitCommandChip(
-                    text = "还原出厂 CSC",
+                    text = "Restore factory CSC",
                     enabled = canSend,
                     onClick = { dispatch(WatchPluginCommand.CSC_SPOOF, argsObj("action" to "restore")) },
                 )
@@ -1109,12 +1109,12 @@ private fun DualCommandControlRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompactSegmentButton(
-                label = "开启",
+                label = "enabled",
                 enabled = enabled,
                 onClick = onEnable,
             )
             CompactSegmentButton(
-                label = "关闭",
+                label = "disabled",
                 enabled = enabled,
                 onClick = onDisable,
             )
@@ -1262,7 +1262,7 @@ private fun ToolkitInputField(
             ) {
                 Icon(
                     imageVector = MiuixIcons.Close,
-                    contentDescription = "清除输入",
+                    contentDescription = "Clear input",
                     modifier = Modifier.size(14.dp),
                     tint = colors.inkSecondary,
                 )
@@ -1475,13 +1475,13 @@ private fun CustomGestureDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TextButton(
-                    text = "抬腕助手",
+                    text = "Wrist-raise assistant",
                     onClick = { onSetAssistant(component.trim()) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
                 TextButton(
-                    text = "手势启动",
+                    text = "Gesture launch",
                     onClick = { onSetGestureApp(component.trim()) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),

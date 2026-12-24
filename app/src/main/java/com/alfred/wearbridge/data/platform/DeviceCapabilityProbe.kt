@@ -82,14 +82,14 @@ class DeviceCapabilityProbe(
                     id = CapabilityId.HEALTH_SINK_MI_HEALTH,
                     availability = CapabilityAvailability.MISSING_HOST_APP,
                     hostPackage = PackageNames.MI_HEALTH,
-                    reason = "未安装小米运动健康",
+                    reason = "Not installedXiaomi Sports Health",
                 )
             },
             CapabilityId.RECORDER_EXPORT_MIUI to when {
                 !profile.isXiaomiRom -> CapabilityResolution(
                     id = CapabilityId.RECORDER_EXPORT_MIUI,
                     availability = CapabilityAvailability.UNSUPPORTED_ROM,
-                    reason = "仅适用于小米 MIUI / HyperOS",
+                    reason = "Only applies to Xiaomi MIUI / HyperOS",
                 )
 
                 miSoundRecorderInstalled -> CapabilityResolution(
@@ -103,7 +103,7 @@ class DeviceCapabilityProbe(
                     id = CapabilityId.RECORDER_EXPORT_MIUI,
                     availability = CapabilityAvailability.MISSING_HOST_APP,
                     hostPackage = PackageNames.SOUND_RECORDER,
-                    reason = "未安装小米录音机",
+                    reason = "Xiaomi Recorder is not installed",
                 )
             },
             CapabilityId.RECORDER_EXPORT_GENERIC to CapabilityResolution(
@@ -137,7 +137,7 @@ class DeviceCapabilityProbe(
                 CapabilityResolution(
                     id = CapabilityId.BT_BATTERY_BROADCAST,
                     availability = CapabilityAvailability.MISSING_HOST_APP,
-                    reason = "未检测到系统蓝牙服务包",
+                    reason = "No system Bluetooth service package detected",
                 )
             },
             CapabilityId.HYPEROS_FOCUS_NOTIFICATION to if (profile.supportsHyperOsFocus) {
@@ -150,28 +150,28 @@ class DeviceCapabilityProbe(
                 CapabilityResolution(
                     id = CapabilityId.HYPEROS_FOCUS_NOTIFICATION,
                     availability = CapabilityAvailability.UNSUPPORTED_ROM,
-                    reason = "仅适用于小米 HyperOS",
+                    reason = "Only applies to Xiaomi HyperOS",
                 )
             },
             CapabilityId.HYPEROS_DEVICE_CENTER to when {
                 !profile.isXiaomiRom -> CapabilityResolution(
                     id = CapabilityId.HYPEROS_DEVICE_CENTER,
                     availability = CapabilityAvailability.UNSUPPORTED_ROM,
-                    reason = "仅适用于小米 HyperOS",
+                    reason = "Only applies to Xiaomi HyperOS",
                 )
 
                 !miHealthInstalled -> CapabilityResolution(
                     id = CapabilityId.HYPEROS_DEVICE_CENTER,
                     availability = CapabilityAvailability.MISSING_HOST_APP,
                     hostPackage = PackageNames.MI_HEALTH,
-                    reason = "需安装小米运动健康作为融合设备桥接宿主",
+                    reason = "Xiaomi Sports Health is required as the Smart Hub bridge host",
                 )
 
                 !milinkProviderPresent -> CapabilityResolution(
                     id = CapabilityId.HYPEROS_DEVICE_CENTER,
                     availability = CapabilityAvailability.MISSING_PREREQUISITE,
                     hostPackage = PackageNames.MILINK_SERVICE,
-                    reason = "缺少 HyperOS 融合设备中心服务（com.milink.service）",
+                    reason = "Missing HyperOS Smart Hub service (com.milink.service)",
                 )
 
                 else -> CapabilityResolution(
@@ -191,7 +191,7 @@ class DeviceCapabilityProbe(
                 CapabilityResolution(
                     id = CapabilityId.ROM_AUTOSTART_SETTINGS,
                     availability = CapabilityAvailability.UNSUPPORTED_ROM,
-                    reason = "当前系统无独立自启动管理页",
+                    reason = "No standalone auto-start management page on this system",
                 )
             },
             CapabilityId.ROM_MIUI_APPOPS to if (profile.isXiaomiRom) {
@@ -204,7 +204,7 @@ class DeviceCapabilityProbe(
                 CapabilityResolution(
                     id = CapabilityId.ROM_MIUI_APPOPS,
                     availability = CapabilityAvailability.UNSUPPORTED_ROM,
-                    reason = "仅适用于小米 MIUI / HyperOS",
+                    reason = "Only applies to Xiaomi MIUI / HyperOS",
                 )
             },
         )
@@ -219,7 +219,7 @@ class DeviceCapabilityProbe(
                 id = CapabilityId.CLOCK_ALARM_BRIDGE,
                 availability = CapabilityAvailability.MISSING_HOST_APP,
                 hostPackage = PackageNames.DESKCLOCK,
-                reason = "未安装已适配的时钟应用",
+                reason = "No supported clock app installed",
             )
         }
         val hasXiaomiAdditionProvider = hasContentProvider(
@@ -238,7 +238,7 @@ class DeviceCapabilityProbe(
                 id = CapabilityId.CLOCK_ALARM_BRIDGE,
                 availability = CapabilityAvailability.HOST_APP_MISMATCH,
                 hostPackage = PackageNames.DESKCLOCK,
-                reason = "当前系统的 com.android.deskclock 非小米时钟实现（缺少 AdditionProvider）",
+                reason = "com.android.deskclock on this system is not the Xiaomi clock implementation (missing AdditionProvider)",
             )
         }
     }

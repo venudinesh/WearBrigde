@@ -84,7 +84,7 @@ fun WatchApkInstallCard(
     }
 
     val statusPill = when {
-        apkState.isStaging -> Triple("解析中", colors.onPrimaryContainer, colors.primaryContainer)
+        apkState.isStaging -> Triple("Parsing", colors.onPrimaryContainer, colors.primaryContainer)
         isSending -> Triple(
             if (apkState.lastTransport.label.isNotEmpty()) {
                 "${apkState.lastTransport.label} is in transit"
@@ -95,8 +95,8 @@ fun WatchApkInstallCard(
             colors.primaryContainer,
         )
 
-        apkState.lastSuccess == true -> Triple("已推送", colors.onSuccessContainer, colors.successContainer)
-        apkState.lastSuccess == false -> Triple("推送失败", colors.onDangerContainer, colors.dangerContainer)
+        apkState.lastSuccess == true -> Triple("Pushed", colors.onSuccessContainer, colors.successContainer)
+        apkState.lastSuccess == false -> Triple("Push failed", colors.onDangerContainer, colors.dangerContainer)
         else -> null
     }
 
@@ -113,7 +113,7 @@ fun WatchApkInstallCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = if (staged != null) "已选安装包" else "通过三星手表插件通道推送安装",
+                    text = if (staged != null) "Install package selected" else "Push and install via the Samsung watch plug-in channel",
                     modifier = Modifier.weight(1f),
                     style = if (staged != null) type.rowTitle else type.cardSummary,
                     color = if (staged != null) colors.inkPrimary else colors.inkSecondary,
@@ -131,7 +131,7 @@ fun WatchApkInstallCard(
 
             if (state.isChecked && !state.isModuleActive) {
                 InlineCallout(
-                    text = "请先在 LSPosed 启用模块并勾选手表插件",
+                    text = "Enable the module in LSPosed and check the watch plug-in first",
                     tone = CalloutTone.WARNING,
                     icon = MiuixIcons.Info,
                 )
@@ -217,9 +217,9 @@ fun WatchApkInstallCard(
             ) {
                 ActionChip(
                     text = when {
-                        apkState.isStaging -> "解析中…"
-                        staged != null -> "更换文件"
-                        else -> "选择 APK 文件"
+                        apkState.isStaging -> "Parsing…"
+                        staged != null -> "Change file"
+                        else -> "Select APK file"
                     },
                     icon = WearBridgeIcons.PackageInstall,
                     prominent = staged == null && !isBusy,
@@ -230,7 +230,7 @@ fun WatchApkInstallCard(
 
                 if (staged != null) {
                     ActionChip(
-                        text = if (isSending) "正在推送…" else "推送至手表",
+                        text = if (isSending) "Pushing…" else "Push to watch",
                         icon = MiuixIcons.Update,
                         prominent = !isBusy,
                         enabled = !isBusy,
@@ -241,7 +241,7 @@ fun WatchApkInstallCard(
 
                 if (staged != null || isSending) {
                     ActionChip(
-                        text = if (isSending) "重置" else "清除",
+                        text = if (isSending) "Reset" else "Clear",
                         icon = MiuixIcons.Close,
                         prominent = false,
                         enabled = !apkState.isStaging,
@@ -259,7 +259,7 @@ fun WatchApkInstallCard(
         CardDivider()
 
         ChoiceChipsRow(
-            title = "推送传输通道",
+            title = "push transport channel",
             summary = null,
             options = transferOptions,
             selected = apkState.transferMode,

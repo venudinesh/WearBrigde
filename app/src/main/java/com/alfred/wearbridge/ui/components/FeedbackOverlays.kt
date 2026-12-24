@@ -128,7 +128,7 @@ fun FailureDialog(
                 .padding(14.dp),
         ) {
             Text(
-                text = output.ifBlank { "未返回详细日志。" },
+                text = output.ifBlank { "No detailed log returned." },
                 style = type.codeMono,
                 color = colors.inkSecondary,
             )
@@ -221,7 +221,7 @@ fun ReleaseNotesSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StatusPill(
-                        text = if (update.isPrerelease) "测试版" else "正式版",
+                        text = if (update.isPrerelease) "beta version" else "Official version",
                         contentColor = if (update.isPrerelease) colors.onWarningContainer else colors.onPrimaryContainer,
                         containerColor = if (update.isPrerelease) colors.warningContainer else colors.primaryContainer,
                     )
@@ -255,7 +255,7 @@ fun ReleaseNotesSheet(
                 ) {
                     Text(
                         text = update.notes.ifBlank {
-                            "此版本通过 GitHub Releases 发布，点击下方按钮即可在应用内直接下载并安装更新。"
+                            "This version is released via GitHub Releases, and you can download and install the update directly from within the app by clicking the button below."
                         },
                         style = type.body,
                         color = colors.inkPrimary,
@@ -467,7 +467,7 @@ private val ScopeEntries = listOf(
         true,
     ),
     ScopeEntry(
-        "小米时钟",
+        "Xiaomi Clock",
         PackageNames.DESKCLOCK,
         "Two-way synchronization of mobile alarm clock, countdown and world clock, ring reminder push and watch side control",
         false,
@@ -493,19 +493,19 @@ private val ScopeEntries = listOf(
     ScopeEntry(
         "Xiaomi Sports Health",
         PackageNames.MI_HEALTH,
-        "后台无头写入 21 类手表健康、运动与睡眠数据",
+        "Headless background writing of 21 categories of watch health, exercise, and sleep data",
         false,
     ),
     ScopeEntry(
-        "系统蓝牙 (AOSP / OEM)",
+        "System Bluetooth (AOSP / OEM)",
         PackageNames.BLUETOOTH,
         "Announce the real-time battery and charging status of the watch to the system Bluetooth (Bluetooth settings, status bar and battery widget)",
         false,
     ),
     ScopeEntry(
-        "系统蓝牙 (Google Mainline)",
+        "System Bluetooth (Google Mainline)",
         PackageNames.GOOGLE_BLUETOOTH,
-        "Pixel / GMS Mainline 机型的系统蓝牙电量公告服务",
+        "System Bluetooth battery broadcast service for Pixel / GMS Mainline devices",
         false,
     ),
 )
@@ -548,7 +548,7 @@ fun ScopeInfoSheet(
                 .padding(bottom = 20.dp),
         ) {
             Text(
-                text = "当前设备适用 ${visibleEntries.size} 个作用域（手表插件按已安装机型勾选其一即可）；启用模块或修改作用域后，请重启手机让 Hook 生效。",
+                text = "This device supports ${visibleEntries.size} scopes (check the watch plug-in for the installed watch model); after enabling the module or changing scopes, restart the phone for Hooks to take effect.",
                 style = type.cardSummary,
                 color = colors.inkSecondary,
             )
@@ -581,7 +581,7 @@ fun ScopeInfoSheet(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             StatusPill(
-                                text = if (entry.required) "必需" else "扩展",
+                                text = if (entry.required) "required" else "Expand",
                                 contentColor = if (entry.required) colors.onPrimaryContainer else colors.inkSecondary,
                                 containerColor = if (entry.required) colors.primaryContainer else colors.well,
                             )
@@ -610,7 +610,7 @@ fun ScopeInfoSheet(
                                 )
                                 when (pkgCompat.inLspScope) {
                                     true -> MicroBadge(
-                                        text = "已勾选作用域",
+                                        text = "Scope checked",
                                         contentColor = colors.onSuccessContainer,
                                         containerColor = colors.successContainer,
                                     )
@@ -618,7 +618,7 @@ fun ScopeInfoSheet(
                                     false -> {
                                         if (pkgCompat.installed) {
                                             MicroBadge(
-                                                text = "未勾选作用域",
+                                                text = "Scope is not checked",
                                                 contentColor = colors.onWarningContainer,
                                                 containerColor = colors.warningContainer,
                                             )
