@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "Fork-only rewrites applied after English translation. Production constants and matching unit-test fixtures point at venudinesh forks so in-app updates stay English.",
+  "replacements": [
+    {
+      "from": "https://github.com/799953468/WearBrigde",
+      "to": "https://github.com/venudinesh/WearBrigde"
+    },
+    {
+      "from": "https://api.github.com/repos/799953468/WearBrigde",
+      "to": "https://api.github.com/repos/venudinesh/WearBrigde"
+    },
+    {
+      "from": "https://github.com/799953468/WearDirtyFrag-Release",
+      "to": "https://github.com/venudinesh/WearDirtyFrag-Release"
+    },
+    {
+      "from": "https://api.github.com/repos/799953468/WearDirtyFrag-Release",
+      "to": "https://api.github.com/repos/venudinesh/WearDirtyFrag-Release"
+    }
+  ],
+  "verifyContains": [
+    {
+      "path": "app/src/main/java/com/alfred/wearbridge/core/contract/PackageNames.kt",
+      "text": "https://api.github.com/repos/venudinesh/WearBrigde/releases/latest"
+    },
+    {
+      "path": "app/src/main/java/com/alfred/wearbridge/core/contract/PackageNames.kt",
+      "text": "https://api.github.com/repos/venudinesh/WearDirtyFrag-Release/releases?per_page=20"
+    }
+  ]
+}

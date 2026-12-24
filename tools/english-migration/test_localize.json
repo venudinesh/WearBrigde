@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "note": "Deterministic localization of upstream unit-test expectations to match the English phone source. Sample data (Chinese input strings echoed by tests) is intentionally preserved. Apply after translating app/src/main; fork URL fixtures are handled by fork_overrides.json.",
+  "files": {
+    "app/src/test/java/com/alfred/wearbridge/core/alarm/AlarmProtocolMapperTest.kt": [
+      {
+        "from": "        assertEquals(\"法定工作日\", payload.alarmName)",
+        "to": "        assertEquals(\"Legal working days\", payload.alarmName)"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/core/apk/WatchApkModelsTest.kt": [
+      {
+        "from": "        assertEquals(\"正常关闭\", WatchApkFileNamePolicy.formatChannelCloseReason(0, 0))\n        assertEquals(\"手表蓝牙连接已断开\", WatchApkFileNamePolicy.formatChannelCloseReason(1, 0))",
+        "to": "        assertEquals(\"Normal shutdown\", WatchApkFileNamePolicy.formatChannelCloseReason(0, 0))\n        assertEquals(\"The watch Bluetooth connection has been disconnected\", WatchApkFileNamePolicy.formatChannelCloseReason(1, 0))"
+      },
+      {
+        "from": "            \"连接超时（请确认手表在线且在附近），错误码 13\",",
+        "to": "            \"Connection timed out (please make sure the watch is online and nearby), error code 13\","
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/core/clock/TimerProtocolCodecTest.kt": [
+      {
+        "from": "        assertEquals(\"计时中 · 共 05:00\", running.text)",
+        "to": "        assertEquals(\"Running · 05:00 total\", running.text)"
+      },
+      {
+        "from": "        assertEquals(\"暂停\", running.primaryActionTitle)",
+        "to": "        assertEquals(\"Pause\", running.primaryActionTitle)"
+      },
+      {
+        "from": "        assertEquals(\"取消\", running.secondaryActionTitle)",
+        "to": "        assertEquals(\"Cancel\", running.secondaryActionTitle)"
+      },
+      {
+        "from": "        assertEquals(\"倒计时\", runningOneMin!!.title)",
+        "to": "        assertEquals(\"Countdown\", runningOneMin!!.title)"
+      },
+      {
+        "from": "        assertEquals(\"已暂停 · 剩余 02:05 / 05:00\", paused.text)\n        assertEquals(\"暂停 02:05\", paused.shortCriticalText)",
+        "to": "        assertEquals(\"Paused · 02:05 / 05:00 remaining\", paused.text)\n        assertEquals(\"Pause 02:05\", paused.shortCriticalText)"
+      },
+      {
+        "from": "        assertEquals(\"继续\", paused.primaryActionTitle)",
+        "to": "        assertEquals(\"Continue\", paused.primaryActionTitle)"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/core/compat/WearBridgeHookCatalogTest.kt": [
+      {
+        "from": "        assertEquals(\"手表遥控相机\", registry.featureById(WearBridgeHookCatalog.FEATURE_CAMERA_CONTROLLER)!!.displayName)",
+        "to": "        assertEquals(\"Watch Remote Camera\", registry.featureById(WearBridgeHookCatalog.FEATURE_CAMERA_CONTROLLER)!!.displayName)"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/core/telemetry/WatchTelemetryPolicyTest.kt": [
+      {
+        "from": "        assertTrue(title.contains(\"保护\"))",
+        "to": "        assertTrue(title.contains(\"protection\"))"
+      },
+      {
+        "from": "        assertEquals(\"1 小时 25 分\", WatchTelemetryPolicy.formatRemainingDuration(85 * 60_000))\n        assertEquals(\"45 分钟\", WatchTelemetryPolicy.formatRemainingDuration(45 * 60_000))\n        assertEquals(\"2 小时\", WatchTelemetryPolicy.formatRemainingDuration(120 * 60_000))",
+        "to": "        assertEquals(\"1 hour 25 minutes\", WatchTelemetryPolicy.formatRemainingDuration(85 * 60_000))\n        assertEquals(\"45 minutes\", WatchTelemetryPolicy.formatRemainingDuration(45 * 60_000))\n        assertEquals(\"2 hours\", WatchTelemetryPolicy.formatRemainingDuration(120 * 60_000))"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/apk/WatchApkRepositoryTest.kt": [
+      {
+        "from": "            detail = \"未检测到已连接的手表，请先确认 Galaxy Wearable 已连接手表\",",
+        "to": "            detail = \"No connected watch detected. Make sure Galaxy Wearable is connected to a watch.\","
+      },
+      {
+        "from": "                detail = \"未检测到已连接的手表，请先确认 Galaxy Wearable 已连接手表\",",
+        "to": "                detail = \"No connected watch detected. Make sure Galaxy Wearable is connected to a watch.\","
+      },
+      {
+        "from": "                detail = \"未检测到已连接的手表，请先确认 Galaxy Wearable 已连接手表\",",
+        "to": "                detail = \"No connected watch detected. Make sure Galaxy Wearable is connected to a watch.\","
+      },
+      {
+        "from": "                detail = \"未检测到已连接的手表，请先确认 Galaxy Wearable 已连接手表\",",
+        "to": "                detail = \"No connected watch detected. Make sure Galaxy Wearable is connected to a watch.\","
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/health/HealthBridgeRepositoryTest.kt": [
+      {
+        "from": "        assertTrue(result.summary.contains(\"小米运动健康尚未登录或未初始化\"))",
+        "to": "        assertTrue(result.summary.contains(\"Xiaomi Sports Health has not been logged in or has not been initialized\"))"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/keepalive/KeepAliveRepositoryTest.kt": [
+      {
+        "from": "        assertTrue(result.summary.contains(\"已加固 3 个目标\"))\n        assertTrue(result.summary.contains(\"拉起 1 个插件\"))\n        assertTrue(result.summary.contains(\"OOM -700：2 进程\"))",
+        "to": "        assertTrue(result.summary.contains(\"3 targets hardened\"))\n        assertTrue(result.summary.contains(\"1 plugin revived\"))\n        assertTrue(result.summary.contains(\"OOM -700: 2 processes protected\"))"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/telemetry/SyncStatsAggregatorTest.kt": [
+      {
+        "from": "        // Expected weekday sequence: Sun..Fri + \"今天\"\n        assertEquals(listOf(\"周日\", \"周一\", \"周二\", \"周三\", \"周四\", \"周五\", \"今天\"), trend.map { it.label })",
+        "to": "        // Expected weekday sequence: Sun..Fri + \"Today\"\n        assertEquals(\n            listOf(\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Today\"),\n            trend.map { it.label },\n        )"
+      },
+      {
+        "from": "            SyncStatsAggregator.inferLegacyDirection(\"手机勿扰变化，已推送到手表\"),",
+        "to": "            SyncStatsAggregator.inferLegacyDirection(\"Phone DND changed, pushed to watch\"),"
+      },
+      {
+        "from": "            SyncStatsAggregator.inferLegacyDirection(\"手表进入睡眠，已开启手机勿扰（仅限优先打扰）\"),",
+        "to": "            SyncStatsAggregator.inferLegacyDirection(\"Watch entered sleep; phone DND enabled (Priority only)\"),"
+      },
+      {
+        "from": "            SyncStatsAggregator.inferLegacyDirection(\"备用链路：已关闭手机勿扰\"),",
+        "to": "            SyncStatsAggregator.inferLegacyDirection(\"Fallback link: phone DND disabled\"),"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/watchlink/WatchPluginRepositoryTest.kt": [
+      {
+        "from": "        assertTrue(repo.state.value.securityError!!.contains(\"签名指纹\"))",
+        "to": "        assertTrue(repo.state.value.securityError!!.contains(\"signature fingerprint\"))"
+      },
+      {
+        "from": "        assertTrue(repo.state.value.securityError!!.contains(\"身份签名校验失败\"))",
+        "to": "        assertTrue(repo.state.value.securityError!!.contains(\"identity signature verification\"))"
+      },
+      {
+        "from": "        assertTrue(repo.state.value.securityError!!.contains(\"时间戳\"))",
+        "to": "        assertTrue(repo.state.value.securityError!!.contains(\"timestamp\"))"
+      }
+    ],
+    "app/src/test/java/com/alfred/wearbridge/data/recorder/VoiceRecorderBridgeTest.kt": [
+      {
+        "from": "import org.junit.Assert.assertTrue\nimport org.junit.Rule",
+        "to": "import org.junit.Assert.assertTrue\nimport org.junit.Assume.assumeFalse\nimport org.junit.Rule"
+      },
+      {
+        "from": "    fun copiesRecordingDirectlyViaFileIoAndTriggersMediaScanner() {\n        val watchRoot = tempFolder.newFolder(\"Recordings\")",
+        "to": "    fun copiesRecordingDirectlyViaFileIoAndTriggersMediaScanner() {\n        // VoiceRecorderPathPolicy only accepts POSIX absolute paths; Windows temp roots are drive-letter paths.\n        assumeFalse(System.getProperty(\"os.name\").orEmpty().startsWith(\"Windows\", ignoreCase = true))\n        val watchRoot = tempFolder.newFolder(\"Recordings\")"
+      }
+    ]
+  }
+}
