@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Multi-line / restructured rewrites that are not 1:1 line swaps. 'from' is exact source text (LF newlines, original indentation); 'to' is the English replacement.",
+  "rewrites": [
+    {
+      "from": "                details += \"拉起 ${metrics.revivedPackages.size} 个插件\"",
+      "to": "                val count = metrics.revivedPackages.size\n                details += \"$count ${if (count == 1) \"plugin\" else \"plugins\"} revived\""
+    },
+    {
+      "from": "                details += \"解冻 ${metrics.thawedPids} 进程\"",
+      "to": "                val count = metrics.thawedPids\n                details += \"$count ${if (count == 1) \"process\" else \"processes\"} unfrozen\""
+    },
+    {
+      "from": "                details += \"OOM ${KeepAliveConfig.TARGET_OOM_ADJ}：${metrics.oomProtectedPids} 进程\"",
+      "to": "                val count = metrics.oomProtectedPids\n                details += \"OOM ${KeepAliveConfig.TARGET_OOM_ADJ}: $count ${if (count == 1) \"process\" else \"processes\"} protected\""
+    },
+    {
+      "from": "raw.replace(\"DirtyFrag 插件\", \"手表插件\")\n        .replace(\"DirtyFrag\", \"手表\")\n        .replace(\"手表手表\", \"手表\")",
+      "to": "raw.replace(\"DirtyFrag plugin\", \"Watch plugin\")\n        .replace(\"DirtyFrag\", \"Watch\")"
+    },
+    {
+      "from": "        val minutes = totalMinutes % 60\n        return when {\n            hours > 0 && minutes > 0 -> \"$hours 小时 $minutes 分\"",
+      "to": "        val minutes = totalMinutes % 60\n        val hourLabel = if (hours == 1) \"hour\" else \"hours\"\n        val minuteLabel = if (minutes == 1) \"minute\" else \"minutes\"\n        return when {\n            hours > 0 && minutes > 0 -> \"$hours 小时 $minutes 分\""
+    }
+  ]
+}

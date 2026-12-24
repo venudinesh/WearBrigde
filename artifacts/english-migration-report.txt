@@ -1,0 +1,3 @@
+=== english-migration 2026-12-24 18:01:25 ===
+PHONE mode: source=D:\Projects\Wear bridge\WearBrigde\app\src\main
+PHONE: files needing/having translation=0 lines translated=0 rewrites=0 residual=0
