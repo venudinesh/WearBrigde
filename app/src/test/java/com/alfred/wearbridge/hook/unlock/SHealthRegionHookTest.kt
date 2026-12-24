@@ -187,6 +187,81 @@ class SHealthRegionHookTest {
     }
 
     @Test
+    fun preservesRealChinaApkThroughLsposedApi102AndObfuscatedBridgeFrames() {
+        val syncIntegrityCallers = listOf(
+            "com.samsung.android.sdk.healthdata.privileged.AccountOperation" to "isValidSync",
+            "com.samsung.android.sdk.healthdata.privileged.AccountOperation" to "isGuidChanged",
+            "com.samsung.android.sdk.healthdata.privileged.util.RemotePreferencesHelper" to "isShdWithdrawn",
+            "com.samsung.android.service.health.server.SyncStatusProvider" to "isWithdrawnToShd",
+        )
+        for ((cls, method) in syncIntegrityCallers) {
+            // Real LSPosed / JingMatrix API 102 stack with org.lsposed.lspd + J.callback (no FlavorUtil frame).
+            val lsposedStack = arrayOf(
+                frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installFlavorUtilManaged\$lambda\$0"),
+                frame("com.alfred.wearbridge.core.compat.CircuitBreakerEngine", "executeManaged"),
+                frame("com.alfred.wearbridge.hook.compat.XposedHookBackend\$installHook\$handle\$1", "intercept"),
+                frame("org.lsposed.lspd.impl.LSPosedHookCallback", "proceed"),
+                frame("org.lsposed.lspd.impl.LSPosedBridge\$NativeHooker", "callback"),
+                frame("J", "callback"),
+                frame(cls, method),
+            )
+            assertTrue(
+                "Expected real FlavorUtil.isChinaApk() preserved through org.lsposed/J.callback for $cls.$method",
+                SHealthRegionHook.shouldPreserveRealChinaApk(lsposedStack),
+            )
+
+            // Unknown/obfuscated third-party Xposed bridge frame with no LSPHooker_ or FlavorUtil frame.
+            val unknownBridgeStack = arrayOf(
+                frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installFlavorUtilManaged\$lambda\$0"),
+                frame("o.x1", "dispatch"),
+                frame(cls, method),
+            )
+            assertTrue(
+                "Expected fail-safe sync-integrity scan to preserve real FlavorUtil.isChinaApk() for $cls.$method",
+                SHealthRegionHook.shouldPreserveRealChinaApk(unknownBridgeStack),
+            )
+        }
+
+        // Feature callers behind org.lsposed / obfuscated bridge + J.callback still unlock cleanly.
+        val featureBehindLsposed = arrayOf(
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installFlavorUtilManaged\$lambda\$0"),
+            frame("kotlin.jvm.functions.Function1", "invoke"),
+            frame("org.lsposed.lspd.impl.LSPosedBridge", "handleHookedMethod"),
+            frame("o.x1", "a"),
+            frame("J", "callback"),
+            frame("xp80", "q"),
+            frame("com.samsung.android.app.shealth.home.HomeDashboardActivity", "onCreate"),
+        )
+        assertFalse(SHealthRegionHook.shouldPreserveRealChinaApk(featureBehindLsposed))
+    }
+
+    @Test
+    fun unlocksHealthConnectThroughLsposedApi102FramesWithoutLeakingIntoOuterHook() {
+        val hcBehindLsposed = arrayOf(
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installHealthConnectManaged\$lambda\$0"),
+            frame("org.lsposed.lspd.impl.LSPosedHookCallback", "proceed"),
+            frame("o.x1", "a"),
+            frame("J", "callback"),
+            frame("cfe", "d"),
+            frame("com.samsung.android.app.shealth.home.settings.HomeSettingsMainActivity", "onCreate"),
+        )
+        assertTrue(SHealthRegionHook.shouldUnlockHealthConnect710(hcBehindLsposed))
+
+        // Nested WearBridge hook: non-HC obfuscated caller (`dod.e`) invokes `s080.n0()` while
+        // `DataChangeReceiver` sits behind an outer hook deeper in the stack.
+        val nestedOuterHookStack = arrayOf(
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installHealthConnectManaged\$lambda\$0"),
+            frame("org.lsposed.lspd.impl.LSPosedBridge", "handleHookedMethod"),
+            frame("LSPHooker_2", "n0"),
+            frame("dod", "e"),
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installGmsTransportManaged\$lambda\$0"),
+            frame("LSPHooker_1", "e"),
+            frame("com.samsung.android.app.shealth.hsp.DataChangeReceiver", "onReceive"),
+        )
+        assertFalse(SHealthRegionHook.shouldUnlockHealthConnect710(nestedOuterHookStack))
+    }
+
+    @Test
     fun unlocksHealthConnect710OnlyForHealthConnectCallers() {
         val hcCallers = listOf(
             "cfe" to "d",
@@ -229,5 +304,115 @@ class SHealthRegionHookTest {
         assertNotNull(cscMethod)
         assertEquals("isChinaDevice", cscMethod!!.name)
         assertNull(SHealthRegionHook.findCscChinaDeviceMethod(EmptyHelper::class.java))
+    }
+
+    @Test
+    fun globalApkWithChinaAccountBridgesSyncIntegrityAndCloudEndpointsWithoutTouchingGlobalAccounts() {
+        val syncStack = arrayOf(
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installFlavorUtilManaged\$lambda\$0"),
+            frame("org.lsposed.lspd.impl.LSPosedBridge", "handleHookedMethod"),
+            frame("J", "callback"),
+            frame("com.samsung.android.sdk.healthdata.privileged.AccountOperation", "isValidSync"),
+        )
+        val featureStack = arrayOf(
+            frame("com.alfred.wearbridge.hook.unlock.SHealthRegionHook", "installFlavorUtilManaged\$lambda\$0"),
+            frame("org.lsposed.lspd.impl.LSPosedBridge", "handleHookedMethod"),
+            frame("J", "callback"),
+            frame("bl80", "q"),
+        )
+
+        // Play Store Global APK (realIsChinaApk=false) + CN account -> sync integrity bridged to true, features stay false.
+        assertTrue(
+            SHealthRegionHook.resolveFlavorIsChinaApk(
+                realIsChinaApk = false,
+                advancedUnlockEnabled = true,
+                regionUnlockEnabled = true,
+                isChinaAccount = true,
+                stackTrace = syncStack,
+            ),
+        )
+        assertFalse(
+            SHealthRegionHook.resolveFlavorIsChinaApk(
+                realIsChinaApk = false,
+                advancedUnlockEnabled = true,
+                regionUnlockEnabled = true,
+                isChinaAccount = true,
+                stackTrace = featureStack,
+            ),
+        )
+        assertEquals(
+            SHealthRegionHook.CHINA_CLOUD_ENDPOINT,
+            SHealthRegionHook.resolveChinaCloudEndpoint(
+                originalUrl = "https://api.samsungcloud.com",
+                realIsChinaApk = false,
+                regionUnlockEnabled = true,
+                isChinaAccount = true,
+            ),
+        )
+        assertTrue(
+            SHealthRegionHook.resolveChinaConsentGranted(
+                originalGranted = false,
+                realIsChinaApk = false,
+                regionUnlockEnabled = true,
+                isChinaAccount = true,
+            ),
+        )
+
+        // Play Store Global APK + non-CN account (HK/US) -> untouched global cloud sync.
+        assertFalse(
+            SHealthRegionHook.resolveFlavorIsChinaApk(
+                realIsChinaApk = false,
+                advancedUnlockEnabled = true,
+                regionUnlockEnabled = true,
+                isChinaAccount = false,
+                stackTrace = syncStack,
+            ),
+        )
+        assertEquals(
+            "https://api.samsungcloud.com",
+            SHealthRegionHook.resolveChinaCloudEndpoint(
+                originalUrl = "https://api.samsungcloud.com",
+                realIsChinaApk = false,
+                regionUnlockEnabled = true,
+                isChinaAccount = false,
+            ),
+        )
+        assertFalse(
+            SHealthRegionHook.resolveChinaConsentGranted(
+                originalGranted = false,
+                realIsChinaApk = false,
+                regionUnlockEnabled = true,
+                isChinaAccount = false,
+            ),
+        )
+
+        // Region unlock disabled -> always preserves real values.
+        assertFalse(
+            SHealthRegionHook.resolveFlavorIsChinaApk(
+                realIsChinaApk = false,
+                advancedUnlockEnabled = false,
+                regionUnlockEnabled = false,
+                isChinaAccount = true,
+                stackTrace = syncStack,
+            ),
+        )
+        assertEquals(
+            "https://api.samsungcloud.com",
+            SHealthRegionHook.resolveChinaCloudEndpoint(
+                originalUrl = "https://api.samsungcloud.com",
+                realIsChinaApk = false,
+                regionUnlockEnabled = false,
+                isChinaAccount = true,
+            ),
+        )
+
+        // Country code normalization.
+        assertTrue(SHealthRegionHook.isChinaAccountCountryCode("CN"))
+        assertTrue(SHealthRegionHook.isChinaAccountCountryCode(" cn "))
+        assertTrue(SHealthRegionHook.isChinaAccountCountryCode("CHN"))
+        assertFalse(SHealthRegionHook.isChinaAccountCountryCode("HK"))
+        assertFalse(SHealthRegionHook.isChinaAccountCountryCode("US"))
+        assertFalse(SHealthRegionHook.isChinaAccountCountryCode(null))
+        assertFalse(SHealthRegionHook.isChinaAccountCountryCode(""))
     }
 }

@@ -1,5 +1,6 @@
 package com.alfred.wearbridge.data.shell
 
+import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
 /** Result of executing one or more commands through a privileged shell. */
@@ -39,21 +40,40 @@ object RootShell : ShellExecutor {
             writer.write("exit")
             writer.newLine()
         }
-        val output = StringBuilder()
+        val output = StringBuffer()
         val pump = Thread({
-            process.inputStream.bufferedReader().useLines { lines ->
-                lines.forEach { output.appendLine(it) }
-            }
-        }, "WearBridge-RootShellPump").apply { start() }
+            drainStreamSafely(process.inputStream, output)
+        }, "WearBridge-RootShellPump").apply {
+            isDaemon = true
+            start()
+        }
 
         if (!process.waitFor(timeoutSec, TimeUnit.SECONDS)) {
             process.destroyForcibly()
-            ShellResult(-2, "Execution timeout (${timeoutSec}s), please confirm that Root permission has been granted")
+            pump.join(200L)
+            ShellResult(-2, "执行超时（${timeoutSec}s），请确认已授予 Root 权限")
         } else {
             pump.join(1_000L)
             ShellResult(process.exitValue(), output.toString().trim())
         }
     } catch (t: Throwable) {
         ShellResult(-1, "Unable to get Root: ${t.message ?: t.javaClass.simpleName}")
+    }
+
+    /**
+     * Reads all available lines from [stream] into [output], swallowing stream-closed /
+     * interrupted I/O errors caused by `process.destroyForcibly()` on another thread so the
+     * background pump thread never crashes the app process.
+     */
+    internal fun drainStreamSafely(stream: InputStream, output: StringBuffer) {
+        try {
+            stream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    output.append(line).append('\n')
+                }
+            }
+        } catch (_: Throwable) {
+            // Expected when the process stream is forcibly closed on timeout or cancellation.
+        }
     }
 }

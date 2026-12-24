@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.core.config.SyncConfig
 import com.alfred.wearbridge.core.telemetry.WatchTelemetryState
 import com.alfred.wearbridge.data.compat.HookCompatUiState
@@ -14,7 +13,7 @@ import com.alfred.wearbridge.ui.compat.CompatAwareSwitchPreference
 import com.alfred.wearbridge.ui.components.CardDivider
 import com.alfred.wearbridge.ui.components.SectionHeader
 import com.alfred.wearbridge.ui.components.SurfaceCard
-import com.alfred.wearbridge.ui.theme.WearBridgeTheme
+import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 
 /**
  * Watch mode & wrist-wearing automation card:
@@ -30,32 +29,18 @@ fun ModesAutoMuteCard(
     hookCompat: HookCompatUiState = HookCompatUiState(),
     onInspectCompatPackage: ((String) -> Unit)? = null,
 ) {
-    val colors = WearBridgeTheme.colors
-    val enabledCount = listOf(config.theaterModeSync, config.wearingAutoMutePhone).count { it }
-
-    val theaterSummary = buildString {
-        append("When the watch is in theater mode, it will synchronize and mute the phone, and when it is turned off, it will automatically resume according to the Do Not Disturb rule.")
-        if (telemetry.theaterModeEnabled == true) {
-            append("(The watch theater mode is currently on)")
-        }
+    val theaterSummary = when (telemetry.theaterModeEnabled) {
+        true -> "手表当前处于影院模式，自动同步静音"
+        else -> "手表开关影院模式时联动手机勿扰与静音"
     }
-    val wearingSummary = buildString {
-        append("Automatically mute the phone notification sound when the watch is worn and the screen is off, and the original volume will be restored immediately after the screen is turned on or the watch is taken off.")
-        when (telemetry.isWearing) {
-            true -> append("(currently: worn)")
-            false -> append("(currently: not worn)")
-            null -> Unit
-        }
+    val wearingSummary = when (telemetry.isWearing) {
+        true -> "当前已佩戴手表，手机锁屏后自动静音通知"
+        else -> "佩戴手表且手机锁屏时自动静音通知音量"
     }
 
     Column(modifier = modifier) {
-        SectionHeader(
-            title = "Cinema mode and wearing a watch to mute",
-            badgeText = "$enabledCount/2",
-            badgeContentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
-            badgeContainerColor = if (enabledCount > 0) colors.primaryContainer else colors.well,
-        )
-        Spacer(Modifier.height(4.dp))
+        SectionHeader(title = "影院与戴表静音")
+        Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
                 title = "Cinema mode linkage",
@@ -70,7 +55,7 @@ fun ModesAutoMuteCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "Wear a watch to turn off the screen and automatically mute your phone",
+                title = "戴表熄屏自动静音",
                 summary = wearingSummary,
                 checked = config.wearingAutoMutePhone,
                 hookCompat = hookCompat,

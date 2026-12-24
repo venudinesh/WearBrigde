@@ -19,6 +19,8 @@ import com.alfred.wearbridge.core.dnd.DndApplyResult
 import com.alfred.wearbridge.core.dnd.DndController
 import com.alfred.wearbridge.core.dnd.WearingMuteController
 import com.alfred.wearbridge.core.dnd.WearingMuteResult
+import com.alfred.wearbridge.core.platform.DeviceCapabilities
+import com.alfred.wearbridge.core.platform.EffectiveConfig
 import com.alfred.wearbridge.core.telemetry.WatchBatterySample
 import com.alfred.wearbridge.core.telemetry.WatchChargingState
 import com.alfred.wearbridge.core.telemetry.WatchConnectionType
@@ -58,6 +60,7 @@ class BridgeEventProcessor(
     private val compatRepository: CompatRepository? = null,
     private val compatScanOrchestrator: CompatScanOrchestrator? = null,
     private val compatScanScheduler: CompatScanScheduler? = null,
+    private val capabilitiesProvider: (() -> DeviceCapabilities)? = null,
 ) {
 
     fun onReceive(context: Context, intent: Intent) {
@@ -78,10 +81,13 @@ class BridgeEventProcessor(
         }
     }
 
-    /** Schedules an asynchronous background push to Mi Health when auto-sync is enabled. */
+    /** Schedules an asynchronous background push to the active health sink when auto-sync is effectively enabled. */
     fun onHealthDumpReady(intent: Intent) {
         val config = configRepository.currentSyncConfig()
-        if (!config.miHealthSync || !config.healthAutoSync) return
+        val effectiveAutoSync = capabilitiesProvider?.invoke()?.let { caps ->
+            EffectiveConfig(config, caps).healthAutoSync
+        } ?: (config.miHealthSync && config.healthAutoSync)
+        if (!effectiveAutoSync) return
         val dumpedAt = intent.getStringExtra(HealthBridgeContract.EXTRA_DUMPED_AT)
         healthSyncScheduler?.scheduleHandoff(dumpedAt)
     }
@@ -511,8 +517,9 @@ class BridgeEventProcessor(
         if (command.isEmpty()) return
         val value = intent.getStringExtra(MediaBridgeContract.EXTRA_VALUE).orEmpty()
         val pluginPackage = intent.getStringExtra(MediaBridgeContract.EXTRA_PLUGIN_PACKAGE).orEmpty()
+        val watchBtMac = intent.getStringExtra(MediaBridgeContract.EXTRA_WATCH_BT_MAC)
 
-        cameraBridgeController?.handleCameraCommand(command, value, pluginPackage)
+        cameraBridgeController?.handleCameraCommand(command, value, pluginPackage, watchBtMac)
         if (config.reportEvents) {
             val detail = if (value.isBlank()) {
                 "Watch camera command: $command"
@@ -529,7 +536,10 @@ class BridgeEventProcessor(
     /** Routes a received Watch Voice Recorder file notification to [VoiceRecorderBridge]. */
     fun onRecorderFileReceived(intent: Intent) {
         val config = configRepository.currentSyncConfig()
-        if (!config.voiceRecorderEnhanceEnabled && !config.voiceRecorderMiImport) return
+        val effectiveMiImport = capabilitiesProvider?.invoke()?.let { caps ->
+            EffectiveConfig(config, caps).voiceRecorderMiImport
+        } ?: config.voiceRecorderMiImport
+        if (!config.voiceRecorderEnhanceEnabled && !effectiveMiImport) return
         val sourcePath = intent.getStringExtra(MediaBridgeContract.EXTRA_SOURCE_PATH)?.trim().orEmpty()
         val fileName = intent.getStringExtra(MediaBridgeContract.EXTRA_FILE_NAME)?.trim().orEmpty()
         if (sourcePath.isEmpty() || fileName.isEmpty()) return
@@ -537,10 +547,10 @@ class BridgeEventProcessor(
         voiceRecorderBridge?.handleReceivedRecording(
             sourcePath = sourcePath,
             fileName = fileName,
-            importToMi = config.voiceRecorderMiImport,
+            importToMi = effectiveMiImport,
         )
         if (config.reportEvents) {
-            val suffix = if (config.voiceRecorderMiImport) ", has triggered the import of Xiaomi recorder" else ""
+            val suffix = if (effectiveMiImport) "，已归档至系统录音机目录" else ""
             eventLogStore.add(
                 message = "Received watch recording: $fileName$suffix",
                 direction = SyncDirection.WATCH_TO_PHONE,

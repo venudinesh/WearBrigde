@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.core.config.SyncConfig
 import com.alfred.wearbridge.data.compat.HookCompatUiState
 import com.alfred.wearbridge.presentation.AppUiAction
@@ -13,66 +12,56 @@ import com.alfred.wearbridge.ui.compat.CompatAwareSwitchPreference
 import com.alfred.wearbridge.ui.components.CardDivider
 import com.alfred.wearbridge.ui.components.SectionHeader
 import com.alfred.wearbridge.ui.components.SurfaceCard
-import com.alfred.wearbridge.ui.theme.WearBridgeTheme
+import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 
 /**
  * Extended Clock & Calendar bridge card:
- * - Bidirectional Timer sync (Xiaomi DeskClock <-> Galaxy Watch Timer)
+ * - Bidirectional Timer sync (Xiaomi DeskClock <-> Galaxy Watch Timer & Now Bar)
  * - World Clock city list sync
- * - Calendar enhancement (China holidays, incremental & cross-device reminder dismissal)
+ * - Calendar enhancement (China holidays, incremental sync & cross-device reminder dismissal)
  */
 @Composable
 fun ClockCalendarCard(
     config: SyncConfig,
     onAction: (AppUiAction) -> Unit,
     modifier: Modifier = Modifier,
+    showClockSync: Boolean = true,
     hookCompat: HookCompatUiState = HookCompatUiState(),
     onInspectCompatPackage: ((String) -> Unit)? = null,
 ) {
-    val colors = WearBridgeTheme.colors
-    val enabledCount = listOf(
-        config.timerSyncEnabled,
-        config.worldClockSyncEnabled,
-        config.calendarEnhanceEnabled,
-    ).count { it }
-
     Column(modifier = modifier) {
-        SectionHeader(
-            title = "Countdown, World Clock and Calendar",
-            subtitle = "Extended two-way clock synchronization and enhanced watch calendar localization",
-            badgeText = "$enabledCount/3",
-            badgeContentColor = if (enabledCount > 0) colors.primary else colors.inkTertiary,
-            badgeContainerColor = if (enabledCount > 0) colors.primaryContainer else colors.well,
-        )
-        Spacer(Modifier.height(4.dp))
+        SectionHeader(title = if (showClockSync) "倒计时、世界时钟与日历" else "日历日程增强")
+        Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
+            if (showClockSync) {
+                CompatAwareSwitchPreference(
+                    title = "倒计时双向同步",
+                    summary = "联动手表倒计时并推送 Now Bar 实时读秒卡片",
+                    checked = config.timerSyncEnabled,
+                    hookCompat = hookCompat,
+                    configSwitchKey = SyncConfig.KEY_TIMER_SYNC_ENABLED,
+                    onInspectPackage = onInspectCompatPackage,
+                    onCheckedChange = { checked ->
+                        onAction(AppUiAction.ToggleTimerSync(checked))
+                    },
+                )
+                CardDivider()
+                CompatAwareSwitchPreference(
+                    title = "世界时钟同步",
+                    summary = "同步小米时钟城市列表至手表世界时钟",
+                    checked = config.worldClockSyncEnabled,
+                    hookCompat = hookCompat,
+                    configSwitchKey = SyncConfig.KEY_WORLD_CLOCK_SYNC_ENABLED,
+                    onInspectPackage = onInspectCompatPackage,
+                    onCheckedChange = { checked ->
+                        onAction(AppUiAction.ToggleWorldClockSync(checked))
+                    },
+                )
+                CardDivider()
+            }
             CompatAwareSwitchPreference(
-                title = "Countdown two-way sync",
-                summary = "Xiaomi clock starts the countdown and synchronizes the real-time countdown card to the watch (supports watch pause/resume/cancel), and automatically switches the watch's native full-screen ring and close/recount when the time is up.",
-                checked = config.timerSyncEnabled,
-                hookCompat = hookCompat,
-                configSwitchKey = SyncConfig.KEY_TIMER_SYNC_ENABLED,
-                onInspectPackage = onInspectCompatPackage,
-                onCheckedChange = { checked ->
-                    onAction(AppUiAction.ToggleTimerSync(checked))
-                },
-            )
-            CardDivider()
-            CompatAwareSwitchPreference(
-                title = "World clock synchronization",
-                summary = "Automatically synchronize the world clock city list in Xiaomi Clock to the watch \"World Clock\"",
-                checked = config.worldClockSyncEnabled,
-                hookCompat = hookCompat,
-                configSwitchKey = SyncConfig.KEY_WORLD_CLOCK_SYNC_ENABLED,
-                onInspectPackage = onInspectCompatPackage,
-                onCheckedChange = { checked ->
-                    onAction(AppUiAction.ToggleWorldClockSync(checked))
-                },
-            )
-            CardDivider()
-            CompatAwareSwitchPreference(
-                title = "Calendar enhancement (Chinese holidays & reminder removal)",
-                summary = "Unlock watch calendar Chinese holiday display, incremental synchronization and cross-end reminder elimination",
+                title = "日历日程增强",
+                summary = "解锁中国节假日显示并支持手表端消除提醒",
                 checked = config.calendarEnhanceEnabled,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_CALENDAR_ENHANCE_ENABLED,

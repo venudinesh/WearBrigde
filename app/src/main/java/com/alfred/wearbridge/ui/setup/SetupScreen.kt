@@ -1,21 +1,22 @@
 package com.alfred.wearbridge.ui.setup
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,14 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.alfred.wearbridge.core.contract.PackageNames
 import com.alfred.wearbridge.data.environment.CheckItem
 import com.alfred.wearbridge.data.environment.CheckReport
 import com.alfred.wearbridge.presentation.AppUiAction
 import com.alfred.wearbridge.presentation.AppUiState
 import com.alfred.wearbridge.ui.compat.HookCompatOverviewCard
+import com.alfred.wearbridge.ui.compat.SetupCoreAppsCard
 import com.alfred.wearbridge.ui.components.ActionChip
 import com.alfred.wearbridge.ui.components.CalloutTone
 import com.alfred.wearbridge.ui.components.CardDivider
@@ -39,6 +40,7 @@ import com.alfred.wearbridge.ui.components.ConfirmDialog
 import com.alfred.wearbridge.ui.components.InlineCallout
 import com.alfred.wearbridge.ui.components.PageContainer
 import com.alfred.wearbridge.ui.components.SectionHeader
+import com.alfred.wearbridge.ui.components.StatusPill
 import com.alfred.wearbridge.ui.components.SurfaceCard
 import com.alfred.wearbridge.ui.components.WatchMoonEmblem
 import com.alfred.wearbridge.ui.theme.WearBridgeTheme
@@ -62,8 +64,13 @@ import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 /**
- * First-run Onboarding & Permission Readiness Wizard (also reachable anytime from
- * Dashboard TopBar or System -> Permission guide).
+ * WearBridge 2.0 Onboarding & Permission Readiness Wizard.
+ *
+ * Presents:
+ * - HyperOS readiness progress card (`readyCount / totalCount`) with emerald progress bar
+ * - 3 structured requirement groups (`1. 核心前提`, `2. 勿扰权限通道`, `3. 后台防冻结`)
+ * - Installed target APK compatibility summary & 11-package LSPosed scope guidance
+ * - Compact bottom action bar (`Root 一键修复` + `完成返回` / `开始使用`)
  */
 @Composable
 fun SetupScreen(
@@ -81,10 +88,22 @@ fun SetupScreen(
     val scrollBehavior = MiuixScrollBehavior()
     var showSkipConfirm by remember { mutableStateOf(false) }
 
+    val progressTarget = if (report.totalCount > 0 && report.isChecked) {
+        (report.readyCount.toFloat() / report.totalCount.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = progressTarget,
+        animationSpec = WearBridgeTokens.gentleSpring(),
+        label = "setup_readiness_progress",
+    )
+
     Scaffold(
         topBar = {
             SmallTopAppBar(
-                title = if (reviewing) "Permissions Wizard" else "Environment configuration",
+                title = if (reviewing) "权限向导" else "环境配置",
+                color = colors.canvas,
                 navigationIcon = {
                     if (reviewing) {
                         IconButton(onClick = onComplete) {
@@ -117,46 +136,67 @@ fun SetupScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.card)
+                    .background(colors.cardElevated)
                     .navigationBarsPadding(),
             ) {
                 HorizontalDivider(
-                    thickness = WearBridgeTokens.HairlineBorder,
-                    color = colors.cardBorder,
+                    thickness = WearBridgeTokens.DividerThickness,
+                    color = colors.divider,
                 )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (state.isRootGranted && !report.allOk) {
-                        TextButton(
-                            text = if (state.busyTask != null) "Executing ${state.busyTask}…" else "Root one-click automatic authorization",
-                            onClick = { onAction(AppUiAction.FixAllWithRoot) },
-                            enabled = state.canRunRoot,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (!reviewing && !report.requiredOk) {
+                        if (state.isRootGranted && !report.allOk) {
+                            TextButton(
+                                text = if (state.busyTask != null) "修复中…" else "Root 一键修复",
+                                onClick = { onAction(AppUiAction.FixAllWithRoot) },
+                                enabled = state.canRunRoot,
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else if (!reviewing && !report.requiredOk) {
                             TextButton(
                                 text = "Skip for now",
                                 onClick = { showSkipConfirm = true },
                                 modifier = Modifier.weight(0.9f),
                             )
                         }
+
                         TextButton(
                             text = if (reviewing) "Complete return" else "Get started",
                             onClick = onComplete,
                             enabled = reviewing || report.requiredOk,
                             colors = ButtonDefaults.textButtonColorsPrimary(),
-                            modifier = Modifier.weight(1.3f),
+                            modifier = Modifier.weight(1.25f),
                         )
+                    }
+
+                    if (!reviewing && !report.requiredOk && state.isRootGranted && !report.allOk) {
+                        Box(
+                            modifier = Modifier
+                                .heightIn(min = 36.dp)
+                                .clip(WearBridgeTokens.ChipShape)
+                                .clickable { showSkipConfirm = true }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "暂时跳过，稍后在系统页配置",
+                                style = type.caption,
+                                color = colors.inkTertiary,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
@@ -169,107 +209,122 @@ fun SetupScreen(
             onRefresh = { onAction(AppUiAction.RefreshEnvironment) },
             bottomExtraPadding = 24.dp,
         ) {
-            // Clean welcome header matching system light/dark palette
+            // Readiness Progress Hero Card
             item(key = "welcome_hero") {
+                val heroAccent = when {
+                    !report.isChecked -> colors.primary
+                    report.allOk -> colors.success
+                    report.requiredOk -> colors.success
+                    else -> colors.warning
+                }
+                val heroPillBg = when {
+                    !report.isChecked -> colors.primaryContainer
+                    report.requiredOk -> colors.successContainer
+                    else -> colors.warningContainer
+                }
+                val heroPillFg = when {
+                    !report.isChecked -> colors.onPrimaryContainer
+                    report.requiredOk -> colors.onSuccessContainer
+                    else -> colors.onWarningContainer
+                }
+
                 SurfaceCard(
                     cornerRadius = WearBridgeTokens.HeroRadius,
-                    containerColor = colors.card,
-                    borderColor = colors.cardBorder,
+                    contentPadding = PaddingValues(18.dp),
                 ) {
-                    Column(
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WatchMoonEmblem(size = 48.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "WearBridge",
+                                    modifier = Modifier.weight(1f),
+                                    style = type.heroTitle,
+                                    color = colors.inkPrimary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (report.isChecked) {
+                                    StatusPill(
+                                        text = "${report.readyCount}/${report.totalCount} 项已就绪",
+                                        contentColor = heroPillFg,
+                                        containerColor = heroPillBg,
+                                        dotColor = heroAccent,
+                                    )
+                                } else {
+                                    StatusPill(
+                                        text = "检测中…",
+                                        contentColor = colors.inkSecondary,
+                                        containerColor = colors.well,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = if (state.showHealthBridge) {
+                                    "为非三星手机补全 Galaxy Watch 双向联动、21 类健康桥接、穿戴解锁与 Root 守护。"
+                                } else {
+                                    "为非三星安卓手机补全 Galaxy Watch 双向联动、穿戴生态解锁、实用工具与 Root 守护。"
+                                },
+                                style = type.cardSummary,
+                                color = colors.inkSecondary,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    // Readiness progress bar
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(18.dp),
+                            .height(6.dp)
+                            .clip(WearBridgeTokens.PillShape)
+                            .background(colors.well),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            WatchMoonEmblem(size = 54.dp)
-                            Spacer(Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Text(
-                                        text = "WearBridge",
-                                        style = type.heroTitle,
-                                        color = colors.inkPrimary,
-                                    )
-                                    if (report.isChecked) {
-                                        Row(
-                                            modifier = Modifier
-                                                .clip(WearBridgeTokens.MicroBadgeShape)
-                                                .background(if (report.requiredOk) colors.primaryContainer else colors.warningContainer)
-                                                .padding(horizontal = 7.dp, vertical = 3.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(5.5.dp)
-                                                    .background(
-                                                        if (report.requiredOk) colors.primary else colors.warning,
-                                                        CircleShape,
-                                                    ),
-                                            )
-                                            Text(
-                                                text = "${report.readyCount}/${report.totalCount} passed",
-                                                style = type.microBadge.copy(fontWeight = FontWeight.SemiBold),
-                                                color = if (report.requiredOk) colors.primary else colors.warning,
-                                            )
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = "Complements the full set of Galaxy Watch capabilities for Xiaomi and other non-Samsung Android phones: two-way linkage, Type 21 health bridge, camera/recording and wearable unlocking, Root keep-alive and Wi-Fi synchronization.",
-                                    style = type.cardSummary,
-                                    color = colors.inkSecondary,
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        HorizontalDivider(thickness = 0.6.dp, color = colors.divider)
-                        Spacer(Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            SetupFeatureTag("Do Not Disturb and Mode")
-                            SetupFeatureTag("Clocks and Calendars")
-                            SetupFeatureTag("Category 21 Health Bridging")
-                            SetupFeatureTag("Unlock and watch tools")
-                            SetupFeatureTag("Root Keepalive and Wi-Fi")
-                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(animatedProgress)
+                                .fillMaxHeight()
+                                .clip(WearBridgeTokens.PillShape)
+                                .background(heroAccent),
+                        )
                     }
                 }
             }
 
-            // Group 1: Required prerequisites
+            // Group 1: Core prerequisites
             item(key = "group_required") {
+                val requiredItems = CheckItem.entries.filter { it.required }
+                val allRequiredOk = requiredItems.all { report[it] == true }
                 CheckGroupCard(
-                    title = "core premise",
-                    badgeText = if (CheckItem.entries.filter { it.required }.all { report[it] == true }) {
-                        "Satisfied"
-                    } else {
-                        "required"
-                    },
-                    badgeOk = CheckItem.entries.filter { it.required }.all { report[it] == true },
-                    items = CheckItem.entries.filter { it.required },
+                    title = "核心运行环境",
+                    subtitle = null,
+                    badgeText = if (allRequiredOk) "已就绪" else "必需",
+                    badgeOk = allRequiredOk,
+                    badgeCritical = !allRequiredOk,
+                    items = requiredItems,
                     report = report,
                     checking = checking,
                     onFix = { item -> onAction(AppUiAction.FixCheckItem(item)) },
                 )
             }
 
-            // Group 2: DND channels (at least one)
+            // Group 2: DND permission channels (either satisfies)
             item(key = "group_dnd") {
                 CheckGroupCard(
-                    title = "Do Not Disturb Access Channel",
-                    subtitle = "The main link and backup link can work normally if at least one of the conditions is met.",
-                    badgeText = if (report.dndOk) "Channel is ready" else "at least one",
+                    title = "勿扰控制权限",
+                    subtitle = "主链路与备用链路满足其一即可",
+                    badgeText = if (report.dndOk) "已就绪" else "二选一",
                     badgeOk = report.dndOk,
                     items = listOf(CheckItem.DND_PLUGIN, CheckItem.DND_APP),
                     report = report,
@@ -278,14 +333,14 @@ fun SetupScreen(
                 )
             }
 
-            // Group 3: Background keep-alive (recommended)
+            // Group 3: Background anti-freeze optimization (recommended)
             item(key = "group_battery") {
                 val batteryAll = report[CheckItem.BATTERY_PLUGIN] == true &&
                     report[CheckItem.BATTERY_APP] == true
                 CheckGroupCard(
-                    title = "Background anti-freeze",
-                    subtitle = "Recommended to enable to reduce HyperOS/MIUI background latency",
-                    badgeText = if (batteryAll) "Optimized" else "Recommended",
+                    title = "后台省电优化",
+                    subtitle = null,
+                    badgeText = if (batteryAll) "已优化" else "建议配置",
                     badgeOk = batteryAll,
                     items = listOf(CheckItem.BATTERY_PLUGIN, CheckItem.BATTERY_APP),
                     report = report,
@@ -294,20 +349,40 @@ fun SetupScreen(
                 )
             }
 
-            // Group 4: Target APK compatibility scan summary
+            // Core software adaptation status (always shows required base apps + installed applicable items)
             item(key = "group_compat") {
-                HookCompatOverviewCard(
-                    compat = state.hookCompat,
-                    isModuleActive = state.isModuleActive,
-                    onAction = onAction,
-                    onInspectPackage = onInspectCompatPackage,
-                    installedOnly = true,
-                )
+                val adaptation = state.adaptationState
+                if (adaptation != null) {
+                    SetupCoreAppsCard(
+                        adaptation = adaptation,
+                        hookCompat = state.hookCompat,
+                        isModuleActive = state.isModuleActive,
+                        onAction = onAction,
+                        onInspectApp = { appId -> onAction(AppUiAction.InspectSupportedApp(appId)) },
+                    )
+                } else {
+                    HookCompatOverviewCard(
+                        compat = state.hookCompat,
+                        isModuleActive = state.isModuleActive,
+                        onAction = onAction,
+                        onInspectPackage = onInspectCompatPackage,
+                        installedOnly = true,
+                    )
+                }
             }
 
+            // Dynamic ROM-aware LSPosed scope guidance callout
             item(key = "scope_hint") {
+                val optionalScopes = buildList {
+                    if (state.hasAdaptedClock) add("小米时钟")
+                    add("三星健康")
+                    add("健康监测器")
+                    add("智能卡")
+                    if (state.showHealthBridge) add("小米运动健康")
+                    add("系统蓝牙")
+                }.joinToString("、")
                 InlineCallout(
-                    text = "The LSPosed scope supports ${PackageNames.ALL_HOOK_SCOPES.size} package names in total: you must check the current watch plug-in (${report.pluginPackage}, compatible with Watch8+/Watch7/Watch6/Watch5/Water plug-ins); check system Bluetooth (${PackageNames.BLUETOOTH}), system clock (${PackageNames.DESKCLOCK}), Samsung Health, Health Monitor, Smart Card and Xiaomi Sports Health as needed, then restart the phone after changing.",
+                    text = "请在 LSPosed 勾选当前手表插件（${report.pluginPackage}），并按需勾选$optionalScopes，修改后重启手机生效。",
                     tone = CalloutTone.INFO,
                     icon = MiuixIcons.Info,
                 )
@@ -317,36 +392,15 @@ fun SetupScreen(
 
     ConfirmDialog(
         show = showSkipConfirm,
-        title = "Skipping environment checks?",
-        summary = "Automatic synchronization may not take effect when core requirements are not passed. You can reopen this page at any time in \"System -> Permission Wizard\" or in the top bar of the overview page.",
-        confirmText = "Still skipping",
+        title = "跳过环境检查？",
+        summary = "核心必需项未通过时，自动同步可能不会生效。你随时可以在「系统 -> 运行环境与兼容」或总览页顶栏盾牌重新打开本页。",
+        confirmText = "仍然跳过",
         onConfirm = {
             showSkipConfirm = false
             onComplete()
         },
         onDismiss = { showSkipConfirm = false },
     )
-}
-
-@Composable
-private fun SetupFeatureTag(label: String) {
-    val colors = WearBridgeTheme.colors
-    val type = WearBridgeTheme.typography
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(4.5.dp)
-                .background(colors.primary, CircleShape),
-        )
-        Text(
-            text = label,
-            style = type.microBadge,
-            color = colors.inkSecondary,
-        )
-    }
 }
 
 @Composable
@@ -359,19 +413,31 @@ private fun CheckGroupCard(
     checking: Boolean,
     onFix: (CheckItem) -> Unit,
     subtitle: String? = null,
+    badgeCritical: Boolean = false,
 ) {
     val colors = WearBridgeTheme.colors
     val type = WearBridgeTheme.typography
+
+    val badgeFg = when {
+        badgeOk -> colors.onSuccessContainer
+        badgeCritical -> colors.onDangerContainer
+        else -> colors.onWarningContainer
+    }
+    val badgeBg = when {
+        badgeOk -> colors.successContainer
+        badgeCritical -> colors.dangerContainer
+        else -> colors.warningContainer
+    }
 
     Column {
         SectionHeader(
             title = title,
             subtitle = subtitle,
             badgeText = badgeText,
-            badgeContentColor = if (badgeOk) colors.primary else colors.warning,
-            badgeContainerColor = if (badgeOk) colors.primaryContainer else colors.warningContainer,
+            badgeContentColor = badgeFg,
+            badgeContainerColor = badgeBg,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             items.forEachIndexed { index, item ->
                 if (index > 0) {
@@ -381,15 +447,21 @@ private fun CheckGroupCard(
                 val rootMissing = item.needsRoot && report[CheckItem.ROOT] != true
                 val detail = when {
                     item == CheckItem.PLUGIN && report.pluginVersion != null ->
-                        "Installed ${report.pluginVersion} (${report.pluginPackage})"
-                    item == CheckItem.MODULE && ok == true -> "Activated (libxposed API ${report.moduleApi})"
-                    rootMissing && ok != true -> "Root permissions need to be granted first for automatic detection and configuration"
+                        "已安装 ${report.pluginVersion}（${report.pluginPackage}）"
+
+                    item == CheckItem.MODULE && ok == true ->
+                        "已激活（libxposed API ${report.moduleApi}）"
+
+                    rootMissing && ok != true ->
+                        "需先授予 Root 权限以自动检测与配置"
+
                     else -> item.summary
                 }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = WearBridgeTokens.RowMinHeight)
                         .clickable(enabled = ok != true) { onFix(item) }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -398,10 +470,12 @@ private fun CheckGroupCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = item.title,
-                            style = type.cardTitle,
+                            style = type.rowTitle,
                             color = colors.inkPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(3.dp))
                         Text(
                             text = detail,
                             style = type.cardSummary,
@@ -410,37 +484,27 @@ private fun CheckGroupCard(
                     }
 
                     when {
-                        checking && ok == null -> InfiniteProgressIndicator(modifier = Modifier.size(20.dp))
-                        ok == true -> Row(
-                            modifier = Modifier
-                                .clip(WearBridgeTokens.MicroBadgeShape)
-                                .background(colors.primaryContainer)
-                                .border(
-                                    WearBridgeTokens.HairlineBorder,
-                                    colors.primary.copy(alpha = 0.25f),
-                                    WearBridgeTokens.MicroBadgeShape,
-                                )
-                                .padding(horizontal = 9.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                imageVector = MiuixIcons.Ok,
-                                contentDescription = "Pass",
-                                modifier = Modifier.size(13.dp),
-                                tint = colors.primary,
-                            )
-                            Text(
-                                text = "ready",
-                                style = type.chip,
-                                color = colors.primary,
+                        checking && ok == null -> {
+                            InfiniteProgressIndicator(modifier = Modifier.size(20.dp))
+                        }
+
+                        ok == true -> {
+                            StatusPill(
+                                text = "就绪",
+                                contentColor = colors.onSuccessContainer,
+                                containerColor = colors.successContainer,
+                                leadingIcon = MiuixIcons.Ok,
                             )
                         }
-                        else -> ActionChip(
-                            text = fixButtonLabel(item),
-                            accentColor = if (item.required) colors.danger else colors.primary,
-                            onClick = { onFix(item) },
-                        )
+
+                        else -> {
+                            ActionChip(
+                                text = fixButtonLabel(item),
+                                prominent = item.required,
+                                accentColor = colors.primary,
+                                onClick = { onFix(item) },
+                            )
+                        }
                     }
                 }
             }
@@ -448,10 +512,12 @@ private fun CheckGroupCard(
     }
 }
 
-private fun fixButtonLabel(item: CheckItem): String = when (item) {
-    CheckItem.ROOT -> "Detection"
-    CheckItem.MODULE -> "LSPosed"
-    CheckItem.PLUGIN -> "Installation"
-    CheckItem.DND_PLUGIN, CheckItem.DND_APP -> "to authorize"
-    CheckItem.BATTERY_PLUGIN, CheckItem.BATTERY_APP -> "Go to settings"
+private fun fixButtonLabel(item: CheckItem): String {
+    return when (item) {
+        CheckItem.ROOT -> "检测"
+        CheckItem.MODULE -> "LSPosed"
+        CheckItem.PLUGIN -> "安装"
+        CheckItem.DND_PLUGIN, CheckItem.DND_APP -> "去授权"
+        CheckItem.BATTERY_PLUGIN, CheckItem.BATTERY_APP -> "去设置"
+    }
 }

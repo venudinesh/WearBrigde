@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -30,15 +29,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.alfred.wearbridge.core.compat.adaptation.AppAdaptationState
+import com.alfred.wearbridge.core.compat.adaptation.HostPlatform
 import com.alfred.wearbridge.presentation.AppUiAction
 import com.alfred.wearbridge.presentation.AppUiEffect
 import com.alfred.wearbridge.presentation.AppUiState
 import com.alfred.wearbridge.ui.compat.ApkCompatDetailSheet
+import com.alfred.wearbridge.ui.compat.AppAdaptationDetailSheet
 import com.alfred.wearbridge.ui.components.BusyBanner
 import com.alfred.wearbridge.ui.components.FailureDialog
-import com.alfred.wearbridge.ui.components.InstrumentBottomDock
 import com.alfred.wearbridge.ui.components.NavDestination
 import com.alfred.wearbridge.ui.components.ReleaseNotesSheet
+import com.alfred.wearbridge.ui.components.WearBridgeBottomBar
+import com.alfred.wearbridge.ui.components.WearBridgeIcons
 import com.alfred.wearbridge.ui.dashboard.DashboardScreen
 import com.alfred.wearbridge.ui.extensions.EcologyModule
 import com.alfred.wearbridge.ui.extensions.ExtensionsScreen
@@ -58,28 +61,45 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.Layers
-import top.yukonga.miuix.kmp.icon.extended.Link
-import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.icon.extended.Settings
 
 private enum class MainTab(
     val label: String,
     val title: String,
     val icon: ImageVector,
+    val selectedIcon: ImageVector = icon,
 ) {
-    DASHBOARD("Overview", "WearBridge", MiuixIcons.GridView),
-    LINK("Linkage", "Device linkage", MiuixIcons.Link),
-    ECOLOGY("ecology", "Ecology and health", MiuixIcons.Layers),
-    SYSTEM("system", "System and Guardian", MiuixIcons.Settings),
+    DASHBOARD(
+        label = "总览",
+        title = "WearBridge",
+        icon = WearBridgeIcons.WatchCockpit,
+        selectedIcon = WearBridgeIcons.WatchCockpitFilled,
+    ),
+    LINK(
+        label = "联动",
+        title = "设备联动",
+        icon = WearBridgeIcons.SyncBidirectional,
+        selectedIcon = WearBridgeIcons.SyncBidirectionalFilled,
+    ),
+    ECOLOGY(
+        label = "生态",
+        title = "生态与健康",
+        icon = WearBridgeIcons.EcosystemHub,
+        selectedIcon = WearBridgeIcons.EcosystemHubFilled,
+    ),
+    SYSTEM(
+        label = "系统",
+        title = "系统与守护",
+        icon = MiuixIcons.Settings,
+        selectedIcon = MiuixIcons.Settings,
+    ),
 }
 
 /**
  * Top-level Compose root orchestrating:
- * - Onboarding/Setup flow vs 4-tab InstrumentBottomDock main shell
+ * - Onboarding/Setup flow vs 4-tab HyperOS Miuix main shell
  * - One-shot [AppUiEffect] handling (Snackbar, external Intents, Clipboard, ShareFile)
- * - Global overlays: [BusyBanner], [FailureDialog], [ReleaseNotesSheet], [ApkCompatDetailSheet]
+ * - Global overlays: [BusyBanner] (safe statusBar inset), [FailureDialog], [ReleaseNotesSheet], [ApkCompatDetailSheet]
  */
 @Composable
 fun WearBridgeAppRoot(
@@ -92,6 +112,16 @@ fun WearBridgeAppRoot(
     var reviewingSetup by rememberSaveable { mutableStateOf(false) }
     var showReleaseNotes by remember { mutableStateOf(false) }
     var inspectedCompatPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingNavigateToWatchPlugin by rememberSaveable { mutableStateOf(false) }
+
+    val handleInspectCompatPackage: (String) -> Unit = { pkg ->
+        val matchedAppId = state.adaptationState?.evaluationByPackage(pkg)?.appId
+        if (matchedAppId != null) {
+            onAction(AppUiAction.InspectSupportedApp(matchedAppId))
+        } else {
+            inspectedCompatPackage = pkg
+        }
+    }
 
     // Refresh environment status automatically whenever returning from system settings or LSPosed
     LifecycleResumeEffect(Unit) {
@@ -141,7 +171,9 @@ fun WearBridgeAppRoot(
     }
 
     val showSetup = !state.onboarded || reviewingSetup
-    BackHandler(enabled = reviewingSetup) { reviewingSetup = false }
+    BackHandler(enabled = reviewingSetup) {
+        reviewingSetup = false
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
@@ -155,9 +187,11 @@ fun WearBridgeAppRoot(
                     reviewing = reviewingSetup,
                     snackbarHostState = snackbarHostState,
                     onAction = onAction,
-                    onInspectCompatPackage = { inspectedCompatPackage = it },
+                    onInspectCompatPackage = handleInspectCompatPackage,
                     onComplete = {
-                        if (!state.onboarded) onAction(AppUiAction.CompleteOnboarding)
+                        if (!state.onboarded) {
+                            onAction(AppUiAction.CompleteOnboarding)
+                        }
                         reviewingSetup = false
                     },
                 )
@@ -168,17 +202,17 @@ fun WearBridgeAppRoot(
                     onAction = onAction,
                     onOpenSetup = { reviewingSetup = true },
                     onOpenReleaseNotes = { showReleaseNotes = true },
-                    onInspectCompatPackage = { inspectedCompatPackage = it },
+                    onInspectCompatPackage = handleInspectCompatPackage,
+                    pendingNavigateToWatchPlugin = pendingNavigateToWatchPlugin,
+                    onConsumedWatchPluginNavigation = { pendingNavigateToWatchPlugin = false },
                 )
             }
         }
 
-        // Global busy indicator overlaid cleanly at top center
+        // Global busy indicator anchored cleanly beneath status bars (zero TopAppBar overlap)
         BusyBanner(
             taskTitle = state.busyTask,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 56.dp),
+            modifier = Modifier.align(Alignment.TopCenter),
         )
     }
 
@@ -200,11 +234,36 @@ fun WearBridgeAppRoot(
         onDismiss = { showReleaseNotes = false },
     )
 
+    val selectedEval = state.selectedAdaptationAppId?.let { appId ->
+        state.adaptationState?.evaluationById(appId)
+    }
+    val selectedPkgSummary = selectedEval?.spec
+        ?.takeIf { it.platform == HostPlatform.PHONE_ANDROID }
+        ?.let { state.hookCompat.packageSummary(it.packageName) }
+
+    AppAdaptationDetailSheet(
+        evaluation = selectedEval,
+        pkgSummary = selectedPkgSummary,
+        isModuleActive = state.isModuleActive,
+        canRunRoot = state.canRunRoot,
+        show = selectedEval != null,
+        onAction = onAction,
+        isXiaomiRom = state.isXiaomiRom,
+        onOpenWatchPlugin = {
+            if (!state.onboarded) {
+                onAction(AppUiAction.CompleteOnboarding)
+            }
+            reviewingSetup = false
+            pendingNavigateToWatchPlugin = true
+        },
+        onDismiss = { onAction(AppUiAction.DismissSupportedAppDetail) },
+    )
+
     ApkCompatDetailSheet(
         pkg = inspectedCompatPackage?.let { state.hookCompat.packageSummary(it) },
         isModuleActive = state.isModuleActive,
         canRunRoot = state.canRunRoot,
-        show = inspectedCompatPackage != null,
+        show = inspectedCompatPackage != null && selectedEval == null,
         onAction = onAction,
         onDismiss = { inspectedCompatPackage = null },
     )
@@ -218,12 +277,26 @@ private fun MainShell(
     onOpenSetup: () -> Unit,
     onOpenReleaseNotes: () -> Unit,
     onInspectCompatPackage: (String) -> Unit,
+    pendingNavigateToWatchPlugin: Boolean,
+    onConsumedWatchPluginNavigation: () -> Unit,
 ) {
     val colors = WearBridgeTheme.colors
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedLinkSegment by rememberSaveable { mutableIntStateOf(0) }
+    var selectedEcologySegment by rememberSaveable { mutableIntStateOf(0) }
     var activeLinkModule by rememberSaveable { mutableStateOf<LinkModule?>(null) }
     var activeEcologyModule by rememberSaveable { mutableStateOf<EcologyModule?>(null) }
     var activeSystemModule by rememberSaveable { mutableStateOf<SystemModule?>(null) }
+
+    LaunchedEffect(pendingNavigateToWatchPlugin) {
+        if (pendingNavigateToWatchPlugin) {
+            selectedEcologySegment = if (state.showHealthBridge) 2 else 1
+            activeEcologyModule = null
+            selectedTab = MainTab.ECOLOGY.ordinal
+            onConsumedWatchPluginNavigation()
+        }
+    }
+
     val current = MainTab.entries[selectedTab]
     val inDetailPage = (current == MainTab.LINK && activeLinkModule != null) ||
         (current == MainTab.ECOLOGY && activeEcologyModule != null) ||
@@ -250,17 +323,26 @@ private fun MainShell(
         MainTab.SYSTEM -> activeSystemModule?.title ?: current.title
         else -> current.title
     }
+
     val needsAttention = state.isChecked && !state.environment.report.requiredOk
+    val hasCompatFault = state.adaptationState?.visibleEvaluations?.any {
+        it.state == AppAdaptationState.RUNTIME_CIRCUIT_OPEN ||
+            it.state == AppAdaptationState.INCOMPATIBLE_BYTECODE ||
+            it.state == AppAdaptationState.INCOMPATIBLE_VERSION ||
+            it.state == AppAdaptationState.NOT_INSTALLED_REQUIRED
+    } ?: (state.hookCompat.totalAutoDisabledUnits > 0 || state.hookCompat.totalRuntimeFailedUnits > 0)
+    val shieldHasAlert = needsAttention || hasCompatFault
     val systemHasAlert = needsAttention ||
         state.update.available != null ||
         state.keepAlive.frozenCount > 0 ||
-        state.hookCompat.totalAutoDisabledUnits > 0
+        hasCompatFault
 
     val destinations = remember(systemHasAlert) {
         MainTab.entries.map { tab ->
             NavDestination(
                 label = tab.label,
                 icon = tab.icon,
+                selectedIcon = tab.selectedIcon,
                 showBadge = (tab == MainTab.SYSTEM && systemHasAlert),
             )
         }
@@ -270,6 +352,7 @@ private fun MainShell(
         topBar = {
             SmallTopAppBar(
                 title = topBarTitle,
+                color = colors.canvas,
                 navigationIcon = {
                     if (inDetailPage) {
                         IconButton(onClick = popDetailPage) {
@@ -283,16 +366,21 @@ private fun MainShell(
                     }
                 },
                 actions = {
-                    if (current == MainTab.DASHBOARD) {
+                    if (!inDetailPage && current == MainTab.DASHBOARD) {
+                        val shieldTint = when {
+                            hasCompatFault -> colors.danger
+                            needsAttention -> colors.warning
+                            else -> colors.inkSecondary
+                        }
                         IconButton(onClick = onOpenSetup) {
                             Box {
                                 Icon(
-                                    imageVector = MiuixIcons.Ok,
-                                    contentDescription = "Permission check",
+                                    imageVector = WearBridgeIcons.ShieldCheck,
+                                    contentDescription = "环境检查",
                                     modifier = Modifier.size(21.dp),
-                                    tint = if (needsAttention) colors.warning else colors.primary,
+                                    tint = shieldTint,
                                 )
-                                if (needsAttention) {
+                                if (shieldHasAlert) {
                                     Box(
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
@@ -310,10 +398,12 @@ private fun MainShell(
         },
         bottomBar = {
             if (!inDetailPage) {
-                InstrumentBottomDock(
+                WearBridgeBottomBar(
                     destinations = destinations,
                     selectedIndex = selectedTab,
-                    onSelect = { selectedTab = it },
+                    onSelect = { index ->
+                        selectedTab = index
+                    },
                 )
             }
         },
@@ -328,20 +418,33 @@ private fun MainShell(
                 scrollBehavior = activeScroll,
                 onAction = onAction,
                 onOpenSetup = onOpenSetup,
+                onOpenWatchTelemetry = {
+                    activeSystemModule = SystemModule.WATCH_TELEMETRY
+                    selectedTab = MainTab.SYSTEM.ordinal
+                },
                 onOpenDndSync = {
-                    activeLinkModule = LinkModule.DND_SLEEP
+                    selectedLinkSegment = 0
+                    activeLinkModule = null
                     selectedTab = MainTab.LINK.ordinal
                 },
                 onOpenAlarmSync = {
-                    activeLinkModule = LinkModule.ALARM_SYNC
+                    selectedLinkSegment = 1
+                    activeLinkModule = null
                     selectedTab = MainTab.LINK.ordinal
                 },
                 onOpenUnlocks = {
+                    selectedEcologySegment = 0
                     activeEcologyModule = null
                     selectedTab = MainTab.ECOLOGY.ordinal
                 },
                 onOpenHealthBridge = {
-                    activeEcologyModule = EcologyModule.HEALTH_BRIDGE
+                    selectedEcologySegment = 1
+                    activeEcologyModule = null
+                    selectedTab = MainTab.ECOLOGY.ordinal
+                },
+                onOpenToolsPlugin = {
+                    selectedEcologySegment = if (state.showHealthBridge) 2 else 1
+                    activeEcologyModule = null
                     selectedTab = MainTab.ECOLOGY.ordinal
                 },
                 onOpenKeepAlive = {
@@ -362,6 +465,8 @@ private fun MainShell(
                 onAction = onAction,
                 onOpenSetup = onOpenSetup,
                 onInspectCompatPackage = onInspectCompatPackage,
+                selectedSegment = selectedLinkSegment,
+                onSelectSegment = { selectedLinkSegment = it },
                 activeModule = activeLinkModule,
                 onOpenModule = { activeLinkModule = it },
             )
@@ -372,6 +477,8 @@ private fun MainShell(
                 scrollBehavior = activeScroll,
                 onAction = onAction,
                 onInspectCompatPackage = onInspectCompatPackage,
+                selectedSegment = selectedEcologySegment,
+                onSelectSegment = { selectedEcologySegment = it },
                 activeModule = activeEcologyModule,
                 onOpenModule = { activeEcologyModule = it },
             )

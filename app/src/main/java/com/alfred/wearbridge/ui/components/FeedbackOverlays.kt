@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -27,10 +28,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.BuildConfig
 import com.alfred.wearbridge.core.contract.PackageNames
+import com.alfred.wearbridge.core.platform.CapabilityId
+import com.alfred.wearbridge.core.platform.DeviceCapabilities
 import com.alfred.wearbridge.data.compat.HookCompatUiState
 import com.alfred.wearbridge.data.update.UpdateDownloadState
 import com.alfred.wearbridge.data.update.UpdateDownloader
@@ -49,7 +53,10 @@ import top.yukonga.miuix.kmp.icon.extended.Copy
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.window.WindowDialog
 
-/** Floating progress status strip displayed while a Root or Health background task is running. */
+/**
+ * Floating progress status capsule displayed while a Root or Health background task is running.
+ * Applies `statusBarsPadding()` and safe top spacing so it never overlaps punch-hole cutouts or TopAppBar titles.
+ */
 @Composable
 fun BusyBanner(
     taskTitle: String?,
@@ -60,22 +67,36 @@ fun BusyBanner(
         visible = taskTitle != null,
         enter = fadeIn() + slideInVertically { -it },
         exit = fadeOut() + slideOutVertically { -it },
-        modifier = modifier,
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 8.dp, start = 16.dp, end = 16.dp),
     ) {
         Row(
             modifier = Modifier
-                .clip(WearBridgeTokens.ChipShape)
-                .background(colors.card)
-                .border(WearBridgeTokens.HairlineBorder, colors.primary.copy(alpha = 0.45f), WearBridgeTokens.ChipShape)
-                .padding(horizontal = 14.dp, vertical = 9.dp),
+                .shadow(
+                    elevation = if (colors.isDark) 8.dp else 6.dp,
+                    shape = WearBridgeTokens.PillShape,
+                    clip = false,
+                )
+                .clip(WearBridgeTokens.PillShape)
+                .background(colors.cardElevated)
+                .border(
+                    width = WearBridgeTokens.HairlineBorder,
+                    color = colors.controlBorder,
+                    shape = WearBridgeTokens.PillShape,
+                )
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            InfiniteProgressIndicator(modifier = Modifier.size(15.dp))
+            InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
             Text(
                 text = "Executing: ${taskTitle.orEmpty()}…",
                 style = WearBridgeTheme.typography.label,
                 color = colors.inkPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -101,15 +122,14 @@ fun FailureDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 260.dp)
-                .clip(WearBridgeTokens.ChipShape)
+                .clip(WearBridgeTokens.WellShape)
                 .background(colors.well)
-                .border(WearBridgeTokens.HairlineBorder, colors.cardBorder, WearBridgeTokens.ChipShape)
                 .verticalScroll(rememberScrollState())
-                .padding(12.dp),
+                .padding(14.dp),
         ) {
             Text(
-                text = output,
-                style = type.monoMeta,
+                text = output.ifBlank { "未返回详细日志。" },
+                style = type.codeMono,
                 color = colors.inkSecondary,
             )
         }
@@ -195,56 +215,49 @@ fun ReleaseNotesSheet(
                     .padding(bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                FlowRow(
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     StatusPill(
-                        text = if (update.isPrerelease) "beta version" else "Official version",
-                        contentColor = if (update.isPrerelease) colors.warning else colors.primary,
+                        text = if (update.isPrerelease) "测试版" else "正式版",
+                        contentColor = if (update.isPrerelease) colors.onWarningContainer else colors.onPrimaryContainer,
                         containerColor = if (update.isPrerelease) colors.warningContainer else colors.primaryContainer,
                     )
-                    StatusPill(
-                        text = "Current ${BuildConfig.VERSION_NAME}",
-                        contentColor = colors.inkSecondary,
-                        containerColor = colors.well,
-                    )
-                    StatusPill(
-                        text = "Latest ${update.tag}",
-                        contentColor = accentColor,
-                        containerColor = if (update.isPrerelease) colors.warningContainer else colors.primaryContainer,
-                    )
-                    val apkSize = update.apkSizeBytes
-                    if (apkSize != null && apkSize > 0L) {
-                        StatusPill(
-                            text = UpdateDownloader.formatByteSize(apkSize),
-                            contentColor = colors.inkSecondary,
-                            containerColor = colors.well,
-                        )
+                    val metaParts = buildList {
+                        add("${BuildConfig.VERSION_NAME} → ${update.tag}")
+                        update.apkSizeBytes?.takeIf { it > 0L }?.let {
+                            add(UpdateDownloader.formatByteSize(it))
+                        }
+                        if (update.publishedAt.isNotBlank()) {
+                            add(update.publishedAt.take(10))
+                        }
                     }
-                    if (update.publishedAt.isNotBlank()) {
-                        Text(
-                            text = update.publishedAt.take(10),
-                            style = type.monoMeta,
-                            color = colors.inkTertiary,
-                        )
-                    }
+                    Text(
+                        text = metaParts.joinToString(" · "),
+                        modifier = Modifier.weight(1f),
+                        style = type.caption,
+                        color = colors.inkSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 240.dp)
-                        .clip(WearBridgeTokens.ChipShape)
+                        .clip(WearBridgeTokens.WellShape)
                         .background(colors.well)
-                        .border(WearBridgeTokens.HairlineBorder, colors.cardBorder, WearBridgeTokens.ChipShape)
                         .verticalScroll(rememberScrollState())
                         .padding(14.dp),
                 ) {
                     Text(
-                        text = update.notes.ifBlank { "This version is released via GitHub Releases, and you can download and install the update directly from within the app by clicking the button below." },
-                        style = type.cardSummary,
+                        text = update.notes.ifBlank {
+                            "此版本通过 GitHub Releases 发布，点击下方按钮即可在应用内直接下载并安装更新。"
+                        },
+                        style = type.body,
                         color = colors.inkPrimary,
                     )
                 }
@@ -272,7 +285,7 @@ fun ReleaseNotesSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(WearBridgeTokens.ChipShape)
+                                .clip(WearBridgeTokens.WellShape)
                                 .background(colors.well)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -280,7 +293,7 @@ fun ReleaseNotesSheet(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
                                     text = if (downloadState.downloadedBytes > 0L) {
@@ -288,8 +301,11 @@ fun ReleaseNotesSheet(
                                     } else {
                                         "Connecting to download server..."
                                     },
+                                    modifier = Modifier.weight(1f),
                                     style = type.label,
                                     color = colors.inkPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 val percent = downloadState.percent
                                 if (percent != null) {
@@ -297,6 +313,8 @@ fun ReleaseNotesSheet(
                                         text = "$percent%",
                                         style = type.monoMeta,
                                         color = accentColor,
+                                        maxLines = 1,
+                                        softWrap = false,
                                     )
                                 } else {
                                     InfiniteProgressIndicator(modifier = Modifier.size(16.dp))
@@ -307,15 +325,15 @@ fun ReleaseNotesSheet(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(5.dp)
-                                        .clip(WearBridgeTokens.MicroBadgeShape)
-                                        .background(colors.divider),
+                                        .height(6.dp)
+                                        .clip(WearBridgeTokens.PillShape)
+                                        .background(colors.gaugeTrack),
                                 ) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth(animatedProgress.coerceIn(0f, 1f))
                                             .fillMaxHeight()
-                                            .clip(WearBridgeTokens.MicroBadgeShape)
+                                            .clip(WearBridgeTokens.PillShape)
                                             .background(accentColor),
                                     )
                                 }
@@ -324,7 +342,7 @@ fun ReleaseNotesSheet(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 val downloadedText = UpdateDownloader.formatByteSize(downloadState.downloadedBytes)
                                 val sizeText = if (downloadState.totalBytes > 0L) {
@@ -334,14 +352,20 @@ fun ReleaseNotesSheet(
                                 }
                                 Text(
                                     text = sizeText,
+                                    modifier = Modifier.weight(1f),
                                     style = type.monoMeta,
                                     color = colors.inkSecondary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 if (downloadState.bytesPerSecond > 0L) {
                                     Text(
                                         text = "${UpdateDownloader.formatByteSize(downloadState.bytesPerSecond)}/s",
                                         style = type.monoMeta,
                                         color = colors.inkTertiary,
+                                        maxLines = 1,
+                                        softWrap = false,
                                     )
                                 }
                             }
@@ -443,7 +467,7 @@ private val ScopeEntries = listOf(
         true,
     ),
     ScopeEntry(
-        "System clock (Xiaomi clock)",
+        "小米时钟",
         PackageNames.DESKCLOCK,
         "Two-way synchronization of mobile alarm clock, countdown and world clock, ring reminder push and watch side control",
         false,
@@ -469,27 +493,47 @@ private val ScopeEntries = listOf(
     ScopeEntry(
         "Xiaomi Sports Health",
         PackageNames.MI_HEALTH,
-        "Headless writing of 21 types of watch health/exercise/sleep data in the background, and access to the HyperOS converged device control center",
+        "后台无头写入 21 类手表健康、运动与睡眠数据",
         false,
     ),
     ScopeEntry(
-        "System Bluetooth",
+        "系统蓝牙 (AOSP / OEM)",
         PackageNames.BLUETOOTH,
         "Announce the real-time battery and charging status of the watch to the system Bluetooth (Bluetooth settings, status bar and battery widget)",
         false,
     ),
+    ScopeEntry(
+        "系统蓝牙 (Google Mainline)",
+        PackageNames.GOOGLE_BLUETOOTH,
+        "Pixel / GMS Mainline 机型的系统蓝牙电量公告服务",
+        false,
+    ),
 )
 
-/** Bottom sheet listing all LSPosed scope packages with live install/compat badges and 1-tap copy actions. */
+/** Bottom sheet listing applicable LSPosed scope packages with live install/compat badges and 1-tap copy actions. */
 @Composable
 fun ScopeInfoSheet(
     show: Boolean,
     onCopyPackage: (label: String, pkg: String) -> Unit,
     onDismiss: () -> Unit,
     hookCompat: HookCompatUiState = HookCompatUiState(),
+    capabilities: DeviceCapabilities = DeviceCapabilities.unknown(),
 ) {
     val colors = WearBridgeTheme.colors
     val type = WearBridgeTheme.typography
+    val isXiaomi = capabilities.profile.isXiaomiRom
+    val showMiHealth = isXiaomi || capabilities.isAvailable(CapabilityId.HEALTH_SINK_MI_HEALTH)
+    val btHostPkg = capabilities.hostPackageOf(CapabilityId.BT_BATTERY_BROADCAST)
+
+    val visibleEntries = ScopeEntries.filter { entry ->
+        when (entry.pkg) {
+            PackageNames.DESKCLOCK -> isXiaomi
+            PackageNames.MI_HEALTH -> showMiHealth
+            PackageNames.BLUETOOTH -> btHostPkg == null || btHostPkg == PackageNames.BLUETOOTH
+            PackageNames.GOOGLE_BLUETOOTH -> btHostPkg == PackageNames.GOOGLE_BLUETOOTH
+            else -> true
+        }
+    }
 
     WindowBottomSheet(
         show = show,
@@ -504,15 +548,15 @@ fun ScopeInfoSheet(
                 .padding(bottom = 20.dp),
         ) {
             Text(
-                text = "There are ${ScopeEntries.size} supported scopes in total (just select one of the watch plug-ins according to the installed model); after enabling the module or modifying the scope, please restart the phone for Hook to take effect.",
+                text = "当前设备适用 ${visibleEntries.size} 个作用域（手表插件按已安装机型勾选其一即可）；启用模块或修改作用域后，请重启手机让 Hook 生效。",
                 style = type.cardSummary,
                 color = colors.inkSecondary,
             )
             Spacer(Modifier.height(12.dp))
-            ScopeEntries.forEachIndexed { index, entry ->
+            visibleEntries.forEachIndexed { index, entry ->
                 if (index > 0) {
                     HorizontalDivider(
-                        thickness = 0.6.dp,
+                        thickness = WearBridgeTokens.DividerThickness,
                         color = colors.divider,
                     )
                 }
@@ -531,14 +575,14 @@ fun ScopeInfoSheet(
                             Text(
                                 text = entry.name,
                                 modifier = Modifier.weight(1f, fill = false),
-                                style = type.cardTitle,
+                                style = type.rowTitle,
                                 color = colors.inkPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             StatusPill(
-                                text = if (entry.required) "required" else "Expand",
-                                contentColor = if (entry.required) colors.primary else colors.inkSecondary,
+                                text = if (entry.required) "必需" else "扩展",
+                                contentColor = if (entry.required) colors.onPrimaryContainer else colors.inkSecondary,
                                 containerColor = if (entry.required) colors.primaryContainer else colors.well,
                             )
                         }
@@ -549,6 +593,8 @@ fun ScopeInfoSheet(
                             text = "${entry.pkg}$versionSuffix",
                             style = type.monoMeta,
                             color = colors.inkTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (pkgCompat != null) {
                             Spacer(Modifier.height(4.dp))
@@ -563,10 +609,22 @@ fun ScopeInfoSheet(
                                     containerColor = compatPill.bg,
                                 )
                                 when (pkgCompat.inLspScope) {
-                                    true -> MicroBadge("Scope checked", colors.primary, colors.primaryContainer)
-                                    false -> if (pkgCompat.installed) {
-                                        MicroBadge("Scope is not checked", colors.warning, colors.warningContainer)
+                                    true -> MicroBadge(
+                                        text = "已勾选作用域",
+                                        contentColor = colors.onSuccessContainer,
+                                        containerColor = colors.successContainer,
+                                    )
+
+                                    false -> {
+                                        if (pkgCompat.installed) {
+                                            MicroBadge(
+                                                text = "未勾选作用域",
+                                                contentColor = colors.onWarningContainer,
+                                                containerColor = colors.warningContainer,
+                                            )
+                                        }
                                     }
+
                                     null -> Unit
                                 }
                             }

@@ -1,54 +1,75 @@
 package com.alfred.wearbridge.ui.theme
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /**
- * Precision geometry, spacing, border, and motion constants for WearBridge.
- * Radii step down deliberately by hierarchy: Cockpit (20dp) -> Panel (14dp) -> Control (10dp) -> Tag (6dp).
+ * WearBridge concentric corner radii, 4dp/8dp rhythm spacing,
+ * accessibility touch target dimensions, and Miuix spring motion specs.
  */
 object WearBridgeTokens {
-    // Hierarchical corner radii
+    // Concentric SuperEllipse corner radii
+    val SheetRadius = 28.dp
+    val DialogRadius = 24.dp
     val HeroRadius = 20.dp
-    val CardRadius = 14.dp
-    val TileRadius = 12.dp
-    val ChipRadius = 9.dp
-    val BadgeRadius = 8.dp
+    val CardRadius = 18.dp
+    val WellRadius = 12.dp
+    val TileRadius = 18.dp
+    val SegmentOuterRadius = 12.dp
+    val SegmentInnerRadius = 9.dp
+    val ChipRadius = 10.dp
+    val BadgeRadius = 10.dp
     val MicroBadgeRadius = 6.dp
 
+    val SheetShape = RoundedCornerShape(topStart = SheetRadius, topEnd = SheetRadius)
+    val DialogShape = RoundedCornerShape(DialogRadius)
     val HeroShape = RoundedCornerShape(HeroRadius)
     val CardShape = RoundedCornerShape(CardRadius)
+    val WellShape = RoundedCornerShape(WellRadius)
     val TileShape = RoundedCornerShape(TileRadius)
+    val SegmentOuterShape = RoundedCornerShape(SegmentOuterRadius)
+    val SegmentInnerShape = RoundedCornerShape(SegmentInnerRadius)
     val ChipShape = RoundedCornerShape(ChipRadius)
     val BadgeShape = RoundedCornerShape(BadgeRadius)
     val MicroBadgeShape = RoundedCornerShape(MicroBadgeRadius)
     val PillShape = CircleShape
 
-    // Borders
-    val HairlineBorder = 0.85.dp
+    // Borders & hairlines (used sparingly on interactive controls & alert surfaces only)
+    val HairlineBorder = 0.75.dp
     val SelectedBorder = 1.5.dp
+    val DividerThickness = 0.55.dp
 
-    // Layout spacing
+    // Layout spacing (unified vertical rhythm across all screens)
     val ScreenHorizontalPadding = 16.dp
-    val SectionGap = 16.dp
-    val CardGap = 12.dp
+    val SectionGap = 18.dp
+    val SectionHeaderGap = 6.dp
+    val CardGap = 14.dp
     val CardPadding = 16.dp
-    val TilePadding = 14.dp
-    val DockBottomClearance = 88.dp
+    val RowHorizontalPadding = 16.dp
+    val RowVerticalPadding = 13.dp
+    val TilePadding = 15.dp
+    val ChipSpacing = 8.dp
+
+    // Accessibility touch targets & chrome dimensions
+    val MinTouchTarget = 48.dp
+    val RowMinHeight = 54.dp
+    val DockBottomClearance = 82.dp
+    val TerminalDockClearance = 68.dp
 
     // Motion
-    const val QuickFadeDurationMs = 160
+    const val QuickFadeDurationMs = 180
+    const val EnterDurationMs = 260
+    const val ExitDurationMs = 180
 
     fun <T> crispSpring() = spring<T>(
         dampingRatio = 0.86f,
-        stiffness = Spring.StiffnessMedium,
+        stiffness = 420f,
     )
 
     fun <T> gentleSpring() = spring<T>(
-        dampingRatio = 0.88f,
-        stiffness = Spring.StiffnessMediumLow,
+        dampingRatio = 0.90f,
+        stiffness = 300f,
     )
 }

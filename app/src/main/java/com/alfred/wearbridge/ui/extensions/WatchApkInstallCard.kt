@@ -3,13 +3,15 @@ package com.alfred.wearbridge.ui.extensions
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.core.apk.WatchApkPushStage
@@ -33,6 +34,8 @@ import com.alfred.wearbridge.ui.components.ChoiceOption
 import com.alfred.wearbridge.ui.components.InlineCallout
 import com.alfred.wearbridge.ui.components.StatusPill
 import com.alfred.wearbridge.ui.components.SurfaceCard
+import com.alfred.wearbridge.ui.components.TonalWell
+import com.alfred.wearbridge.ui.components.WearBridgeIcons
 import com.alfred.wearbridge.ui.theme.WearBridgeTheme
 import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
@@ -40,7 +43,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Update
 import java.time.Instant
 import java.time.ZoneId
@@ -53,9 +55,8 @@ private val apkPickerMimeTypes = arrayOf(
 )
 
 /**
- * Watch APK installer card rendered inside [CompanionToolsSection].
- * Pushes a user-selected local `.apk` file to Galaxy Watch via the hooked watch plugin's
- * native `WatchFaceResourceMessenger` / `WatchFaceCompanionHelper` channel without Wireless ADB.
+ * Clean Watch APK installer card pushing local `.apk` files via the hooked watch plugin channel
+ * without requiring Wireless ADB.
  */
 @Composable
 fun WatchApkInstallCard(
@@ -83,18 +84,19 @@ fun WatchApkInstallCard(
     }
 
     val statusPill = when {
-        apkState.isStaging -> Triple("Parsing", colors.primary, colors.primaryContainer)
+        apkState.isStaging -> Triple("解析中", colors.onPrimaryContainer, colors.primaryContainer)
         isSending -> Triple(
             if (apkState.lastTransport.label.isNotEmpty()) {
                 "${apkState.lastTransport.label} is in transit"
             } else {
                 "Pushing"
             },
-            colors.primary,
+            colors.onPrimaryContainer,
             colors.primaryContainer,
         )
-        apkState.lastSuccess == true -> Triple("Pushed", colors.primary, colors.primaryContainer)
-        apkState.lastSuccess == false -> Triple("Push failed", colors.danger, colors.dangerContainer)
+
+        apkState.lastSuccess == true -> Triple("已推送", colors.onSuccessContainer, colors.successContainer)
+        apkState.lastSuccess == false -> Triple("推送失败", colors.onDangerContainer, colors.dangerContainer)
         else -> null
     }
 
@@ -108,13 +110,15 @@ fun WatchApkInstallCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Watch installation APK (without wireless debugging)",
+                    text = if (staged != null) "已选安装包" else "通过三星手表插件通道推送安装",
                     modifier = Modifier.weight(1f),
-                    style = type.cardTitle,
-                    color = colors.inkPrimary,
+                    style = if (staged != null) type.rowTitle else type.cardSummary,
+                    color = if (staged != null) colors.inkPrimary else colors.inkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (statusPill != null) {
                     StatusPill(
@@ -127,7 +131,7 @@ fun WatchApkInstallCard(
 
             if (state.isChecked && !state.isModuleActive) {
                 InlineCallout(
-                    text = "You need to enable WearBridge in LSPosed first and check the watch plug-in. After restarting the plug-in, the installation package can be pushed without debugging.",
+                    text = "请先在 LSPosed 启用模块并勾选手表插件",
                     tone = CalloutTone.WARNING,
                     icon = MiuixIcons.Info,
                 )
@@ -150,38 +154,29 @@ fun WatchApkInstallCard(
                         append(UpdateDownloader.formatByteSize(staged.sizeBytes))
                     }
                 }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(WearBridgeTokens.ChipShape)
-                        .background(colors.well)
-                        .border(WearBridgeTokens.HairlineBorder, colors.cardBorder, WearBridgeTokens.ChipShape)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                TonalWell(
+                    cornerRadius = WearBridgeTokens.WellRadius,
+                    containerColor = colors.well,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     Text(
                         text = staged.labelOrPackage,
-                        style = type.cardTitle,
+                        style = type.rowTitle,
                         color = colors.inkPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.height(2.dp))
                     Text(
-                        text = staged.packageName,
-                        style = type.monoMeta,
+                        text = buildList {
+                            add(staged.packageName)
+                            if (versionSummary.isNotBlank()) add(versionSummary)
+                        }.joinToString(" · "),
+                        style = type.caption,
                         color = colors.inkSecondary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (versionSummary.isNotBlank()) {
-                        Text(
-                            text = versionSummary,
-                            style = type.caption,
-                            color = colors.inkTertiary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
             }
 
@@ -189,7 +184,7 @@ fun WatchApkInstallCard(
             if (resultText != null) {
                 val statusTint = when {
                     isSending -> colors.primary
-                    apkState.lastSuccess == true -> colors.primary
+                    apkState.lastSuccess == true -> colors.success
                     apkState.lastSuccess == false -> colors.danger
                     else -> colors.inkSecondary
                 }
@@ -203,37 +198,30 @@ fun WatchApkInstallCard(
                             .size(6.dp)
                             .background(statusTint, CircleShape),
                     )
-                    if (apkState.lastAtMs > 0L) {
-                        Text(
-                            text = formatApkPushTime(apkState.lastAtMs),
-                            style = type.monoMeta,
-                            color = statusTint,
-                            maxLines = 1,
-                        )
-                    }
+                    val prefix = if (apkState.lastAtMs > 0L) "${formatApkPushTime(apkState.lastAtMs)}  " else ""
                     Text(
-                        text = resultText,
+                        text = "$prefix$resultText",
                         modifier = Modifier.weight(1f),
                         style = type.caption,
                         color = statusTint,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
 
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(WearBridgeTokens.ChipSpacing),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 ActionChip(
                     text = when {
-                        apkState.isStaging -> "Parsing…"
-                        staged != null -> "Change APK"
-                        else -> "Select APK file"
+                        apkState.isStaging -> "解析中…"
+                        staged != null -> "更换文件"
+                        else -> "选择 APK 文件"
                     },
-                    icon = MiuixIcons.Layers,
+                    icon = WearBridgeIcons.PackageInstall,
                     prominent = staged == null && !isBusy,
                     enabled = !isBusy,
                     accentColor = colors.primary,
@@ -242,7 +230,7 @@ fun WatchApkInstallCard(
 
                 if (staged != null) {
                     ActionChip(
-                        text = if (isSending) "Pushing..." else "Push to watch installation",
+                        text = if (isSending) "正在推送…" else "推送至手表",
                         icon = MiuixIcons.Update,
                         prominent = !isBusy,
                         enabled = !isBusy,
@@ -253,7 +241,7 @@ fun WatchApkInstallCard(
 
                 if (staged != null || isSending) {
                     ActionChip(
-                        text = if (isSending) "reset state" else "Clear",
+                        text = if (isSending) "重置" else "清除",
                         icon = MiuixIcons.Close,
                         prominent = false,
                         enabled = !apkState.isStaging,
@@ -271,8 +259,8 @@ fun WatchApkInstallCard(
         CardDivider()
 
         ChoiceChipsRow(
-            title = "push transport channel",
-            summary = "Prioritize Wi-Fi Direct for faster transmission. If it fails, it will automatically fall back to Bluetooth. If you cannot connect to Wi-Fi for large files, you can directly select Bluetooth only.",
+            title = "推送传输通道",
+            summary = null,
             options = transferOptions,
             selected = apkState.transferMode,
             enabled = !isBusy,
@@ -281,7 +269,8 @@ fun WatchApkInstallCard(
     }
 }
 
-private fun formatApkPushTime(epochMs: Long): String =
-    apkPushTimeFormatter.format(
+private fun formatApkPushTime(epochMs: Long): String {
+    return apkPushTimeFormatter.format(
         Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()),
     )
+}

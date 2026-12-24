@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.core.config.DndLevel
 import com.alfred.wearbridge.core.config.SyncConfig
 import com.alfred.wearbridge.data.compat.HookCompatUiState
@@ -18,14 +17,17 @@ import com.alfred.wearbridge.ui.components.ChoiceOption
 import com.alfred.wearbridge.ui.components.SectionHeader
 import com.alfred.wearbridge.ui.components.SurfaceCard
 import com.alfred.wearbridge.ui.theme.WearBridgeTheme
+import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 
-private val DndLevelOptions = DndLevel.entries.map { ChoiceOption(it, it.label) }
+private val DndLevelOptions = DndLevel.entries.map { level ->
+    ChoiceOption(level, level.label)
+}
 
 private val OffDelayOptions = SyncConfig.OFF_DELAY_CHOICES.map { ms ->
     val label = when {
-        ms == 0L -> "immediately"
-        ms % 1000L == 0L -> "${ms / 1000} seconds"
-        else -> "${ms / 1000.0} seconds"
+        ms == 0L -> "立即恢复"
+        ms % 1000L == 0L -> "${ms / 1000} 秒"
+        else -> "${ms / 1000.0} 秒"
     }
     ChoiceOption(ms, label)
 }
@@ -43,17 +45,12 @@ fun WatchToPhoneCard(
     val active = config.anyWatchToPhone
 
     Column(modifier = modifier) {
-        SectionHeader(
-            title = "watch to phone",
-            badgeText = if (active) "Enabled" else "Closed",
-            badgeContentColor = if (active) colors.primary else colors.inkTertiary,
-            badgeContainerColor = if (active) colors.primaryContainer else colors.well,
-        )
-        Spacer(Modifier.height(4.dp))
+        SectionHeader(title = "手表到手机")
+        Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
         SurfaceCard {
             CompatAwareSwitchPreference(
-                title = "Sleep mode sync do not disturb",
-                summary = "When the watch enters sleep mode, the phone automatically turns on Do Not Disturb",
+                title = "睡眠模式同步勿扰",
+                summary = "手表进入睡眠模式时自动开启手机勿扰",
                 checked = config.sleepToDnd,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_SLEEP_TO_DND,
@@ -64,8 +61,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             CompatAwareSwitchPreference(
-                title = "Synchronize Do Not Disturb watch to mobile phone",
-                summary = "When you manually turn Do Not Disturb on and off on your watch, your phone follows the switch.",
+                title = "手表勿扰同步到手机",
+                summary = "手表手动开启勿扰时同步至手机",
                 checked = config.watchDndToDnd,
                 hookCompat = hookCompat,
                 configSwitchKey = SyncConfig.KEY_WATCH_DND_TO_DND,
@@ -76,8 +73,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "Do not disturb level on mobile phone",
-                summary = "The Do Not Disturb intensity entered by the phone when synchronization is turned on",
+                title = "手机勿扰级别",
+                summary = null,
                 options = DndLevelOptions,
                 selected = config.dndLevel,
                 enabled = active,
@@ -88,8 +85,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             ChoiceChipsRow(
-                title = "Exit anti-shake delay",
-                summary = "After the watch exits sleep, wait for a while and then turn off Do Not Disturb to avoid status jitters and interruptions.",
+                title = "退出防抖延迟",
+                summary = null,
                 options = OffDelayOptions,
                 selected = config.offDelayMs,
                 enabled = active,
@@ -100,12 +97,8 @@ fun WatchToPhoneCard(
             )
             CardDivider()
             BridgeSwitchRow(
-                title = "Only turn off the Do Not Disturb enabled by this module",
-                summary = if (config.onlyRestoreOwn) {
-                    "Do Not Disturb that has been manually turned on before going to sleep or has been modified during sleep remains unchanged."
-                } else {
-                    "Always turn off Do Not Disturb when the watch wakes up"
-                },
+                title = "仅恢复本模块开启的勿扰",
+                summary = "避免误关手机上手动开启的勿扰",
                 checked = config.onlyRestoreOwn,
                 enabled = active,
                 onCheckedChange = { checked ->

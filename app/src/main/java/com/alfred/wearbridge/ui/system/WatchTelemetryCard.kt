@@ -1,11 +1,10 @@
 package com.alfred.wearbridge.ui.system
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,14 +12,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.alfred.wearbridge.core.config.SyncConfig
+import com.alfred.wearbridge.core.contract.PackageNames
 import com.alfred.wearbridge.core.telemetry.WatchChargingState
 import com.alfred.wearbridge.core.telemetry.WatchConnectionType
 import com.alfred.wearbridge.core.telemetry.WatchTelemetryPolicy
@@ -30,12 +32,12 @@ import com.alfred.wearbridge.ui.components.BridgeSwitchRow
 import com.alfred.wearbridge.ui.components.CardDivider
 import com.alfred.wearbridge.ui.components.ChoiceChipsRow
 import com.alfred.wearbridge.ui.components.ChoiceOption
-import com.alfred.wearbridge.ui.components.MicroBadge
 import com.alfred.wearbridge.ui.components.SectionHeader
-import com.alfred.wearbridge.ui.components.StatusPill
 import com.alfred.wearbridge.ui.components.SurfaceCard
+import com.alfred.wearbridge.ui.components.WatchBatteryGauge
 import com.alfred.wearbridge.ui.theme.WearBridgeTheme
 import com.alfred.wearbridge.ui.theme.WearBridgeTokens
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
 import java.time.Instant
 import java.time.ZoneId
@@ -43,22 +45,16 @@ import java.time.format.DateTimeFormatter
 
 private val telemetryTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
 
-private val DefaultFullChargeThresholdOptions = listOf(
-    ChoiceOption(85, "85%"),
-    ChoiceOption(95, "95%"),
-    ChoiceOption(100, "100%"),
-)
-
-private val ExtendedFullChargeThresholdOptions = listOf(
-    ChoiceOption(85, "85%"),
-    ChoiceOption(90, "90%"),
-    ChoiceOption(95, "95%"),
-    ChoiceOption(100, "100%"),
-)
+private val FullChargeThresholdOptions = SyncConfig.WATCH_FULL_CHARGE_THRESHOLD_CHOICES.map { pct ->
+    ChoiceOption(pct, "$pct%")
+}
 
 /**
- * Watch battery, charging, wearing, and Bluetooth disconnection telemetry studio card
- * rendered in System Segment 0 ("System Environment").
+ * Watch Telemetry & HyperOS System Integration console ("手表遥测与系统集成"):
+ * - Clean live Watch Hero Card with circular [WatchBatteryGauge] + flat 3-column status strip
+ *   (no duplicate horizontal battery progress bar or scattered micro-badges)
+ * - Focus notification, full-charge alert + single-row threshold picker, and disconnect alert
+ * - HyperOS system-level Bluetooth battery broadcast & Converged Device Control Center integration
  */
 @Composable
 fun WatchTelemetryCard(
@@ -72,286 +68,307 @@ fun WatchTelemetryCard(
     val telemetry = state.watchTelemetry
 
     val hasTelemetry = telemetry.hasBatteryLevel || telemetry.updatedAtMs > 0L
-    val batteryAccent = when {
-        telemetry.isDisconnected -> colors.warning
-        telemetry.isCharging -> colors.primary
-        telemetry.hasBatteryLevel && telemetry.batteryLevel <= 15 -> colors.danger
-        telemetry.hasBatteryLevel -> colors.primary
-        else -> colors.inkTertiary
-    }
-    val batteryContainer = when {
-        telemetry.isDisconnected -> colors.warningContainer
-        telemetry.isCharging -> colors.primaryContainer
-        telemetry.hasBatteryLevel && telemetry.batteryLevel <= 15 -> colors.dangerContainer
-        telemetry.hasBatteryLevel -> colors.primaryContainer
-        else -> colors.well
-    }
-    val headerBadge = when {
-        telemetry.hasBatteryLevel && telemetry.isEffectivelyFull -> "Fully charged ${telemetry.batteryLevel}%"
-        telemetry.hasBatteryLevel && telemetry.isCharging -> "Charge ${telemetry.batteryLevel}%"
-        telemetry.hasBatteryLevel -> "Battery ${telemetry.batteryLevel}%"
-        telemetry.connectionType != WatchConnectionType.UNKNOWN -> telemetry.connectionType.label
-        else -> null
-    }
-    val thresholdOptions = remember(config.watchFullChargeThreshold) {
-        if (config.watchFullChargeThreshold == 90) {
-            ExtendedFullChargeThresholdOptions
-        } else {
-            DefaultFullChargeThresholdOptions
-        }
+    val batteryLevel: Int? = if (telemetry.hasBatteryLevel) {
+        telemetry.batteryLevel.coerceIn(0, 100)
+    } else {
+        null
     }
 
-    Column(modifier = modifier) {
-        SectionHeader(
-            title = "Watch power and status telemetry",
-            subtitle = "Real-time battery power, system Bluetooth announcement, integrated device center, focus notification and disconnection prevention",
-            badgeText = headerBadge,
-            badgeContentColor = batteryAccent,
-            badgeContainerColor = batteryContainer,
-        )
-        Spacer(Modifier.height(4.dp))
-        SurfaceCard {
-            Column(
+    val btPkg = state.effectiveConfig.bluetoothHostPackage
+        .takeIf { it.isNotBlank() }
+        ?: PackageNames.BLUETOOTH_PACKAGES.firstOrNull { pkg ->
+            state.hookCompat.packageSummary(pkg)?.installed == true
+        }
+        ?: PackageNames.BLUETOOTH
+    val btMissingScope = state.hookCompat.packageSummary(btPkg)
+        ?.let { it.installed && it.inLspScope == false } == true
+    val miHealthMissingScope = state.showDeviceCenterBridge &&
+        state.hookCompat.packageSummary(PackageNames.MI_HEALTH)
+            ?.let { it.installed && it.inLspScope == false } == true
+    val supportsFocus = state.deviceCapabilities.profile.supportsHyperOsFocus
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(WearBridgeTokens.SectionGap),
+    ) {
+        // Live Watch Telemetry Hero Card
+        SurfaceCard(cornerRadius = WearBridgeTokens.HeroRadius) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (hasTelemetry) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(WearBridgeTokens.ChipShape)
-                                .background(batteryContainer)
-                                .border(
-                                    WearBridgeTokens.HairlineBorder,
-                                    batteryAccent.copy(alpha = 0.30f),
-                                    WearBridgeTokens.ChipShape,
-                                )
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = if (telemetry.hasBatteryLevel) "${telemetry.batteryLevel}%" else "--",
-                                style = type.metricValue,
-                                color = batteryAccent,
-                                maxLines = 1,
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = when {
-                                        telemetry.isDisconnected -> "Watch is disconnected"
-                                        telemetry.isEffectivelyFull -> telemetry.chargingState.label
-                                        telemetry.chargingState != WatchChargingState.UNKNOWN -> telemetry.chargingState.label
-                                        else -> "Galaxy Watch Telemetry Online"
-                                    },
-                                    modifier = Modifier.weight(1f, fill = false),
-                                    style = type.cardTitle,
-                                    color = colors.inkPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (telemetry.connectionType != WatchConnectionType.UNKNOWN) {
-                                    val connFg = when (telemetry.connectionType) {
-                                        WatchConnectionType.BLUETOOTH -> colors.primary
-                                        WatchConnectionType.CLOUD -> colors.primary
-                                        WatchConnectionType.DISCONNECTED -> colors.warning
-                                        WatchConnectionType.UNKNOWN -> colors.inkTertiary
-                                    }
-                                    val connBg = when (telemetry.connectionType) {
-                                        WatchConnectionType.BLUETOOTH -> colors.primaryContainer
-                                        WatchConnectionType.CLOUD -> colors.primaryContainer
-                                        WatchConnectionType.DISCONNECTED -> colors.warningContainer
-                                        WatchConnectionType.UNKNOWN -> colors.well
-                                    }
-                                    StatusPill(
-                                        text = telemetry.connectionType.label,
-                                        contentColor = connFg,
-                                        containerColor = connBg,
-                                        dotColor = connFg,
-                                    )
-                                }
-                            }
-                            val metaLine = buildList {
-                                WatchTelemetryPolicy.formatRemainingDuration(telemetry.effectiveRemainingTimeMs)
-                                    ?.let { remaining -> add("Estimated remaining $remaining") }
-                                if (telemetry.updatedAtMs > 0L) {
-                                    add("Updated on ${formatTelemetryTime(telemetry.updatedAtMs)}")
-                                }
-                            }.joinToString(" / ")
-                            if (metaLine.isNotEmpty()) {
-                                Text(
-                                    text = metaLine,
-                                    style = type.caption,
-                                    color = colors.inkSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    val deviceTitle = telemetry.deviceName?.takeIf { it.isNotBlank() }
+                        ?: if (telemetry.isDisconnected) "手表已断开连接" else "Galaxy Watch"
+                    Text(
+                        text = deviceTitle,
+                        style = type.heroTitle,
+                        color = colors.inkPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
 
-                    if (telemetry.hasBatteryLevel) {
-                        val levelFraction = (telemetry.batteryLevel / 100f).coerceIn(0f, 1f)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(5.dp)
-                                .clip(WearBridgeTokens.MicroBadgeShape)
-                                .background(colors.well),
+                    if (hasTelemetry) {
+                        val dotColor = when {
+                            telemetry.isDisconnected -> colors.danger
+                            telemetry.isCharging || telemetry.isEffectivelyFull -> colors.success
+                            telemetry.connectionType == WatchConnectionType.CLOUD -> colors.teal
+                            else -> colors.success
+                        }
+                        val statusParts = buildList {
+                            if (telemetry.connectionType != WatchConnectionType.UNKNOWN) {
+                                add(telemetry.connectionType.label)
+                            }
+                            if (telemetry.isProtectedFully) {
+                                add("充电保护已满")
+                            } else if (telemetry.chargingState != WatchChargingState.UNKNOWN) {
+                                add(telemetry.chargingState.label)
+                            }
+                            WatchTelemetryPolicy.formatRemainingDuration(telemetry.effectiveRemainingTimeMs)
+                                ?.let { remaining ->
+                                    if (telemetry.isCharging) {
+                                        add("约 $remaining 充满")
+                                    } else {
+                                        add("约剩 $remaining")
+                                    }
+                                }
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(levelFraction)
-                                    .fillMaxHeight()
-                                    .clip(WearBridgeTokens.MicroBadgeShape)
-                                    .background(batteryAccent),
+                                    .size(7.dp)
+                                    .background(dotColor, CircleShape),
+                            )
+                            Text(
+                                text = statusParts.joinToString(" · ").ifBlank { "遥测正常" },
+                                style = type.cardSummary,
+                                color = colors.inkSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                    }
 
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        telemetry.isWearing?.let { wearing ->
-                            MicroBadge(
-                                text = if (wearing) "Already worn" else "Not wearing",
-                                contentColor = if (wearing) colors.primary else colors.inkSecondary,
-                                containerColor = if (wearing) colors.primaryContainer else colors.well,
+                        if (telemetry.updatedAtMs > 0L) {
+                            Text(
+                                text = "最近上报 ${formatTelemetryTime(telemetry.updatedAtMs)}",
+                                style = type.caption,
+                                color = colors.inkTertiary,
+                                maxLines = 1,
                             )
                         }
-                        if (telemetry.isPsm) {
-                            MicroBadge(
-                                text = "power saving mode",
-                                contentColor = colors.warning,
-                                containerColor = colors.warningContainer,
-                            )
-                        }
-                        if (telemetry.theaterModeEnabled == true) {
-                            MicroBadge(
-                                text = "Cinema mode",
-                                contentColor = colors.primary,
-                                containerColor = colors.primaryContainer,
-                            )
-                        }
-                        if (telemetry.isProtectedFully) {
-                            MicroBadge(
-                                text = "Charging protection limit reached",
-                                contentColor = colors.primary,
-                                containerColor = colors.primaryContainer,
-                            )
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(colors.inkTertiary, CircleShape),
-                        )
+                    } else {
                         Text(
-                            text = "The watch power telemetry has not been received yet; the watch will automatically display real-time power, charging and wearing status after it is connected or starts charging.",
-                            modifier = Modifier.weight(1f),
-                            style = type.caption,
+                            text = "等待手表连接或电量遥测上报",
+                            style = type.cardSummary,
                             color = colors.inkSecondary,
+                            maxLines = 1,
                         )
                     }
                 }
+
+                WatchBatteryGauge(
+                    level = batteryLevel,
+                    isCharging = telemetry.isCharging,
+                    isFull = telemetry.isEffectivelyFull,
+                    isPowerSave = telemetry.isPsm,
+                    isDisconnected = telemetry.isDisconnected,
+                    subLabel = "",
+                    size = 76.dp,
+                    strokeWidth = 6.5.dp,
+                )
             }
 
-            CardDivider()
+            if (hasTelemetry) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 18.dp),
+                    thickness = WearBridgeTokens.DividerThickness,
+                    color = colors.divider,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TelemetryStatCell(
+                        label = "佩戴状态",
+                        value = when (telemetry.isWearing) {
+                            true -> "已佩戴"
+                            false -> "未佩戴"
+                            null -> "未上报"
+                        },
+                        valueColor = if (telemetry.isWearing == true) colors.inkPrimary else colors.inkSecondary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(WearBridgeTokens.DividerThickness)
+                            .fillMaxHeight()
+                            .padding(vertical = 10.dp)
+                            .background(colors.divider),
+                    )
+                    TelemetryStatCell(
+                        label = "省电模式",
+                        value = if (telemetry.isPsm) "已开启" else "已关闭",
+                        valueColor = if (telemetry.isPsm) colors.warning else colors.inkSecondary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(WearBridgeTokens.DividerThickness)
+                            .fillMaxHeight()
+                            .padding(vertical = 10.dp)
+                            .background(colors.divider),
+                    )
+                    TelemetryStatCell(
+                        label = "影院模式",
+                        value = when (telemetry.theaterModeEnabled) {
+                            true -> "已开启"
+                            false -> "已关闭"
+                            null -> "未上报"
+                        },
+                        valueColor = if (telemetry.theaterModeEnabled == true) colors.primary else colors.inkSecondary,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
 
-            BridgeSwitchRow(
-                title = "Watch battery and HyperOS focus notifications",
-                summary = "Collect the power, charging and wearing status of the watch, and push ThePaper OS real-time focus notification and Super Island when charging",
-                checked = config.watchBatteryTelemetry,
-                onCheckedChange = { enabled ->
-                    onAction(AppUiAction.ToggleWatchBatteryTelemetry(enabled))
-                },
-            )
+        // Group 1: Charging notifications & alerts
+        Column {
+            SectionHeader(title = if (supportsFocus) "焦点通知与充电提醒" else "充电与状态通知")
+            Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
+            SurfaceCard {
+                BridgeSwitchRow(
+                    title = if (supportsFocus) "手表电量与焦点通知" else "手表电量与充电通知",
+                    summary = if (supportsFocus) {
+                        "充电时自动推送 HyperOS 实时焦点通知"
+                    } else {
+                        "充电时推送常驻实时电量进度通知"
+                    },
+                    summaryMaxLines = 1,
+                    checked = config.watchBatteryTelemetry,
+                    onCheckedChange = { enabled ->
+                        onAction(AppUiAction.ToggleWatchBatteryTelemetry(enabled))
+                    },
+                )
+                CardDivider()
+                BridgeSwitchRow(
+                    title = "手表满电提醒",
+                    summary = "达到设定电量阈值时发送取下佩戴提醒",
+                    summaryMaxLines = 1,
+                    checked = config.watchFullChargeAlert,
+                    enabled = config.watchBatteryTelemetry,
+                    onCheckedChange = { enabled ->
+                        onAction(AppUiAction.ToggleWatchFullChargeAlert(enabled))
+                    },
+                )
+                CardDivider()
+                ChoiceChipsRow(
+                    title = "满电提醒阈值",
+                    summary = null,
+                    options = FullChargeThresholdOptions,
+                    selected = config.watchFullChargeThreshold,
+                    enabled = config.watchBatteryTelemetry && config.watchFullChargeAlert,
+                    accentColor = colors.primary,
+                    onSelect = { threshold ->
+                        onAction(AppUiAction.SetWatchFullChargeThreshold(threshold))
+                    },
+                )
+                CardDivider()
+                BridgeSwitchRow(
+                    title = "蓝牙断连提醒",
+                    summary = "手表与手机蓝牙意外断开时立即发出通知",
+                    summaryMaxLines = 1,
+                    checked = config.watchDisconnectAlert,
+                    onCheckedChange = { enabled ->
+                        onAction(AppUiAction.ToggleWatchDisconnectAlert(enabled))
+                    },
+                )
+            }
+        }
 
-            CardDivider()
-
-            BridgeSwitchRow(
-                title = "Full battery reminder",
-                summary = "A high-quality reminder will be pushed when the watch’s battery reaches the lower threshold or the charging protection upper limit.",
-                checked = config.watchFullChargeAlert,
-                enabled = config.watchBatteryTelemetry,
-                onCheckedChange = { enabled ->
-                    onAction(AppUiAction.ToggleWatchFullChargeAlert(enabled))
-                },
-            )
-
-            CardDivider()
-
-            ChoiceChipsRow(
-                title = "Full charge threshold",
-                summary = "When the watch is charged to this percentage, it will trigger a full charge reminder (only one reminder in a single charging cycle)",
-                options = thresholdOptions,
-                selected = config.watchFullChargeThreshold,
-                enabled = config.watchBatteryTelemetry && config.watchFullChargeAlert,
-                accentColor = colors.primary,
-                onSelect = { threshold ->
-                    onAction(AppUiAction.SetWatchFullChargeThreshold(threshold))
-                },
-            )
-
-            CardDivider()
-
-            BridgeSwitchRow(
-                title = "Bluetooth disconnection reminder",
-                summary = "When the Bluetooth connection between the watch and the mobile phone is disconnected, an anti-lost notification will be sent immediately.",
-                checked = config.watchDisconnectAlert,
-                onCheckedChange = { enabled ->
-                    onAction(AppUiAction.ToggleWatchDisconnectAlert(enabled))
-                },
-            )
-
-            CardDivider()
-
-            BridgeSwitchRow(
-                title = "System Bluetooth Battery Announcement",
-                summary = "Report the watch power and charging status to the system Bluetooth for display in Bluetooth settings, status bar and power widget (com.android.bluetooth needs to be checked)",
-                checked = config.watchBluetoothBatteryBroadcast,
-                enabled = config.watchBatteryTelemetry,
-                onCheckedChange = { enabled ->
-                    onAction(AppUiAction.ToggleWatchBluetoothBatteryBroadcast(enabled))
-                },
-            )
-
-            CardDivider()
-
-            BridgeSwitchRow(
-                title = "Access the HyperOS Converged Device Control Center",
-                summary = "Write the watch card and real-time power into ThePaper OS Fusion Device Center, click on the card to view the power and jump to wear settings (com.mi.health needs to be checked)",
-                checked = config.watchDeviceCenterBridge,
-                enabled = config.watchBatteryTelemetry,
-                onCheckedChange = { enabled ->
-                    onAction(AppUiAction.ToggleWatchDeviceCenterBridge(enabled))
-                },
-            )
+        // Group 2: System-level integration (HyperOS Device Center strictly hidden on non-Xiaomi)
+        Column {
+            SectionHeader(title = "系统级集成")
+            Spacer(Modifier.height(WearBridgeTokens.SectionHeaderGap))
+            SurfaceCard {
+                BridgeSwitchRow(
+                    title = "系统蓝牙电量显示",
+                    summary = if (btMissingScope) {
+                        "需在 LSPosed 勾选「系统蓝牙」作用域"
+                    } else {
+                        "在蓝牙设置、状态栏与系统电量小部件显示手表电量"
+                    },
+                    summaryMaxLines = 2,
+                    checked = config.watchBluetoothBatteryBroadcast,
+                    enabled = config.watchBatteryTelemetry,
+                    onCheckedChange = { enabled ->
+                        onAction(AppUiAction.ToggleWatchBluetoothBatteryBroadcast(enabled))
+                    },
+                )
+                if (state.showDeviceCenterBridge) {
+                    CardDivider()
+                    BridgeSwitchRow(
+                        title = "接入融合设备中心",
+                        summary = if (miHealthMissingScope) {
+                            "需在 LSPosed 勾选「小米运动健康」作用域"
+                        } else {
+                            "在 HyperOS 控制中心融合设备面板展示手表状态"
+                        },
+                        summaryMaxLines = 2,
+                        checked = config.watchDeviceCenterBridge,
+                        enabled = config.watchBatteryTelemetry,
+                        onCheckedChange = { enabled ->
+                            onAction(AppUiAction.ToggleWatchDeviceCenterBridge(enabled))
+                        },
+                    )
+                }
+            }
         }
     }
 }
 
-private fun formatTelemetryTime(epochMs: Long): String =
-    telemetryTimeFormatter.format(
+@Composable
+private fun TelemetryStatCell(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val colors = WearBridgeTheme.colors
+    val type = WearBridgeTheme.typography
+
+    Column(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = label,
+            style = type.caption,
+            color = colors.inkTertiary,
+            maxLines = 1,
+        )
+        Text(
+            text = value,
+            style = type.label.copy(fontWeight = FontWeight.Medium),
+            color = valueColor,
+            maxLines = 1,
+        )
+    }
+}
+
+private fun formatTelemetryTime(epochMs: Long): String {
+    return telemetryTimeFormatter.format(
         Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()),
     )
+}

@@ -2,11 +2,9 @@ package com.alfred.wearbridge.ui.dashboard
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -27,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alfred.wearbridge.core.contract.SyncDirection
 import com.alfred.wearbridge.data.telemetry.EventRecord
@@ -39,21 +40,19 @@ import com.alfred.wearbridge.ui.theme.WearBridgeTheme
 import com.alfred.wearbridge.ui.theme.WearBridgeTokens
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private const val INLINE_EVENT_LIMIT = 8
+private const val INLINE_EVENT_LIMIT = 5
 
 private val clockFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
 private val dateTimeFormatter = DateTimeFormatter.ofPattern("M/d HH:mm")
 
 /**
- * Filterable live event log with direction markers, tabular monospace timestamps,
- * full-log bottom sheet expansion, and clear-records confirmation.
+ * Compact, filterable recent event log card with an inline segmented filter
+ * and full-history bottom sheet.
  */
 @Composable
 fun EventTimelineCard(
@@ -84,89 +83,84 @@ fun EventTimelineCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Linkage event log",
-                style = type.cardTitle,
+                text = "最近事件",
+                modifier = Modifier.weight(1f),
+                style = type.tileTitle,
                 color = colors.inkPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
+
+            // Compact inline filter pill track
             if (events.isNotEmpty()) {
-                ActionChip(
-                    text = "Clear",
-                    icon = MiuixIcons.Delete,
-                    accentColor = colors.inkSecondary,
-                    onClick = { showClearConfirm = true },
-                )
+                Row(
+                    modifier = Modifier
+                        .clip(WearBridgeTokens.SegmentOuterShape)
+                        .background(colors.well)
+                        .padding(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EventFilter.entries.forEach { option ->
+                        val selected = filter == option
+                        val shortLabel = when (option) {
+                            EventFilter.ALL -> "全部"
+                            EventFilter.WATCH_TO_PHONE -> "表→机"
+                            EventFilter.PHONE_TO_WATCH -> "机→表"
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(WearBridgeTokens.SegmentInnerShape)
+                                .background(if (selected) colors.card else androidx.compose.ui.graphics.Color.Transparent)
+                                .clickable(
+                                    role = Role.Tab,
+                                    onClick = { filter = option },
+                                )
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = shortLabel,
+                                style = type.micro.copy(
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                ),
+                                color = if (selected) colors.inkPrimary else colors.inkSecondary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
             }
         }
 
         Spacer(Modifier.height(10.dp))
 
-        // Crisp rectangular direction filter strip
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            EventFilter.entries.forEach { option ->
-                val selected = filter == option
-                Box(
-                    modifier = Modifier
-                        .clip(WearBridgeTokens.ChipShape)
-                        .background(
-                            if (selected) {
-                                colors.primary.copy(alpha = if (colors.isDark) 0.22f else 0.13f)
-                            } else {
-                                colors.well
-                            },
-                        )
-                        .border(
-                            width = if (selected) 1.dp else WearBridgeTokens.HairlineBorder,
-                            color = if (selected) colors.primary else colors.cardBorder,
-                            shape = WearBridgeTokens.ChipShape,
-                        )
-                        .clickable { filter = option }
-                        .padding(horizontal = 11.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = option.label,
-                        style = type.chip.copy(
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                        color = if (selected) colors.primary else colors.inkSecondary,
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
         if (filtered.isEmpty()) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(WearBridgeTokens.ChipShape)
-                    .background(colors.well.copy(alpha = 0.72f))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = if (events.isEmpty()) "No synchronization events yet" else "There is currently no record in this direction",
-                    style = type.cardTitle,
-                    color = colors.inkPrimary,
-                )
-                Text(
-                    text = if (reportEventsEnabled) {
-                        "After the watch goes to sleep, switches to Do Not Disturb, or alarm clock synchronization is triggered, the records will appear here in real time."
-                    } else {
-                        "\"Record linkage events\" is currently turned off. Once turned on, you can track each linkage here."
+                    text = when {
+                        !reportEventsEnabled -> "事件记录已关闭，开启后可在此查看同步历史"
+                        events.isEmpty() -> "暂无联动记录，触发勿扰或闹钟同步后自动显示"
+                        else -> "当前筛选方向暂无记录"
                     },
+                    modifier = Modifier.weight(1f),
                     style = type.cardSummary,
                     color = colors.inkSecondary,
                 )
                 if (!reportEventsEnabled) {
                     ActionChip(
-                        text = "Turn on event logging",
+                        text = "开启",
                         prominent = true,
                         onClick = onEnableEventReporting,
                     )
@@ -177,39 +171,49 @@ fun EventTimelineCard(
             preview.forEachIndexed { index, record ->
                 if (index > 0) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(start = 18.dp),
-                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 16.dp),
+                        thickness = WearBridgeTokens.DividerThickness,
                         color = colors.divider,
                     )
                 }
                 EventRow(record)
             }
 
-            if (filtered.size > INLINE_EVENT_LIMIT) {
-                Spacer(Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(WearBridgeTokens.ChipShape)
-                        .background(colors.well)
-                        .border(WearBridgeTokens.HairlineBorder, colors.cardBorder, WearBridgeTokens.ChipShape)
-                        .clickable { showAllSheet = true }
-                        .padding(vertical = 9.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                if (filtered.size > INLINE_EVENT_LIMIT) {
                     Text(
-                        text = "View all ${filtered.size} records",
+                        text = "查看全部 ${filtered.size} 条",
                         style = type.label,
                         color = colors.primary,
+                        modifier = Modifier
+                            .clip(WearBridgeTokens.ChipShape)
+                            .clickable(role = Role.Button, onClick = { showAllSheet = true })
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
                     )
+                } else {
+                    Spacer(Modifier.width(1.dp))
                 }
+                Text(
+                    text = "清空记录",
+                    style = type.caption,
+                    color = colors.inkTertiary,
+                    modifier = Modifier
+                        .clip(WearBridgeTokens.ChipShape)
+                        .clickable(role = Role.Button, onClick = { showClearConfirm = true })
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                )
             }
         }
     }
 
     WindowBottomSheet(
         show = showAllSheet,
-        title = "All sync events (${filtered.size})",
+        title = "全部联动事件（${filtered.size}）",
         onDismissRequest = { showAllSheet = false },
     ) {
         LazyColumn(
@@ -221,8 +225,8 @@ fun EventTimelineCard(
             itemsIndexed(filtered) { index, record ->
                 if (index > 0) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(start = 18.dp),
-                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 16.dp),
+                        thickness = WearBridgeTokens.DividerThickness,
                         color = colors.divider,
                     )
                 }
@@ -248,32 +252,38 @@ fun EventTimelineCard(
 private fun EventRow(record: EventRecord) {
     val colors = WearBridgeTheme.colors
     val type = WearBridgeTheme.typography
-    val dotColor = when (record.direction) {
-        SyncDirection.WATCH_TO_PHONE -> colors.primary
-        SyncDirection.PHONE_TO_WATCH -> colors.primarySoft
-        SyncDirection.SYSTEM -> colors.inkTertiary
+    val isFaultMessage = record.message.contains("异常") ||
+        record.message.contains("失败") ||
+        record.message.contains("熔断")
+    val dotColor = when {
+        isFaultMessage -> colors.danger
+        record.direction == SyncDirection.WATCH_TO_PHONE -> colors.primary
+        record.direction == SyncDirection.PHONE_TO_WATCH -> colors.teal
+        else -> colors.inkTertiary
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = 9.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
                 .padding(top = 6.dp)
-                .size(6.5.dp)
+                .size(6.dp)
                 .background(dotColor, CircleShape),
         )
         Spacer(Modifier.width(10.dp))
         Text(
             text = formatEventTime(record.time),
             modifier = Modifier
-                .width(68.dp)
+                .widthIn(min = 60.dp)
                 .padding(top = 1.dp),
-            style = type.monoMeta,
+            style = type.caption,
             color = colors.inkTertiary,
+            maxLines = 1,
+            softWrap = false,
         )
         Spacer(Modifier.width(8.dp))
         Text(

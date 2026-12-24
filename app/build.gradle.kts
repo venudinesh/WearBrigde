@@ -87,8 +87,8 @@ android {
             .orNull
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
-        versionCode = overrideVersionCode ?: 11
-        versionName = overrideVersionName ?: "0.9.0"
+        versionCode = overrideVersionCode ?: 12
+        versionName = overrideVersionName ?: "0.10.0"
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -177,7 +177,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     implementation("top.yukonga.miuix.kmp:miuix-ui:0.9.4")
-    implementation("top.yukonga.miuix.kmp:miuix-preference:0.9.4")
     implementation("top.yukonga.miuix.kmp:miuix-icons:0.9.4")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
